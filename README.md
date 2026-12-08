@@ -1,69 +1,8 @@
 # sado_Conso
 
-**WoW Forever** addon for consumables: a panel at the auction house that tells you whether to buy or craft each consumable, and a clickable consumable bar with buff timers.
-
-*Version française plus bas.*
-
-## Install
-
-1. Download `sado_Conso-<version>.zip` from the [Releases](../../releases) page and unzip it into `World of Warcraft/_forever_/Interface/AddOns/`, so that you get `AddOns/sado_Conso/sado_Conso.toc`.
-2. Or: **Code → Download ZIP**, unzip it into `AddOns/` and rename the folder `sado_Conso-main` to `sado_Conso` (the `tools` folder inside is not needed in game).
-3. Optional but recommended: [Auctionator](https://www.curseforge.com/wow/addons/auctionator). Searches and prices go through it.
-
-## How it works
-
-### A list per spec, ready to use and fully customizable
-
-The first time you log in, the addon builds a **default list** for your class and spec (raid and dungeon consumables that exist on Forever). It follows your active spec on its own (for example Prot / Fury).
-
-That list is only a starting point. Type `/sconso` to open the editor:
-
-- add a consumable: shift-click it, drag it into the window, type its ID or name, or pick it from the **catalog**;
-- remove it, reorder by drag and drop (live preview);
-- set the wanted quantity (by default the max stack), choose whether it goes on the bar, and set its warning threshold;
-- create, copy, rename or delete lists, go back to the default list, and use a list for your current spec;
-- **export / import** a list as a text string (item IDs, so it works in every client language).
-
-The catalog is sorted **by stacking slot**: items in the same slot do not stack (one flask, one Strength elixir, one Well Fed food...). An orange **!** in your list marks a consumable that does not stack with another one in the list.
-
-![The /sconso editor and the catalog](screenshots/editor.png)
-
-### At the auction house
-
-When the AH opens, a panel appears on its right (you can drag it; it comes back docked next time). One row per consumable shows the finished price, the cost of the reagents, and the difference: **green = crafting is cheaper**, **red = buying is cheaper**.
-
-- **Click** a row: Auctionator searches the item and all its reagents, with the quantities needed to craft one. Clicking a result opens the buy window already set to that quantity.
-- **Shift-click**: the item only. **Right-click**: open the editor.
-- The **Cheapest way** window next to it shows the cheapest way to get the item: what to buy, where (AH or vendor), and what to craft. Change the quantity there.
-- Crafted reagents (for example Stonescale Oil for Flask of the Titans) are bought, unless crafting them saves at least 5% of the total cost (setting).
-- Items you cannot buy at the AH (bind-on-pickup trinkets, quest rewards...) stay on the bar but not in the AH panel ("AH" column in the editor).
-
-![AH panel, Auctionator search and Cheapest way](screenshots/ah.png)
-
-### The consumable bar
-
-- One button per consumable ticked "Bar". Click it to use the item.
-- On the icon: remaining buff time, count in bags (red below the wanted quantity), cooldown, and a **red border** when the buff is missing or ends soon (5 min by default, per consumable).
-- Stones, oils and poisons: a click shows your **MH / OH** weapons, then click the one to enchant.
-- Gadgets (Nifty Stopwatch, Rocket Boots, Dragonling...) go on a second row, with a green border when equipped.
-- Shown always, in instances only, out of combat, or never. Lock / unlock it from `/sconso`.
-- Buff times cannot be read in combat on Forever: the bar keeps counting down from the last reading taken out of combat.
-
-![The consumable bar](screenshots/bar.png)
-
-### Commands
-
-`/sconso` editor · `/sconso bar` show/hide the bar · `/sconso lock` / `unlock` · `/sconso ah` AH panel · `/sconso reset` reset the bar position
-
-## Missing an item?
-
-The catalog was built from the Forever client data and current guides. **If a consumable is missing, or a default list looks wrong for your spec, tell me** (GitHub issue or Discord) with the item name or ID.
-
----
-
-# sado_Conso (français)
-
 Addon **WoW Forever** pour les consommables : un panneau à l'hôtel des ventes qui dit s'il vaut mieux acheter ou crafter chaque conso, et une barre de conso cliquable avec la durée des buffs.
+
+*English version below.*
 
 ## Installation
 
@@ -121,3 +60,65 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 ## Il manque un objet ?
 
 Le catalogue vient des données du client Forever et des guides actuels. **S'il manque un conso, ou si une liste par défaut ne colle pas à ta spé, dis-le moi** (issue GitHub ou Discord) avec le nom ou l'ID de l'objet.
+
+---
+
+# sado_Conso (English)
+
+**WoW Forever** addon for consumables: a panel at the auction house that tells you whether to buy or craft each consumable, and a clickable consumable bar with buff timers.
+
+
+## Install
+
+1. Download `sado_Conso-<version>.zip` from the [Releases](../../releases) page and unzip it into `World of Warcraft/_forever_/Interface/AddOns/`, so that you get `AddOns/sado_Conso/sado_Conso.toc`.
+2. Or: **Code → Download ZIP**, unzip it into `AddOns/` and rename the folder `sado_Conso-main` to `sado_Conso` (the `tools` folder inside is not needed in game).
+3. Optional but recommended: [Auctionator](https://www.curseforge.com/wow/addons/auctionator). Searches and prices go through it.
+
+## How it works
+
+### A list per spec, ready to use and fully customizable
+
+The first time you log in, the addon builds a **default list** for your class and spec (raid and dungeon consumables that exist on Forever). It follows your active spec on its own (for example Prot / Fury).
+
+That list is only a starting point. Type `/sconso` to open the editor:
+
+- add a consumable: shift-click it, drag it into the window, type its ID or name, or pick it from the **catalog**;
+- remove it, reorder by drag and drop (live preview);
+- set the wanted quantity (by default the max stack), choose whether it goes on the bar, and set its warning threshold;
+- create, copy, rename or delete lists, go back to the default list, and use a list for your current spec;
+- **export / import** a list as a text string (item IDs, so it works in every client language).
+
+The catalog is sorted **by stacking slot**: items in the same slot do not stack (one flask, one Strength elixir, one Well Fed food...). An orange **!** in your list marks a consumable that does not stack with another one in the list.
+
+![The /sconso editor and the catalog](screenshots/editor.png)
+
+### At the auction house
+
+When the AH opens, a panel appears on its right (you can drag it; it comes back docked next time). One row per consumable shows the finished price, the cost of the reagents, and the difference: **green = crafting is cheaper**, **red = buying is cheaper**.
+
+- **Click** a row: Auctionator searches the item and all its reagents, with the quantities needed to craft one. Clicking a result opens the buy window already set to that quantity.
+- **Shift-click**: the item only. **Right-click**: open the editor.
+- The **Cheapest way** window next to it shows the cheapest way to get the item: what to buy, where (AH or vendor), and what to craft. Change the quantity there.
+- Crafted reagents (for example Stonescale Oil for Flask of the Titans) are bought, unless crafting them saves at least 5% of the total cost (setting).
+- Items you cannot buy at the AH (bind-on-pickup trinkets, quest rewards...) stay on the bar but not in the AH panel ("AH" column in the editor).
+
+![AH panel, Auctionator search and Cheapest way](screenshots/ah.png)
+
+### The consumable bar
+
+- One button per consumable ticked "Bar". Click it to use the item.
+- On the icon: remaining buff time, count in bags (red below the wanted quantity), cooldown, and a **red border** when the buff is missing or ends soon (5 min by default, per consumable).
+- Stones, oils and poisons: a click shows your **MH / OH** weapons, then click the one to enchant.
+- Gadgets (Nifty Stopwatch, Rocket Boots, Dragonling...) go on a second row, with a green border when equipped.
+- Shown always, in instances only, out of combat, or never. Lock / unlock it from `/sconso`.
+- Buff times cannot be read in combat on Forever: the bar keeps counting down from the last reading taken out of combat.
+
+![The consumable bar](screenshots/bar.png)
+
+### Commands
+
+`/sconso` editor · `/sconso bar` show/hide the bar · `/sconso lock` / `unlock` · `/sconso ah` AH panel · `/sconso reset` reset the bar position
+
+## Missing an item?
+
+The catalog was built from the Forever client data and current guides. **If a consumable is missing, or a default list looks wrong for your spec, tell me** (GitHub issue or Discord) with the item name or ID.
