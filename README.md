@@ -6,8 +6,8 @@
 
 ## Install
 
-1. Download `sado_Conso-<version>.zip` from the [Releases](../../releases) page.
-2. Unzip it into `World of Warcraft/_forever_/Interface/AddOns/` so that you get `AddOns/sado_Conso/sado_Conso.toc`.
+1. Download `sado_Conso-<version>.zip` from the [Releases](../../releases) page and unzip it into `World of Warcraft/_forever_/Interface/AddOns/`, so that you get `AddOns/sado_Conso/sado_Conso.toc`.
+2. Or: **Code → Download ZIP**, unzip it into `AddOns/` and rename the folder `sado_Conso-main` to `sado_Conso` (the `tools` folder inside is not needed in game).
 3. Optional but recommended: [Auctionator](https://www.curseforge.com/wow/addons/auctionator). Searches and prices go through it.
 
 ## How it works
@@ -61,8 +61,8 @@ Addon **WoW Forever** pour les consommables : un panneau à l'hôtel des ventes 
 
 ## Installation
 
-1. Télécharge `sado_Conso-<version>.zip` dans [Releases](../../releases).
-2. Décompresse-le dans `World of Warcraft/_forever_/Interface/AddOns/` pour obtenir `AddOns/sado_Conso/sado_Conso.toc`.
+1. Télécharge `sado_Conso-<version>.zip` dans [Releases](../../releases) et décompresse-le dans `World of Warcraft/_forever_/Interface/AddOns/`, pour obtenir `AddOns/sado_Conso/sado_Conso.toc`.
+2. Ou : **Code → Download ZIP**, décompresse dans `AddOns/` et renomme le dossier `sado_Conso-main` en `sado_Conso` (le dossier `tools` dedans ne sert pas en jeu).
 3. Conseillé : [Auctionator](https://www.curseforge.com/wow/addons/auctionator). Les recherches et les prix passent par lui.
 
 L'addon s'affiche dans la langue de ton client (français ou anglais).
