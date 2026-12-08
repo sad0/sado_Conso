@@ -926,6 +926,13 @@ do
     for _ = 1, #NS.Setup.TUTO - 1 do T.next:GetScript("OnClick")() end
     _, step = NS.Setup.Tutorial(); eq(step, #NS.Setup.TUTO, "tour last step")
     eq(T.next:GetText(), NS.L.TUTO_DONE, "last button closes")
+    -- placement: under the bar, or above it when the bar sits at the bottom of the screen
+    local fb = { GetBottom = function() return 600 end }
+    local p1, _, p3 = NS.Setup.TutorialAnchor(fb)
+    eq(p1 .. ">" .. p3, "TOP>BOTTOM", "tour under a bar with room below")
+    fb.GetBottom = function() return 40 end
+    p1, _, p3 = NS.Setup.TutorialAnchor(fb)
+    eq(p1 .. ">" .. p3, "BOTTOM>TOP", "tour above a bar at the bottom of the screen")
     T.next:GetScript("OnClick")()
     ok(not T:IsShown(), "tour closed"); eq(cdb.tutoDone, true, "tour not shown again")
     -- rerun: previous choices back, no tour, Keep keeps lists

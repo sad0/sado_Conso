@@ -215,6 +215,7 @@ end
 local TUTO = { "TUTO_1", "TUTO_2", "TUTO_3", "TUTO_4", "TUTO_5" }
 Setup.TUTO = TUTO
 local tuto, tutoStep
+local TUTO_H, TUTO_GAP = 110, 10
 
 local function TutoRender()
     tuto.title:SetText(string.format(L.TUTO_TITLE, tutoStep, #TUTO))
@@ -223,17 +224,31 @@ local function TutoRender()
     tuto:ClearAllPoints()
     local bar = rawget(_G, "sado_ConsoBar")
     if bar and bar.IsShown and bar:IsShown() then
-        tuto:SetPoint("TOP", bar, "BOTTOM", 0, -10)
+        tuto:SetPoint(Setup.TutorialAnchor(bar))
     else
         tuto:SetPoint("CENTER", UIParent, "CENTER", 0, -120)
     end
 end
 
+-- Under the bar when there is room for the box, else above it (above its drag handle, 14 px):
+-- a bar already placed at the bottom of the screen must not push the tour off screen
+-- (author, 2026-12-08). The box is also clamped to the screen.
+function Setup.TutorialAnchor(bar)
+    local bottom = bar.GetBottom and bar:GetBottom()
+    local scale = (bar.GetEffectiveScale and bar:GetEffectiveScale() or 1)
+        / (UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1)
+    if bottom and bottom * scale < TUTO_H + TUTO_GAP * 2 then
+        return "BOTTOM", bar, "TOP", 0, TUTO_GAP + 16
+    end
+    return "TOP", bar, "BOTTOM", 0, -TUTO_GAP
+end
+
 function Setup.ShowTutorial()
     if not tuto then
         tuto = CreateFrame("Frame", "sado_ConsoTutorial", UIParent, "BackdropTemplate")
-        tuto:SetSize(300, 110)
+        tuto:SetSize(300, TUTO_H)
         tuto:SetFrameStrata("DIALOG")
+        tuto:SetClampedToScreen(true)
         tuto:EnableMouse(true)
         if tuto.SetBackdrop then
             tuto:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
