@@ -111,7 +111,7 @@ PRESETS = {
         (13935, 3, True),
         (250943, 3, True),
         (3829, 2, True),
-        (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
+        (12460, 5, True), (12451, 5, True), (8423, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
     "shaman_ele": dict(name="Shaman Elemental", boom="ranged", items=[
         (13512, 1, True),
@@ -119,6 +119,7 @@ PRESETS = {
         (13933, 3, True),
         (250937, 3, True), (13444, 5, True),
         (20749, 2, True),
+        (8423, 5, True),  # Cerebral Cortex Compound (Blasted Lands; sims: also a gain)
     ] + CASTER_RUNES + SURVIVAL + FIRE_RES),
     "mage": dict(name="Mage", boom="ranged", items=[
         (13512, 1, True),
@@ -126,6 +127,7 @@ PRESETS = {
         (13935, 3, True),
         (13444, 5, True), (250937, 3, True),
         (20749, 2, True),
+        (8423, 5, True),  # Cerebral Cortex Compound (Blasted Lands; sims: also a gain)
     ] + CASTER_RUNES + SURVIVAL + FIRE_RES),
     "warlock_aff": dict(name="Warlock Affliction", boom="ranged", items=[
         (13512, 1, True),
@@ -133,6 +135,7 @@ PRESETS = {
         (13933, 3, True),
         (13444, 5, True),
         (20749, 2, True), (13603, 1, True),
+        (8423, 5, True),  # Cerebral Cortex Compound (Blasted Lands; sims: also a gain)
     ] + CASTER_RUNES + SURVIVAL + FIRE_RES),
     "warlock": dict(name="Warlock", boom="ranged", items=[
         (13512, 1, True),
@@ -140,6 +143,7 @@ PRESETS = {
         (13933, 3, True),
         (13444, 5, True),
         (20749, 2, True), (13701, 1, True),
+        (8423, 5, True),  # Cerebral Cortex Compound (Blasted Lands; sims: also a gain)
     ] + CASTER_RUNES + SURVIVAL + FIRE_RES),
     "priest_shadow": dict(name="Priest Shadow", boom="ranged", items=[
         (13512, 1, True),
@@ -147,6 +151,7 @@ PRESETS = {
         (13933, 3, True),
         (250937, 3, True), (13444, 5, True),
         (20749, 2, True),
+        (8423, 5, True),  # Cerebral Cortex Compound (Blasted Lands; sims: also a gain)
     ] + CASTER_RUNES + SURVIVAL + FIRE_RES),
     "druid_balance": dict(name="Druid Balance", boom="ranged", items=[
         (13512, 1, True),
@@ -154,6 +159,7 @@ PRESETS = {
         (13933, 3, True),
         (250937, 3, True), (13444, 5, True),
         (20749, 2, True),
+        (8423, 5, True),  # Cerebral Cortex Compound (Blasted Lands; sims: also a gain)
     ] + CASTER_RUNES + SURVIVAL + FIRE_RES),
     # Holy priest sim, used for every healer (author, 2026-12-08)
     "healer": dict(name="Healer", items=[

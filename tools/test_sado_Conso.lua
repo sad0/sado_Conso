@@ -1100,6 +1100,16 @@ do
     eq(#c, 1, "one alcohol at a time: Kreeg's vs Rumsey")
     eq(c[1], 21151, "the conflict is Rumsey (not the Well Fed food)")
     eq(NS.Data.Catalog[9421].slot, "rune", "healthstone shares the rune cooldown")
+    for _, id in ipairs({ 250351, 13452, 250337, 250338, 250348 }) do
+        ok((NS.Data.Catalog[id].note or ""):find("only once") ~= nil, "crit counted once note: " .. id)
+    end
+    eq(NS.Data.Catalog[8423].slot, "blasted", "Cerebral Cortex: Blasted Lands slot")
+    local P = NS.Data.Presets
+    for _, k in ipairs({ "shaman_enh", "shaman_ele", "mage", "warlock_aff", "warlock", "priest_shadow", "druid_balance" }) do
+        local f = false
+        for _, it in ipairs(P[k].items) do if it[1] == 8423 then f = true end end
+        ok(f, "Cerebral Cortex in caster preset " .. k)
+    end
 end
 
 -- bar transparency (author, 2026-12-08)

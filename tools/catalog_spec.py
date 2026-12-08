@@ -7,6 +7,9 @@
 #         pickup: never searched at the AH), qty (default wanted quantity).
 # Evidence for each line is in doc/sado_Conso.md ("Dossier BIS").
 
+# Wowhead "How consumables stack in WoW Forever" and WoWSims R-0054 (in-game checks)
+CRIT_NOTE = "+2% crit: counts only once among Mongoose, Grizzly, Owl, Sages and Whale (their other stat still stacks)."
+
 CATALOG = [
     # ---- Flasks (one active at a time)
     dict(id=13510, cat="flask", en="Flask of the Titans", roles="tank str agi hunter"),
@@ -22,8 +25,8 @@ CATALOG = [
     dict(id=274276, cat="flask", en="Flask of Natural Swiftness", roles="str agi hunter caster healer",
          note="Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps."),
     # ---- Elixirs (stack, except two of the same stat)
-    dict(id=250351, cat="elixir", en="Elixir of the Grizzly", roles="str"),
-    dict(id=13452, cat="elixir", en="Elixir of the Mongoose", roles="agi hunter str"),
+    dict(id=250351, cat="elixir", en="Elixir of the Grizzly", roles="str", note=CRIT_NOTE),
+    dict(id=13452, cat="elixir", en="Elixir of the Mongoose", roles="agi hunter str", note=CRIT_NOTE),
     dict(id=250350, cat="elixir", en="Elixir of Ferocity", roles="agi"),
     dict(id=250328, cat="elixir", en="Elixir of Cunning", roles="hunter"),
     dict(id=246948, cat="elixir", en="Distilled Firewater", roles="str agi"),
@@ -41,11 +44,11 @@ CATALOG = [
     dict(id=6373, cat="elixir", en="Elixir of Fire Power", roles="fire"),
     dict(id=250343, cat="elixir", en="Elixir of Nature Power", roles="nature"),
     dict(id=21546, cat="elixir", en="Elixir of Holy Power", roles="holy"),
-    dict(id=250337, cat="elixir", en="Elixir of the Owl", roles="caster healer"),
+    dict(id=250337, cat="elixir", en="Elixir of the Owl", roles="caster healer", note=CRIT_NOTE),
     dict(id=9179, cat="elixir", en="Elixir of Greater Intellect", roles="caster healer"),
     dict(id=13447, cat="elixir", en="Elixir of the Sages", roles="healer"),
-    dict(id=250338, cat="elixir", en="Elixir of Sages", roles="healer"),
-    dict(id=250348, cat="elixir", en="Elixir of the Whale", roles="healer"),
+    dict(id=250338, cat="elixir", en="Elixir of Sages", roles="healer", note=CRIT_NOTE),
+    dict(id=250348, cat="elixir", en="Elixir of the Whale", roles="healer", note=CRIT_NOTE),
     dict(id=250333, cat="elixir", en="Greater Cleric's Elixir", roles="healer"),
     dict(id=250341, cat="elixir", en="Greater Mageblood Elixir", roles="healer caster"),
     dict(id=20007, cat="elixir", en="Mageblood Elixir", roles="healer"),
@@ -108,6 +111,7 @@ CATALOG = [
     dict(id=12820, cat="juju", en="Winterfall Firewater", roles="str agi", src="Winterfall furbolgs (drop)"),
     dict(id=8410, cat="juju", en="R.O.I.D.S.", roles="str", src="Blasted Lands quest"),
     dict(id=8412, cat="juju", en="Ground Scorpok Assay", roles="agi hunter", src="Blasted Lands quest"),
+    dict(id=8423, cat="juju", en="Cerebral Cortex Compound", roles="caster", src="Blasted Lands quest"),
     # ---- Runes and stones
     dict(id=20520, cat="rune", en="Dark Rune", roles="caster healer", src="drop (Scholomance, Stratholme)"),
     dict(id=12662, cat="rune", en="Demonic Rune", roles="caster healer", src="drop (demons)"),
@@ -209,7 +213,7 @@ SLOT_BY_ID = {
     # Agility
     13452: "agi", 9187: "agi", 250328: "agi", 250350: "agi",
     # Blasted Lands buffs: one at a time, but they stack with elixirs (author, 2026-12-07)
-    8410: "blasted", 8412: "blasted",
+    8410: "blasted", 8412: "blasted", 8423: "blasted",
     # Attack power
     246948: "ap", 12820: "ap", 12460: "ap",
     # Spell damage, schools
@@ -245,6 +249,7 @@ ALSO_SLOTS = {
 
 # French texts for notes and sources (UI in EN + FR). gen_data refuses a note / src without one.
 TEXT_FR = {
+    CRIT_NOTE: "+2 % crit : compté une seule fois entre Mongoose, Grizzly, Owl, Sages et Whale (leur autre stat se cumule).",
     "+40% run speed 10 s, 6 min cooldown on Forever.": "+40 % de vitesse de course pendant 10 s, recharge de 6 min sur Forever.",
     "Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps.": "Bonus seulement au mont Hyjal, au sommet d'Hyjal et dans les Barrow Deeps.",
     "Rogue only. Classic rank ID, to confirm on Forever.": "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.",
