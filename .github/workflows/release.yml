@@ -1,11 +1,13 @@
-# Builds and publishes a release when a version tag (v1.2.3) is pushed.
-# The tests must pass first; the zip holds the sado_Conso/ folder ready for AddOns/.
+# Builds and publishes a release, either when a version tag (v1.2.3) is pushed, or by hand:
+# Actions tab -> Release -> Run workflow (the version is read from sado_Conso.toc and the tag
+# is created). The tests must pass first; the zip holds the sado_Conso/ folder for AddOns/.
 name: Release
 
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -22,21 +24,25 @@ jobs:
       - name: Tests
         run: lua5.1 tools/test_sado_Conso.lua .
 
-      - name: Check the tag matches the .toc version
+      - name: Version from the .toc
         run: |
           TOC=$(grep -m1 '^## Version:' sado_Conso.toc | sed 's/## Version: *//' | tr -d '\r')
-          [ "v$TOC" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != toc v$TOC"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "v$TOC" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME != toc v$TOC"; exit 1
+          fi
+          echo "VERSION=$TOC" >> "$GITHUB_ENV"
 
       - name: Build the zip
         run: |
           mkdir -p dist/sado_Conso
           cp sado_Conso*.lua sado_Conso*.toc README.md dist/sado_Conso/
-          cd dist && zip -r "sado_Conso-${GITHUB_REF_NAME#v}.zip" sado_Conso
+          cd dist && zip -r "sado_Conso-$VERSION.zip" sado_Conso
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "dist/sado_Conso-${GITHUB_REF_NAME#v}.zip" \
-            --title "sado_Conso ${GITHUB_REF_NAME#v}" \
-            --notes "Download **sado_Conso-${GITHUB_REF_NAME#v}.zip** below and unzip it into \`World of Warcraft/_forever_/Interface/AddOns/\`. See the README (EN/FR)."
+          gh release create "v$VERSION" "dist/sado_Conso-$VERSION.zip" \
+            --target "$GITHUB_SHA" \
+            --title "sado_Conso $VERSION" \
+            --notes "Download **sado_Conso-$VERSION.zip** below and unzip it into \`World of Warcraft/_forever_/Interface/AddOns/\`. See the README (EN/FR)."
