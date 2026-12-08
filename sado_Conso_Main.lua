@@ -1,0 +1,417 @@
+-- sado_Conso_Main.lua
+-- Glue: SavedVariables, client environment for Core (prices, names, counts), lists and
+-- profiles (one list per spec and per character, made from a preset the first time),
+-- merchant price learning, events, slash commands.
+--
+-- SavedVariables
+--   sado_ConsoDB (account):   lists, learned buff / enchant IDs, learned merchant prices, options
+--   sado_ConsoCharDB (char):  spec -> list, bar settings, and a MIRROR of the lists it uses
+-- The mirror exists because sado_Craft measured (2026-09-20) that account SavedVariables were
+-- not read back on this client. If they are, the account copy wins when it is newer.
+
+local ADDON, NS = ...
+local Core, L = NS.Core, NS.L
+local M = {}
+NS.Main = M
+M.VERSION = "1.7.2"
+M.CALLER = "sado_Conso"
+
+local DB, CDB
+
+-------------------------------------------------------------------------------
+-- Small helpers
+-------------------------------------------------------------------------------
+local issecretvalue = rawget(_G, "issecretvalue")
+function NS.IsSecret(v)
+    if not issecretvalue then return false end
+    local ok, r = pcall(issecretvalue, v)
+    return (not ok) or (r and true or false)
+end
+
+function NS.Print(msg)
+    print("|cff33ff99sado_Conso|r " .. tostring(msg))
+end
+
+local function Now() return time() end
+
+-------------------------------------------------------------------------------
+-- Environment for Core
+-------------------------------------------------------------------------------
+local function Auctionator()
+    local A = rawget(_G, "Auctionator")
+    return A and A.API and A.API.v1 or nil
+end
+NS.AuctionatorAPI = Auctionator
+
+NS.Env.AHPrice = function(itemID)
+    local A = Auctionator()
+    if not A then return nil end
+    local ok, p = pcall(A.GetAuctionPriceByItemID, M.CALLER, itemID)
+    if ok and type(p) == "number" and p > 0 then return p end
+    return nil
+end
+
+NS.Env.AHAge = function(itemID)
+    local A = Auctionator()
+    if not A or not A.GetAuctionAgeByItemID then return nil end
+    local ok, a = pcall(A.GetAuctionAgeByItemID, M.CALLER, itemID)
+    if ok and type(a) == "number" then return a end
+    return nil
+end
+
+NS.Env.VendorPrice = function(itemID)
+    return DB and DB.vendor and DB.vendor[itemID] or nil
+end
+
+local requested = {}
+NS.Env.ReagentCraftPct = function() return DB and DB.opt.reagentCraftPct or nil end
+
+NS.Env.ItemName = function(itemID)
+    local name
+    if C_Item and C_Item.GetItemNameByID then
+        name = C_Item.GetItemNameByID(itemID)
+    else
+        name = GetItemInfo(itemID)
+    end
+    if not name and not requested[itemID] then
+        requested[itemID] = true
+        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, itemID) end
+    end
+    return name
+end
+
+-- Bind type from the client (C_Item.GetItemInfo 14th value): 1 = bind on pickup,
+-- 4 = quest item; nil while the item is not cached.
+NS.Env.ItemBind = function(itemID)
+    local fn = (C_Item and C_Item.GetItemInfo) or rawget(_G, "GetItemInfo")
+    if not fn then return nil end
+    local ok, name, _, _, _, _, _, _, _, _, _, _, _, _, bind = pcall(fn, itemID)
+    if not ok or not name then return nil end
+    return bind
+end
+
+-- Max stack size from the client, nil while the item is not cached.
+NS.Env.StackSize = function(itemID)
+    if C_Item and C_Item.GetItemMaxStackSizeByID then
+        local ok, n = pcall(C_Item.GetItemMaxStackSizeByID, itemID)
+        if ok and tonumber(n) then return tonumber(n) end
+    end
+    local fn = (C_Item and C_Item.GetItemInfo) or rawget(_G, "GetItemInfo")
+    if not fn then return nil end
+    local ok, name, _, _, _, _, _, _, stack = pcall(fn, itemID)
+    if ok and name then return tonumber(stack) end
+    return nil
+end
+
+NS.Env.ItemCount = function(itemID)
+    local fn = (C_Item and C_Item.GetItemCount) or rawget(_G, "GetItemCount")
+    local ok, n = pcall(fn, itemID, false, false)
+    return ok and tonumber(n) or 0
+end
+
+function NS.ItemIcon(itemID)
+    if C_Item and C_Item.GetItemIconByID then return C_Item.GetItemIconByID(itemID) end
+    return select(5, GetItemInfoInstant(itemID))
+end
+
+function NS.ItemQualityColor(itemID)
+    local q = C_Item and C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(itemID)
+    if q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q] then return ITEM_QUALITY_COLORS[q].hex end
+    return "|cffffffff"
+end
+
+function NS.ItemLabel(itemID)
+    local n = NS.Env.ItemName(itemID)
+    local ce = Core.CatalogEntry(itemID)
+    n = n or (ce and ce.en) or ("item:" .. itemID)
+    return NS.ItemQualityColor(itemID) .. n .. "|r"
+end
+
+-------------------------------------------------------------------------------
+-- Defaults
+-------------------------------------------------------------------------------
+local ACCOUNT_DEFAULTS = {
+    v = 1, lists = {}, nextId = 1, learnedAura = {}, learnedEnchant = {}, vendor = {},
+    opt = { ahAuto = true, defaultWarn = Core.DEFAULT_WARN },
+}
+local CHAR_DEFAULTS = {
+    v = 1, specList = {}, mirror = {},
+    -- first load: unlocked in the middle of the screen, ready to be placed (author, 2026-12-07)
+    bar = { show = "always", size = 36, perRow = 10, locked = false, point = nil },
+}
+
+local function Fill(t, defaults)
+    for k, v in pairs(defaults) do
+        if t[k] == nil then
+            if type(v) == "table" then
+                t[k] = {}
+                Fill(t[k], v)
+            else
+                t[k] = v
+            end
+        elseif type(v) == "table" and type(t[k]) == "table" then
+            Fill(t[k], v)
+        end
+    end
+end
+
+-------------------------------------------------------------------------------
+-- Lists and profiles
+-------------------------------------------------------------------------------
+function M.Lists() return DB.lists end
+function M.GetList(key) return key and DB.lists[key] or nil end
+function M.Options() return DB.opt end
+function M.CharDB() return CDB end
+function M.DB() return DB end
+
+-- Marks a list as changed: timestamp + mirror into the character DB, then refresh the UI.
+function M.Touch(key)
+    local l = DB.lists[key]
+    if l then
+        l.stamp = Now()
+        CDB.mirror[key] = l
+    end
+    M.Refresh()
+end
+
+function M.NewKey()
+    local k = "c" .. DB.nextId
+    DB.nextId = DB.nextId + 1
+    while DB.lists[k] do k = "c" .. DB.nextId; DB.nextId = DB.nextId + 1 end
+    return k
+end
+
+function M.AddList(list)
+    local key = M.NewKey()
+    DB.lists[key] = list
+    M.Touch(key)
+    return key
+end
+
+function M.DeleteList(key)
+    local n = 0
+    for _ in pairs(DB.lists) do n = n + 1 end
+    if n <= 1 then return false, L.ED_CANNOT_DELETE_LAST end
+    DB.lists[key] = nil
+    CDB.mirror[key] = nil
+    for sk, lk in pairs(CDB.specList) do
+        if lk == key then CDB.specList[sk] = nil end
+    end
+    M.Refresh()
+    return true
+end
+
+-- Sorted keys for display: by name.
+function M.SortedKeys()
+    local keys = {}
+    for k in pairs(DB.lists) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b)
+        return (DB.lists[a].name or ""):lower() < (DB.lists[b].name or ""):lower()
+    end)
+    return keys
+end
+
+-- Current spec: specID, index, name, role
+function M.CurrentSpec()
+    local idx = GetSpecialization and GetSpecialization() or nil
+    local specID, name, role
+    if idx and GetSpecializationInfo then
+        local ok, id, n, _, _, r = pcall(GetSpecializationInfo, idx)
+        if ok then specID, name, role = id, n, r end
+    end
+    return specID, idx, name, role
+end
+
+function M.CurrentSpecKey()
+    local specID, idx = M.CurrentSpec()
+    return Core.SpecKey(specID, idx)
+end
+
+-- Key of the list used by the current spec. Creates it from the preset the first time.
+function M.ActiveKey()
+    local sk = M.CurrentSpecKey()
+    local key = CDB.specList[sk]
+    if key and DB.lists[key] then return key end
+    local _, classFile = UnitClass("player")
+    local specID, _, specName, role = M.CurrentSpec()
+    local pkey = Core.PresetKeyFor(classFile, specID, role)
+    local preset = NS.Data.Presets and NS.Data.Presets[pkey] or NS.Data.Presets.generic
+    local name = (specName and specName ~= "" and (specName .. " - ") or "") .. (UnitName("player") or "")
+    local list = Core.ListFromPreset(pkey, preset, name)
+    key = M.NewKey()
+    DB.lists[key] = list
+    CDB.specList[sk] = key   -- assigned before Touch: the refresh it triggers reads it back
+    M.Touch(key)
+    return key
+end
+
+function M.ActiveList()
+    return DB.lists[M.ActiveKey()]
+end
+
+function M.SetActiveForSpec(key)
+    if not DB.lists[key] then return end
+    CDB.specList[M.CurrentSpecKey()] = key
+    CDB.mirror[key] = DB.lists[key]
+    M.Refresh()
+end
+
+function M.ResetToPreset(key)
+    local l = DB.lists[key]
+    if not l then return end
+    local pkey = l.preset or "generic"
+    local preset = NS.Data.Presets[pkey] or NS.Data.Presets.generic
+    local fresh = Core.ListFromPreset(pkey, preset, l.name)
+    l.entries = fresh.entries
+    l.preset = pkey
+    M.Touch(key)
+end
+
+-- Restores lists from the character mirror when the account copy is missing or older.
+local function MergeMirror()
+    for key, ml in pairs(CDB.mirror) do
+        local al = DB.lists[key]
+        if not al or (ml.stamp or 0) > (al.stamp or 0) then
+            DB.lists[key] = ml
+        else
+            CDB.mirror[key] = al
+        end
+        local n = tonumber(key:match("^c(%d+)$"))
+        if n and n >= DB.nextId then DB.nextId = n + 1 end
+    end
+end
+
+-------------------------------------------------------------------------------
+-- Merchant prices (learned: no API says what a merchant sells)
+-------------------------------------------------------------------------------
+local function LearnMerchant()
+    local n = GetMerchantNumItems and GetMerchantNumItems() or 0
+    for i = 1, n do
+        local id = GetMerchantItemID and GetMerchantItemID(i)
+        local price, stack, avail, extended
+        if C_MerchantFrame and C_MerchantFrame.GetItemInfo then
+            local ok, info = pcall(C_MerchantFrame.GetItemInfo, i)
+            if ok and type(info) == "table" then
+                price, stack, avail, extended = info.price, info.stackCount, info.numAvailable, info.hasExtendedCost
+            end
+        end
+        if price == nil and GetMerchantItemInfo then
+            local ok, _, _, p, s, a, _, _, ext = pcall(GetMerchantItemInfo, i)
+            if ok then price, stack, avail, extended = p, s, a, ext end
+        end
+        if id and price and price > 0 and avail == -1 and not extended then
+            DB.vendor[id] = price / math.max(1, stack or 1)
+        end
+    end
+end
+
+-------------------------------------------------------------------------------
+-- Refresh fan-out
+-------------------------------------------------------------------------------
+local refreshPending = false
+function M.Refresh()
+    if refreshPending then return end
+    refreshPending = true
+    C_Timer.After(0, function()
+        refreshPending = false
+        if NS.AH and NS.AH.Refresh then NS.AH.Refresh() end
+        if NS.Bar and NS.Bar.Rebuild then NS.Bar.Rebuild() end
+        if NS.Editor and NS.Editor.Refresh then NS.Editor.Refresh() end
+    end)
+end
+
+-------------------------------------------------------------------------------
+-- Events
+-------------------------------------------------------------------------------
+local f = CreateFrame("Frame")
+M.frame = f
+f:RegisterEvent("ADDON_LOADED")
+f:RegisterEvent("PLAYER_LOGIN")
+f:RegisterEvent("MERCHANT_SHOW")
+f:RegisterEvent("MERCHANT_UPDATE")
+f:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
+f:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
+f:RegisterEvent("AUCTION_HOUSE_SHOW")
+f:RegisterEvent("AUCTION_HOUSE_CLOSED")
+f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+
+local lastSpecKey
+local nameTimer
+f:SetScript("OnEvent", function(_, event, arg1)
+    if event == "ADDON_LOADED" and arg1 == ADDON then
+        sado_ConsoDB = sado_ConsoDB or {}
+        sado_ConsoCharDB = sado_ConsoCharDB or {}
+        DB, CDB = sado_ConsoDB, sado_ConsoCharDB
+        Fill(DB, ACCOUNT_DEFAULTS)
+        Fill(CDB, CHAR_DEFAULTS)
+        MergeMirror()
+        for _, l in pairs(DB.lists) do Core.MigrateStackQty(l) end
+        for _, l in pairs(CDB.mirror) do Core.MigrateStackQty(l) end
+    elseif event == "PLAYER_LOGIN" then
+        lastSpecKey = M.CurrentSpecKey()
+        M.ActiveKey()
+        if NS.Bar then NS.Bar.Init() end
+        M.Refresh()
+    elseif event == "MERCHANT_SHOW" or event == "MERCHANT_UPDATE" then
+        LearnMerchant()
+    elseif event == "PLAYER_SPECIALIZATION_CHANGED" or event == "ACTIVE_TALENT_GROUP_CHANGED" then
+        if event == "PLAYER_SPECIALIZATION_CHANGED" and arg1 and arg1 ~= "player" then return end
+        C_Timer.After(0.5, function()
+            local sk = M.CurrentSpecKey()
+            if sk ~= lastSpecKey then
+                lastSpecKey = sk
+                local l = M.ActiveList()
+                NS.Print(string.format(L.SPEC_SWITCH, l and l.name or "?"))
+                M.Refresh()
+            end
+        end)
+    elseif event == "AUCTION_HOUSE_SHOW" then
+        if NS.AH and DB.opt.ahAuto then NS.AH.Show() end
+    elseif event == "AUCTION_HOUSE_CLOSED" then
+        if NS.AH then NS.AH.Hide() end
+    elseif event == "GET_ITEM_INFO_RECEIVED" then
+        -- names arrive one by one: one refresh after the burst
+        if nameTimer then nameTimer:Cancel() end
+        nameTimer = C_Timer.NewTimer(0.3, function() nameTimer = nil; M.Refresh() end)
+    end
+end)
+
+-------------------------------------------------------------------------------
+-- Slash
+-------------------------------------------------------------------------------
+-- Lock or unlock the consumable bar (slash command and editor button share this).
+function M.SetBarLocked(locked)
+    CDB.bar.locked = locked and true or false
+    if NS.Bar then NS.Bar.ApplyLock(); NS.Bar.Rebuild() end
+    NS.Print(CDB.bar.locked and L.BAR_LOCKED or L.BAR_UNLOCKED)
+    if NS.Editor and NS.Editor.Refresh then NS.Editor.Refresh() end
+end
+
+SLASH_SADOCONSO1 = "/sconso"
+SLASH_SADOCONSO2 = "/conso"
+SlashCmdList.SADOCONSO = function(msg)
+    msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if msg == "" or msg == "edit" then
+        if NS.Editor then NS.Editor.Toggle() end
+    elseif msg == "bar" then
+        local b = CDB.bar
+        b.show = (b.show == "never") and "always" or "never"
+        if NS.Bar then NS.Bar.Rebuild() end
+    elseif msg == "lock" then
+        M.SetBarLocked(true)
+    elseif msg == "unlock" then
+        M.SetBarLocked(false)
+    elseif msg == "ah" then
+        if NS.AH then NS.AH.Toggle() end
+    elseif msg == "reset" then
+        CDB.bar.point = nil
+        if NS.Bar then NS.Bar.Rebuild() end
+    elseif msg == "debug" then
+        local l = M.ActiveList()
+        NS.Print(string.format("v%s list=%s entries=%d spec=%s vendorPrices=%d",
+            M.VERSION, l and l.name or "?", l and #l.entries or 0, M.CurrentSpecKey(),
+            (function() local n = 0 for _ in pairs(DB.vendor) do n = n + 1 end return n end)()))
+    else
+        NS.Print(L.HELP)
+    end
+end

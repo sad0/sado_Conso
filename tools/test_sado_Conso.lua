@@ -1,0 +1,828 @@
+-- test_sado_Conso.lua -- out-of-game tests for sado_Conso (Lua 5.1, like the client).
+-- Run from the addon folder:   lua5.1 tools/test_sado_Conso.lua
+-- Loads every addon file in .toc order with a mocked WoW API, then checks Core logic, data
+-- integrity, profiles / lists / mirror, merchant learning, buff reading and learning, and
+-- drives the three UIs (AH panel, bar, editor) to catch nil errors.
+
+local ROOT = (arg and arg[1]) or "."
+local passed, failed = 0, 0
+local function ok(cond, name)
+    if cond then passed = passed + 1 else failed = failed + 1; io.stdout:write("FAIL: " .. name .. "\n") end
+end
+local function eq(a, b, name)
+    if a == b then passed = passed + 1
+    else failed = failed + 1; io.stdout:write("FAIL: " .. name .. " (got " .. tostring(a) .. ", want " .. tostring(b) .. ")\n") end
+end
+
+-------------------------------------------------------------------------------
+-- WoW API mock
+-------------------------------------------------------------------------------
+local W = {}            -- knobs the tests turn
+W.time = 1000
+W.combat = false
+W.auras = {}            -- list of aura tables for player
+W.bags = {}             -- itemID -> count
+W.secret = {}           -- values considered secret (by identity)
+W.spec = { idx = 3, id = 73, name = "Protection", role = "TANK" }
+W.class = "WARRIOR"
+W.ahPrices = {}
+W.weapon = { false, 0, 0, nil, false, 0, 0, nil }
+W.searches = {}
+W.adv = {}
+W.prints = {}
+W.events = {}
+
+local frames = {}
+local Obj = {}
+Obj.__index = function(t, k)
+    local v = rawget(Obj, k)
+    if v ~= nil then return v end
+    if type(k) == "string" and k:match("^[A-Z]") then return function() return nil end end
+    return nil
+end
+function Obj:Show() self._shown = true end
+function Obj:Hide() self._shown = false end
+function Obj:SetShown(v) self._shown = v and true or false end
+function Obj:IsShown() return self._shown ~= false end
+function Obj:IsVisible() return self._shown ~= false end
+function Obj:SetScript(k, fn) self._scripts = self._scripts or {}; self._scripts[k] = fn end
+function Obj:GetScript(k) return self._scripts and self._scripts[k] end
+function Obj:HookScript(k, fn) self._hooks = self._hooks or {}; self._hooks[k] = fn end
+function Obj:SetAttribute(k, v) self._attr = self._attr or {}; self._attr[k] = v end
+function Obj:GetAttribute(k) return self._attr and self._attr[k] end
+function Obj:SetText(t) self._text = t end
+function Obj:GetText() return self._text or "" end
+function Obj:GetNumber() return tonumber(self._text) or 0 end
+function Obj:SetChecked(v) self._checked = v end
+function Obj:GetChecked() return self._checked end
+function Obj:HasFocus() return false end
+function Obj:SetMovable(v) self._movable = v end
+function Obj:WrapScript(frame, script, pre, post) frame._wrap = frame._wrap or {}; frame._wrap[script] = { pre, post } end
+function Obj:SetFrameRef(k, f) self._refs = self._refs or {}; self._refs[k] = f end
+function Obj:GetFrameRef(k) return self._refs and self._refs[k] end
+function Obj:GetName() return self._name end
+function Obj:IsMovable() return self._movable == true end
+function Obj:GetTop() return 500 end
+function Obj:GetEffectiveScale() return 1 end
+function Obj:GetFont() return "Fonts\\FRIZQT__.TTF", 12, "" end
+function Obj:GetFrameLevel() return 1 end
+function Obj:GetPoint() return "CENTER", nil, "CENTER", 10, 20 end
+function Obj:SetPoint(...) self._point = { ... } end
+function Obj:RegisterEvent(e) self._events = self._events or {}; self._events[e] = true end
+function Obj:RegisterUnitEvent(e) self._events = self._events or {}; self._events[e] = true end
+function Obj:CreateTexture() return setmetatable({ _shown = true }, Obj) end
+function Obj:CreateFontString() return setmetatable({ _shown = true }, Obj) end
+function Obj:SetDesaturated(v) self._desat = v end
+function Obj:SetColorTexture(r, g, b, a) self._color = { r, g, b, a } end
+function Obj:SetCooldown(s, d) self._cd = { s, d } end
+function Obj:Clear() self._cd = nil end
+
+function CreateFrame(kind, name, parent, template)
+    local f = setmetatable({ _kind = kind, _name = name, _parent = parent, _template = template, _shown = true }, Obj)
+    frames[#frames + 1] = f
+    if name then _G[name] = f end
+    return f
+end
+UIParent = CreateFrame("Frame", "UIParent")
+GameTooltip = CreateFrame("GameTooltip", "GameTooltip")
+GameTooltip.lines = {}
+function GameTooltip:AddLine(t) self.lines[#self.lines + 1] = tostring(t) end
+function GameTooltip:AddDoubleLine(a, b) self.lines[#self.lines + 1] = tostring(a) .. " = " .. tostring(b) end
+function GameTooltip:SetItemByID(id) self.lines = { "item " .. id } end
+UISpecialFrames = {}
+ChatFontNormal = {}
+StaticPopupDialogs = {}
+function StaticPopup_Show() return {} end
+function tinsert(t, v) table.insert(t, v) end
+function hooksecurefunc() end
+function print(...) local t = {} for i = 1, select("#", ...) do t[#t + 1] = tostring(select(i, ...)) end W.prints[#W.prints + 1] = table.concat(t, " ") end
+function GetLocale() return "enUS" end
+function GetTime() return W.time end
+function time() return W.time end
+function date() return "2026-12-07" end
+function InCombatLockdown() return W.combat end
+function IsShiftKeyDown() return false end
+function IsInInstance() return false end
+function UnitClass() return "Warrior", W.class end
+function UnitName() return "Tester" end
+function GetSpecialization() return W.spec.idx end
+function GetSpecializationInfo() return W.spec.id, W.spec.name, "", 1, W.spec.role end
+function RegisterStateDriver(f, k, v) f._driver = v end
+function GetCursorInfo() return nil end
+function ClearCursor() end
+function GetCursorPosition() return 0, 470 end
+function GetItemInfoInstant(id) return tonumber(id) end
+function GetMerchantNumItems() return 2 end
+function GetMerchantItemID(i) return ({ 8925, 99999 })[i] end
+function GetMerchantItemInfo(i)
+    if i == 1 then return "Crystal Vial", 1, 450, 1, -1, true, true, false end
+    return "Limited thing", 1, 100, 1, 5, true, true, false
+end
+function GetWeaponEnchantInfo() return unpack(W.weapon) end
+C_Timer = {
+    After = function(_, fn) fn() end,
+    NewTimer = function(_, fn) fn(); return { Cancel = function() end } end,
+}
+C_Item = {
+    GetItemNameByID = function(id) return "Item" .. id end,
+    RequestLoadItemDataByID = function() end,
+    GetItemCount = function(id) return W.bags[id] or 0 end,
+    GetItemIconByID = function() return 134400 end,
+    GetItemQualityByID = function() return 1 end,
+    GetItemSpell = function(id) return "Use", 1000000 + id end,
+}
+C_Container = { GetItemCooldown = function() return 0, 0, 1 end }
+C_UnitAuras = {
+    GetPlayerAuraBySpellID = function(sid)
+        for _, a in ipairs(W.auras) do if a.spellId == sid then return a end end
+        return nil
+    end,
+    GetAuraDataByIndex = function(_, i) return W.auras[i] end,
+}
+function issecretvalue(v) return W.secret[v] == true end
+ITEM_QUALITY_COLORS = { [1] = { hex = "|cffffffff" } }
+SlashCmdList = {}
+
+Auctionator = { API = { v1 = {
+    GetAuctionPriceByItemID = function(_, id) return W.ahPrices[id] end,
+    GetAuctionAgeByItemID = function() return 0 end,
+    MultiSearchExact = function(_, terms) W.searches[#W.searches + 1] = terms end,
+    MultiSearchAdvanced = function(_, terms) W.adv[#W.adv + 1] = terms end,
+    RegisterForDBUpdate = function(_, cb) W.dbCallback = cb end,
+} } }
+AuctionHouseFrame = CreateFrame("Frame", "AuctionHouseFrame")
+
+-------------------------------------------------------------------------------
+-- Load the addon in .toc order
+-------------------------------------------------------------------------------
+local NS = {}
+local toc = {}
+for line in io.lines(ROOT .. "/sado_Conso.toc") do
+    if line:match("%.lua%s*$") then toc[#toc + 1] = line:gsub("%s+$", "") end
+end
+for _, file in ipairs(toc) do
+    local chunk, err = loadfile(ROOT .. "/" .. file)
+    if not chunk then error(err) end
+    chunk("sado_Conso", NS)
+end
+local Core, D = NS.Core, NS.Data
+local function fire(event, ...)
+    for _, f in ipairs(frames) do
+        if f._events and f._events[event] and f._scripts and f._scripts.OnEvent then
+            f._scripts.OnEvent(f, event, ...)
+        end
+    end
+end
+
+-------------------------------------------------------------------------------
+-- Core: money and time
+-------------------------------------------------------------------------------
+eq(Core.MoneyPlain(12345), "1g 23s 45c", "money full")
+eq(Core.MoneyPlain(10000), "1g", "money gold only")
+eq(Core.MoneyPlain(5), "5c", "money copper")
+eq(Core.MoneyPlain(0), "0c", "money zero")
+eq(Core.MoneyPlain(-250), "-2s 50c", "money negative")
+eq(Core.Money(12345, true):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), "1g 23s", "money short drops copper")
+eq(Core.ShortTime(7200), "2h", "time h")
+eq(Core.ShortTime(2580), "43m", "time m")
+eq(Core.ShortTime(42), "42s", "time s")
+eq(Core.ShortTime(0), "", "time zero")
+eq(Core.ParseTime("5"), 300, "parse bare = minutes")
+eq(Core.ParseTime("90s"), 90, "parse s")
+eq(Core.ParseTime("1h"), 3600, "parse h")
+eq(Core.ParseTime("x"), nil, "parse bad")
+
+-------------------------------------------------------------------------------
+-- Core: costs with a private recipe book
+-------------------------------------------------------------------------------
+local realData = NS.Data
+NS.Data = {
+    Recipes = {
+        [100] = { s = 1, p = "Alchemy", n = 1, r = { { 200, 3 }, { 300, 1 } } },  -- elixir: 3 herb + vial
+        [400] = { s = 2, p = "Alchemy", n = 2, r = { { 500, 2 }, { 300, 1 } } },  -- makes 2
+        [500] = { s = 3, p = "Alchemy", n = 1, r = { { 600, 1 } } },              -- crafted reagent
+        [700] = { s = 4, p = "Alchemy", n = 1, r = { { 800, 1 } } },              -- cycle 700 <-> 800
+        [800] = { s = 5, p = "Alchemy", n = 1, r = { { 700, 1 } } },
+    },
+    Vendor = { [300] = 500 },
+    Catalog = { [100] = { cat = "elixir" }, [900] = { cat = "juju", noAH = true } },
+}
+NS.Env.VendorPrice = function() return nil end
+W.ahPrices = { [100] = 5000, [200] = 1000 }
+local ev = Core.Evaluate(100)
+eq(ev.craft, 3500, "craft cost = 3x1000 + vial 500")
+eq(ev.margin, 1500, "margin = ah - craft")
+eq(ev.verdict, "craft", "crafting cheaper")
+W.ahPrices[100] = 3000
+eq(Core.Evaluate(100).verdict, "buy", "buying cheaper")
+W.ahPrices[100] = 3520
+eq(Core.Evaluate(100).verdict, "even", "within 2 % is even")
+W.ahPrices[200] = nil
+ev = Core.Evaluate(100)
+eq(ev.craft, nil, "missing reagent price -> no craft cost")
+eq(ev.node.complete, false, "node incomplete")
+eq(ev.verdict, nil, "no verdict without craft cost")
+-- reagent cheaper to craft than to buy; recipe making 2
+W.ahPrices = { [500] = 900, [600] = 100 }
+local c400 = Core.CraftCost(400)
+eq(c400, (2 * 100 + 500) / 2, "per unit uses crafted reagent and divides by output")
+W.ahPrices = { [500] = 50, [600] = 100 }
+eq(Core.CraftCost(400), (2 * 50 + 500) / 2, "buys reagent when cheaper than crafting it")
+local pl
+-- crafted reagent bought when crafting it saves under 5 % of the finished cost (author)
+W.ahPrices = { [500] = 105, [600] = 100 }
+local c, nd = Core.CraftCost(400)
+eq(c, (2 * 105 + 500) / 2, "reagent bought: crafting saves 5c, under 5 % of 350c")
+eq(nd.children[1].source, "ah", "reagent source is AH")
+eq(nd.children[1].craftSkipped, true, "tooltip flag: craft skipped")
+pl = Core.CheapestPlan(400, 2)
+eq(#pl.crafts, 1, "plan: only the finished item is crafted")
+local b500
+for _, b in ipairs(pl.buys) do if b.id == 500 then b500 = b end end
+ok(b500 ~= nil, "plan: buys the crafted reagent"); eq(b500 and b500.qty, 2, "plan: 2 reagents")
+local savedPct = NS.Env.ReagentCraftPct
+NS.Env.ReagentCraftPct = function() return 0 end
+eq(Core.CraftCost(400), (2 * 100 + 500) / 2, "threshold 0 %: cheapest always")
+eq(#Core.CheapestPlan(400, 2).crafts, 2, "threshold 0 %: plan crafts the reagent")
+NS.Env.ReagentCraftPct = savedPct
+W.ahPrices = { [500] = 140, [600] = 100 }
+eq(Core.CraftCost(400), (2 * 100 + 500) / 2, "reagent crafted: saves 40c >= 5 % of 350c")
+W.ahPrices = { [600] = 100 }
+eq(Core.CraftCost(400), (2 * 100 + 500) / 2, "reagent without buy price is crafted")
+-- vendor price beats AH
+W.ahPrices = { [300] = 9999, [200] = 1000 }
+eq(Core.CraftCost(100), 3500, "vendor price used over higher AH price")
+-- cycle guard
+W.ahPrices = {}
+local cc = Core.CraftCost(700)
+eq(cc, nil, "cycle without prices -> nil, no infinite loop")
+W.ahPrices = { [800] = 10 }
+eq(Core.CraftCost(700), 10, "cycle with price resolves")
+-- search ids
+W.ahPrices = {}
+local ids = Core.SearchIDs(400, true)
+eq(table.concat(ids, ","), "400,500,600", "search: item, reagents depth first, vendor vial skipped")
+eq(table.concat(Core.SearchIDs(400, false), ","), "400", "shift: item only")
+eq(#Core.SearchIDs(900, true), 0, "noAH items never searched")
+local l = Core.NewList("t")
+Core.AddEntry(l, 100); Core.AddEntry(l, 400)
+eq(table.concat(Core.SearchIDsForList(l, true), ","), "100,200,400,500,600", "list search dedupes")
+local terms, missing = Core.SearchTerms({ 100, 200 })
+eq(#terms, 2, "terms from names"); eq(#missing, 0, "no missing names")
+-- cheapest plan (the "Cheapest way" window)
+W.ahPrices = { [100] = 5000, [200] = 1000 }
+pl = Core.CheapestPlan(100, 2)
+eq(pl.method, "craft", "plan: craft when cheaper")
+eq(pl.total, 7000, "plan total = 6 herbs + 2 vials")
+eq(pl.buyFinished, 10000, "plan: buy finished x2")
+eq(pl.craftAll, 7000, "plan: craft x2")
+eq(#pl.buys, 2, "plan: two items to buy")
+eq(pl.buys[1].id, 200, "plan: dearest first"); eq(pl.buys[1].qty, 6, "plan: 6 herbs")
+eq(pl.buys[2].source, "vendor", "plan: vial from merchant")
+eq(#pl.crafts, 1, "plan: one craft"); eq(pl.crafts[1].crafts, 2, "plan: 2 crafts")
+W.ahPrices = { [100] = 3000, [200] = 1000 }
+pl = Core.CheapestPlan(100, 2)
+eq(pl.method, "ah", "plan: buy when cheaper"); eq(pl.total, 6000, "plan: buy total")
+eq(#pl.crafts, 0, "plan: nothing to craft when buying")
+W.ahPrices = { [500] = 900, [600] = 100 }
+pl = Core.CheapestPlan(400, 3)
+eq(pl.crafts[#pl.crafts].id, 400, "plan: finished item crafted last")
+eq(pl.crafts[1].id, 500, "plan: crafted reagent first")
+eq(pl.crafts[#pl.crafts].crafts, 2, "plan: whole crafts (3 needed, makes 2)")
+eq(pl.crafts[1].qty, 4, "plan: reagent for 2 crafts")
+eq(pl.total, 4 * 100 + 2 * 500, "plan: total with crafted reagent")
+W.ahPrices = {}
+pl = Core.CheapestPlan(100, 1)
+eq(pl.total, nil, "plan: missing price -> no total")
+eq(pl.partial, 500, "plan: partial total"); eq(pl.missing[1], 200, "plan: missing herb listed")
+eq(pl.method, "craft", "plan: unknown prices still show the recipe")
+pl = Core.CheapestPlan(700, 1)
+ok(pl ~= nil and #pl.missing == 1, "plan: cycle guarded")
+eq(Core.CheapestPlan(100, 0).qty, 1, "plan: qty at least 1")
+NS.Data = realData
+NS.Env.VendorPrice = function(id) return NS.Main.DB() and NS.Main.DB().vendor[id] or nil end
+
+-------------------------------------------------------------------------------
+-- Core: lists, export / import
+-------------------------------------------------------------------------------
+l = Core.NewList("Raid: Fury, 100%*")
+local e, new = Core.AddEntry(l, 13510, 2, true)
+ok(new and e.qty == 2 and e.bar, "add entry")
+local _, again = Core.AddEntry(l, 13510, 5)
+ok(not again and #l.entries == 1, "no duplicate")
+Core.AddEntry(l, 250351, 1, false, 600)
+Core.AddEntry(l, 13452, 3, true)
+ok(Core.MoveEntry(l, 3, 1) and l.entries[1].id == 13452, "move up")
+ok(not Core.MoveEntry(l, 9, 1), "move out of range")
+ok(Core.MoveEntry(l, 1, 99) and l.entries[3].id == 13452, "move clamps to end")
+eq(table.concat(Core.PreviewSlots(5, 2, 4), ","), "1,4,2,3,5", "preview drag down")
+eq(table.concat(Core.PreviewSlots(5, 4, 1), ","), "2,3,4,1,5", "preview drag up")
+eq(table.concat(Core.PreviewSlots(3, 2, 2), ","), "1,2,3", "preview no move")
+-- preview slots match the real move
+do
+    local t = Core.NewList("p")
+    for i = 1, 6 do Core.AddEntry(t, 1000 + i) end
+    local slots = Core.PreviewSlots(6, 5, 2)
+    local drawn = {}
+    for i = 1, 6 do drawn[slots[i]] = t.entries[i].id end
+    Core.MoveEntry(t, 5, 2)
+    local same = true
+    for i = 1, 6 do if drawn[i] ~= t.entries[i].id then same = false end end
+    ok(same, "preview == result of the drop")
+end
+ok(Core.SetQty(l, 13510, -4) and Core.FindEntry(l, 13510).qty == 0, "qty floor 0")
+Core.SetQty(l, 13510, 3)
+eq(#Core.BarEntries(l), 2, "bar entries")
+eq(Core.WarnOf(Core.FindEntry(l, 250351), 300), 600, "per-item warn")
+eq(Core.WarnOf(Core.FindEntry(l, 13510), 300), 300, "default warn")
+local s = Core.Export(l)
+local back = Core.Import(s)
+ok(back ~= nil, "import ok")
+eq(back.name, "Raid: Fury, 100%*", "name escaped round trip")
+eq(#back.entries, 3, "entries round trip")
+eq(back.entries[1].id, 13510, "order kept")
+eq(back.entries[2].warn, 600, "warn kept")
+eq(back.entries[3].bar, true, "bar kept")
+eq(back.entries[1].qty, 3, "qty kept")
+-- bar-only items (bind on pickup) are kept out of the AH panel and searches
+do
+    local savedBind = NS.Env.ItemBind
+    local binds = { [2820] = 1, [19950] = 1, [13510] = 2 }
+    NS.Env.ItemBind = function(id) return binds[id] end
+    local t = Core.NewList("bar only")
+    Core.AddEntry(t, 13510, 1, true); Core.AddEntry(t, 19950, 1, true); Core.AddEntry(t, 2820, 1, true)
+    ok(Core.IsNoAH(19950), "bind on pickup: not at the AH")
+    ok(not Core.IsNoAH(13510), "bind on equip: at the AH")
+    ok(Core.IsNoAH(2820), "catalog noAH")
+    eq(#Core.AHEntries(t), 1, "AH panel: only the flask")
+    eq(table.concat(Core.SearchIDsForList(t, false), ","), "13510", "search all skips bar-only items")
+    eq(#Core.SearchIDs(19950, true), 0, "bind on pickup never searched")
+    eq(#Core.BarEntries(t), 3, "bar keeps every ticked item")
+    Core.SetAtAH(t, 19950, true)
+    eq(#Core.AHEntries(t), 2, "player can force an item at the AH")
+    Core.SetAtAH(t, 13510, false)
+    eq(#Core.AHEntries(t), 1, "player can hide an item from the AH")
+    local back2 = Core.Import(Core.Export(t))
+    eq(back2.entries[1].ah, false, "hidden flag round trip")
+    eq(back2.entries[2].ah, true, "forced flag round trip")
+    eq(back2.entries[3].ah, nil, "automatic flag round trip")
+    eq(Core.CopyList(t).entries[1].ah, false, "copy keeps the AH flag")
+    Core.SetAtAH(t, 13510, nil)
+    ok(Core.AtAH(Core.FindEntry(t, 13510)), "back to automatic")
+    NS.Env.ItemBind = savedBind
+end
+local bad, err = Core.Import("hello")
+ok(bad == nil and err == "IMPORT_BAD_PREFIX", "bad prefix")
+bad, err = Core.Import("SCONSO1:x:abc*1")
+ok(bad == nil and err == "IMPORT_BAD_ITEM", "bad item")
+bad, err = Core.Import("   ")
+ok(bad == nil and err == "IMPORT_EMPTY", "empty")
+ok(Core.RemoveEntry(back, 13510) and #back.entries == 2, "remove")
+
+-------------------------------------------------------------------------------
+-- Data integrity (the generated file)
+-------------------------------------------------------------------------------
+local nCat = 0
+for id, ce in pairs(D.Catalog) do
+    nCat = nCat + 1
+    ok(type(id) == "number" and ce.cat and ce.en, "catalog entry " .. tostring(id))
+    ok(NS.L["CAT_" .. ce.cat] ~= "CAT_" .. ce.cat, "category has a label: " .. ce.cat)
+end
+ok(nCat >= 80, "catalog size")
+for key, p in pairs(D.Presets) do
+    for _, it in ipairs(p.items) do
+        ok(D.Catalog[it[1]] ~= nil, "preset " .. key .. " item " .. it[1] .. " in catalog")
+    end
+end
+for id, r in pairs(D.Recipes) do
+    ok(type(r.r) == "table" and #r.r > 0 and (r.n or 0) >= 1, "recipe " .. id)
+end
+for sid, key in pairs(D.SpecPreset) do ok(D.Presets[key] ~= nil, "spec " .. sid .. " preset") end
+ok(D.Presets.generic ~= nil, "generic preset")
+-- every catalog item with a client recipe got it (crafted consumables are compared to reagents)
+ok(D.Recipes[13510] and D.Recipes[13510].p == "Alchemy", "flask of the titans recipe")
+ok(D.Recipes[13446] and D.Recipes[13446].p == "FirstAid", "Forever: major healing potion is First Aid")
+eq(D.Vendor[8925], 500, "crystal vial merchant price")
+
+-------------------------------------------------------------------------------
+-- Main: SavedVariables, presets per spec, mirror
+-------------------------------------------------------------------------------
+fire("ADDON_LOADED", "sado_Conso")
+eq(sado_ConsoCharDB.bar.locked, false, "first load: bar unlocked")
+eq(sado_ConsoCharDB.bar.point, nil, "first load: default position")
+fire("PLAYER_LOGIN")
+local M = NS.Main
+local active = M.ActiveList()
+ok(active ~= nil, "active list created at login")
+eq(active.preset, "tank_warrior", "prot warrior spec 73 -> tank preset")
+ok(#active.entries > 5, "preset filled")
+eq(sado_ConsoCharDB.specList.s73, M.ActiveKey(), "spec -> list remembered")
+ok(sado_ConsoCharDB.mirror[M.ActiveKey()] ~= nil, "list mirrored per character")
+-- spec switch
+W.spec = { idx = 2, id = 72, name = "Fury", role = "DAMAGER" }
+fire("PLAYER_SPECIALIZATION_CHANGED", "player")
+eq(M.ActiveList().preset, "warrior_dps", "fury spec -> dps preset")
+local nLists = 0 for _ in pairs(sado_ConsoDB.lists) do nLists = nLists + 1 end
+eq(nLists, 2, "two lists, one per spec")
+-- unknown spec id -> class + role fallback
+W.spec = { idx = 1, id = 9999, name = "Arms?", role = "DAMAGER" }
+eq(Core.PresetKeyFor("WARRIOR", 9999, "DAMAGER"), "warrior_dps", "fallback class+role")
+eq(Core.PresetKeyFor("MAGE", nil, nil), "mage", "fallback class only")
+eq(Core.PresetKeyFor("UNKNOWN", nil, nil), "generic", "fallback generic")
+W.spec = { idx = 2, id = 72, name = "Fury", role = "DAMAGER" }
+-- edits stamp and mirror
+local key = M.ActiveKey()
+W.time = 2000
+Core.SetQty(M.ActiveList(), M.ActiveList().entries[1].id, 7)
+M.Touch(key)
+eq(sado_ConsoDB.lists[key].stamp, 2000, "touch stamps")
+-- account SavedVariables not read back: restore from the character mirror
+local savedChar = sado_ConsoCharDB
+sado_ConsoDB = nil
+sado_ConsoCharDB = savedChar
+fire("ADDON_LOADED", "sado_Conso")
+ok(sado_ConsoDB.lists[key] ~= nil and sado_ConsoDB.lists[key].entries[1].qty == 7, "lists restored from mirror")
+ok(sado_ConsoDB.nextId > tonumber(key:match("%d+")), "nextId after restored keys")
+-- delete guards
+local keys = M.SortedKeys()
+ok(M.DeleteList(keys[1]), "delete one list")
+-- the spec whose list was deleted gets a fresh one from its preset at the next refresh
+ok(M.ActiveList() ~= nil, "active spec always has a list")
+local saved = sado_ConsoDB.lists
+sado_ConsoDB.lists = { only = Core.NewList("only") }
+local okDel = M.DeleteList("only")
+ok(not okDel, "cannot delete the last list")
+sado_ConsoDB.lists = saved
+fire("PLAYER_LOGIN")
+
+-------------------------------------------------------------------------------
+-- Merchant learning
+-------------------------------------------------------------------------------
+eq(_G.sado_ConsoBar._point[1], "CENTER", "default bar position: middle of the screen")
+sado_ConsoCharDB.bar.locked = true -- the rest of the tests run with a locked bar
+
+fire("MERCHANT_SHOW")
+eq(sado_ConsoDB.vendor[8925], 450, "unlimited merchant item learned")
+eq(sado_ConsoDB.vendor[99999], nil, "limited stock not learned")
+eq(Core.VendorPrice(8925), 450, "learned price beats static table")
+
+-------------------------------------------------------------------------------
+-- Bar: buff states, learning, secret values, combat cache
+-------------------------------------------------------------------------------
+local Bar = NS.Bar
+eq(Bar.BuffState(13446), "none", "potion is not a buff")
+eq(Bar.BuffState(13510), "missing_unknown", "flask without known aura and absent")
+sado_ConsoDB.learnedAura[13510] = 17626
+eq(Bar.BuffState(13510), "missing", "flask aura known, absent")
+W.auras = { { spellId = 17626, expirationTime = W.time + 3000, auraInstanceID = 5 } }
+local st, v = Bar.BuffState(13510)
+ok(st == "time" and v == 3000, "flask remaining 3000 s")
+W.auras[1].expirationTime = 0
+st, v = Bar.BuffState(13510)
+ok(st == "time" and v == math.huge, "no expiry")
+-- combat: aura hidden -> countdown from the last plain reading
+W.auras = { { spellId = 17626, expirationTime = W.time + 1000, auraInstanceID = 5 } }
+Bar.BuffState(13510)
+W.combat = true; W.auras = {}; W.time = W.time + 100
+st, v = Bar.BuffState(13510)
+ok(st == "time" and v == 900, "combat: cached countdown")
+-- secret expiration
+local secretExp = {}
+W.secret[secretExp] = true
+W.auras = { { spellId = 17626, expirationTime = secretExp, auraInstanceID = 5 } }
+st = Bar.BuffState(13510)
+eq(st, "secret", "secret values detected")
+W.combat = false; W.auras = {}
+eq(Bar.BuffState(13510), "missing", "out of combat, absent -> missing, cache cleared")
+-- learning: food eats then Well Fed
+W.auras = {}
+Bar.BeginLearn(250071)
+W.auras = { { spellId = 1000000 + 250071 } }     -- eating buff = the item's spell
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[250071], nil, "eating buff ignored")
+W.auras = { { spellId = 1000000 + 250071 }, { spellId = 24799 } }
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[250071], 24799, "well fed learned")
+-- weapon enchant learning
+W.weapon = { false, 0, 0, nil, false, 0, 0, nil }
+Bar.BeginLearn(18262)
+W.weapon = { true, 1800000, 0, 2506, false, 0, 0, nil }
+fire("UNIT_INVENTORY_CHANGED", "player")
+eq(sado_ConsoDB.learnedEnchant[18262], 2506, "enchant learned")
+st, v = Bar.BuffState(18262)
+ok(st == "time" and v == 1800, "weapon enchant remaining")
+
+-------------------------------------------------------------------------------
+-- UIs: drive them (catches nil errors)
+-------------------------------------------------------------------------------
+W.bags[13510] = 1
+Bar.Rebuild()
+Bar.UpdateAll()
+local shownButtons = 0
+for i = 1, 40 do
+    local b = _G["sado_ConsoBarButton" .. i]
+    if b and b:IsShown() and b.itemID then
+        shownButtons = shownButtons + 1
+        ok(b:GetAttribute("item") == "item:" .. b.itemID, "button item attribute " .. i)
+    end
+end
+eq(shownButtons, #Core.BarEntries(M.ActiveList()), "one button per bar entry")
+W.combat = true
+Core.AddEntry(M.ActiveList(), 12404, 1, true)
+M.Touch(M.ActiveKey())
+W.combat = false
+fire("PLAYER_REGEN_ENABLED")
+local found = false
+for i = 1, 40 do local b = _G["sado_ConsoBarButton" .. i]; if b and b.itemID == 12404 and b:IsShown() then found = true end end
+ok(found, "layout deferred to after combat")
+-- gadgets: second block snapped under the consumables
+sado_ConsoCharDB.bar.perRow = 4
+Core.AddEntry(M.ActiveList(), 2820, 1, true, nil, 1)   -- inserted FIRST in the list...
+M.Touch(M.ActiveKey())
+Bar.Rebuild()
+local gadgetY, minMainY, gadgetX
+for i = 1, 60 do
+    local b = _G["sado_ConsoBarButton" .. i]
+    if b and b:IsShown() and b.itemID then
+        local y = b._point[5]
+        if b.itemID == 2820 then gadgetY, gadgetX = y, b._point[4]
+        elseif not minMainY or y < minMainY then minMainY = y end
+    end
+end
+ok(gadgetY and minMainY and gadgetY < minMainY, "...but shown below every consumable")
+eq(gadgetX, 0, "gadget row starts at the left")
+eq(Bar.BuffState(2820), "none", "gadget has no buff border logic")
+local m2, g2 = Core.SplitBarEntries(M.ActiveList())
+ok(#g2 == 1 and g2[1].id == 2820 and #m2 > 0, "split bar entries")
+sado_ConsoCharDB.bar.perRow = 10
+sado_ConsoCharDB.bar.show = "nocombat"; Bar.Rebuild()
+eq(_G.sado_ConsoBar._driver, "[combat] hide; show", "hide in combat driver")
+sado_ConsoCharDB.bar.show = "always"; Bar.Rebuild()
+
+-- weapon picker: a stone / oil / poison opens MH / OH buttons (secure snippets simulated)
+do
+    W.inv = { [16] = 1001, [17] = 1002 }
+    W.invClass = { [1001] = 2, [1002] = 2 }
+    _G.GetInventoryItemID = function(_, slot) return W.inv[slot] end
+    _G.GetInventoryItemTexture = function(_, slot) return W.inv[slot] and (500 + slot) or nil end
+    local savedInstant = GetItemInfoInstant
+    _G.GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, W.invClass[id] or 0 end
+    ok(Bar.IsWeaponItem(12404), "stone is a weapon item")
+    ok(Bar.IsWeaponItem(8928), "poison in the catalog")
+    ok(not Bar.IsWeaponItem(13510), "flask is not a weapon item")
+    local savedName = NS.Env.ItemName
+    NS.Env.ItemName = function(id) return id == 424242 and "Instant Poison VII" or savedName(id) end
+    ok(Bar.IsWeaponItem(424242), "unknown poison recognised by name")
+    NS.Env.ItemName = savedName
+    Bar.Rebuild()
+    local stoneBtn
+    for i = 1, 60 do local b = _G["sado_ConsoBarButton" .. i]; if b and b.itemID == 12404 and b:IsShown() then stoneBtn = b end end
+    ok(stoneBtn ~= nil, "stone on the bar")
+    eq(stoneBtn:GetAttribute("sconsoWeapon"), 1, "stone button flagged weapon")
+    local picker, header = _G.sado_ConsoWeaponPicker, _G.sado_ConsoBarHeader
+    local p1, p2 = _G.sado_ConsoWeaponPick1, _G.sado_ConsoWeaponPick2
+    ok(picker and p1 and p2, "picker built")
+    eq(p1:GetAttribute("type"), "macro", "pick buttons are macros")
+    ok(p2:IsShown(), "OH shown with an off-hand weapon")
+    eq(p1.tag:GetText(), "MH", "MH tag"); eq(p2.tag:GetText(), "OH", "OH tag")
+    -- run the restricted snippets with the mock frames as handles
+    local function run(snippet, selfF, down)
+        local f = assert(loadstring("local self, button, down, owner = ...\n" .. snippet))
+        return f(selfF, "LeftButton", down, header)
+    end
+    stoneBtn._name = "sado_ConsoBarButtonX"
+    picker:Hide()
+    local pre = stoneBtn._wrap.OnClick[1]
+    eq(run(pre, stoneBtn, true), false, "mouse down: click cancelled, picker untouched")
+    ok(not picker:IsShown(), "down does not open")
+    eq(run(pre, stoneBtn, false), false, "weapon click is not a use")
+    ok(picker:IsShown(), "picker opened")
+    eq(p1:GetAttribute("macrotext"), "/use item:12404\n/use 16", "MH macro")
+    eq(p2:GetAttribute("macrotext"), "/use item:12404\n/use 17", "OH macro")
+    run(pre, stoneBtn, false)
+    ok(not picker:IsShown(), "second click closes")
+    run(pre, stoneBtn, false)
+    run(p1._wrap.OnClick[2], p1, true)
+    ok(picker:IsShown(), "pick: stays open on mouse down")
+    run(p1._wrap.OnClick[2], p1, false)
+    ok(not picker:IsShown(), "pick: closes after the click")
+    local flaskBtn
+    for i = 1, 60 do local b = _G["sado_ConsoBarButton" .. i]; if b and b.itemID == 13510 and b:IsShown() then flaskBtn = b end end
+    if flaskBtn then eq(run(flaskBtn._wrap.OnClick[1], flaskBtn, false), nil, "flask click goes through") end
+    -- shield in the off hand: no OH button
+    W.invClass[1002] = 4
+    fire("PLAYER_EQUIPMENT_CHANGED")
+    ok(not p2:IsShown(), "OH hidden with a shield")
+    W.combat = true; W.invClass[1002] = 2
+    fire("PLAYER_EQUIPMENT_CHANGED")
+    ok(not p2:IsShown(), "no protected change in combat")
+    W.combat = false
+    fire("PLAYER_REGEN_ENABLED")
+    ok(p2:IsShown(), "OH back after combat")
+    _G.GetItemInfoInstant = savedInstant
+end
+
+fire("AUCTION_HOUSE_SHOW")
+ok(NS.AH.IsShown(), "AH panel shown")
+NS.AH.Refresh()
+NS.AH.SearchItem(13510, true, 2)
+ok(#W.adv == 1 and #W.adv[1] >= 4, "flask search: item + reagents")
+eq(W.adv[1][1].searchString, "Item13510", "first term is the item")
+eq(W.adv[1][1].isExact, true, "exact search")
+eq(W.adv[1][1].quantity, 2, "finished item: wanted quantity")
+do
+    local need = {}
+    for _, t in ipairs(W.adv[1]) do need[t.searchString] = t.quantity end
+    local r = NS.Data.Recipes[13510]
+    eq(need["Item" .. r.r[1][1]], r.r[1][2] * 2, "reagent quantity for 2 flasks (30x Gromsblood each)")
+end
+NS.AH.SearchItem(13510, false, 3)
+eq(#W.adv[2], 1, "shift search: item only"); eq(W.adv[2][1].quantity, 3, "shift search quantity")
+NS.AH.SearchList()
+ok(#W.adv[3] > 10, "search all")
+-- older Auctionator without MultiSearchAdvanced: plain exact search
+do
+    local A = NS.AuctionatorAPI()
+    local saved = A.MultiSearchAdvanced
+    A.MultiSearchAdvanced = nil
+    NS.AH.SearchItem(13510, false, 3)
+    eq(W.searches[#W.searches][1], "Item13510", "fallback to MultiSearchExact")
+    A.MultiSearchAdvanced = saved
+end
+-- names the advanced API refuses fall back too
+local savedName = NS.Env.ItemName
+NS.Env.ItemName = function(id) return id == 13510 and 'Bad"Name' or savedName(id) end
+local nAdv = #W.adv
+NS.AH.SearchItem(13510, false, 1)
+eq(#W.adv, nAdv, "refused name: no advanced search")
+NS.Env.ItemName = savedName
+eq(Core.DefaultQty({ id = 13510, qty = 0 }), 1, "default qty 1")
+do
+    local t = Core.NewList("q1"); Core.AddEntry(t, 13510, 20)
+    local q = Core.SearchQuantitiesForList(t, true, 1)
+    local r = NS.Data.Recipes[13510]
+    eq(q[13510], 1, "search all: 1 flask")
+    eq(q[r.r[1][1]], r.r[1][2], "search all: reagents for 1 flask")
+end
+GameTooltip.lines = {}
+NS.AH.FillTooltip(GameTooltip, 13510, M.ActiveList().entries[1])
+ok(#GameTooltip.lines > 5, "tooltip filled")
+if W.dbCallback then W.dbCallback() end
+-- click a row: search + cheapest-way window docked to the panel
+do
+    local panel = _G.sado_ConsoAHPanel
+    ok(panel:IsMovable(), "AH panel movable")
+    local onDrag = panel:GetScript("OnDragStart"); ok(onDrag ~= nil, "AH panel drag start")
+    ok(panel:GetScript("OnDragStop") ~= nil, "AH panel drag stop")
+    local entry = M.ActiveList().entries[1]
+    NS.Plan.Show(panel, entry.id, entry)
+    ok(NS.Plan.IsShown(), "plan window shown")
+    ok(NS.Plan.LineCount() >= 3, "plan window has lines")
+    eq(NS.Plan.Current().qty, NS.Plan.DefaultQty(entry.id, entry), "plan default qty")
+    NS.Plan.SetQty(7); eq(NS.Plan.Current().qty, 7, "plan qty editable")
+    eq(NS.Plan.DefaultQty(), 1, "Cheapest way: qty 1 by default")
+    NS.AH.Show()
+    ok(not NS.Plan.IsShown(), "plan window closed when the panel reopens")
+end
+fire("AUCTION_HOUSE_CLOSED")
+ok(not NS.AH.IsShown(), "AH panel hidden")
+
+NS.Editor.Toggle()
+NS.Editor.Refresh()
+NS.Editor.AddItem(13454)
+-- drag the 1st row to the 3rd slot with the live preview
+do
+    local list = M.ActiveList()
+    local first = list.entries[1].id
+    local rowsMoved = 0
+    for i = 1, 60 do
+        -- rows are anonymous: reach them through the editor's drag API
+    end
+    local fakeRow = { index = 1, itemID = first, SetAlpha = function() end }
+    NS.Editor.BeginDrag(fakeRow)
+    NS.Editor.EndDrag()
+    ok(list.entries[1].id ~= nil, "drag without movement keeps the list")
+end
+ok(Core.FindEntry(M.ActiveList(), 13454) ~= nil, "editor adds to selected (active) list")
+do
+    NS.Editor.ShowCatalog()
+    local texts = NS.Editor.CatalogTexts()
+    ok(#texts > 50, "catalog lines drawn")
+    local raw = false
+    for _, t in ipairs(texts) do if t:find("SEC_") or t:find("SLOT_") then raw = true; io.stdout:write("raw key: " .. t .. "\n") end end
+    ok(not raw, "no raw locale key in the catalog")
+end
+-- lock/unlock toggle button in the editor
+do
+    local btn = NS.Editor.LockButton()
+    ok(btn ~= nil, "editor has a lock button")
+    sado_ConsoCharDB.bar.show = "never"
+    M.SetBarLocked(true)
+    eq(btn:GetText(), NS.L.ED_BAR_UNLOCK_BTN, "locked bar: button offers unlock")
+    eq(sado_ConsoBar._driver, "hide", "locked bar in 'never' mode stays hidden")
+    btn:GetScript("OnClick")(btn)
+    eq(sado_ConsoCharDB.bar.locked, false, "button unlocks the bar")
+    eq(btn:GetText(), NS.L.ED_BAR_LOCK_BTN, "unlocked bar: button offers lock")
+    eq(sado_ConsoBar._driver, "show", "unlocked bar is shown to be dragged")
+    btn:GetScript("OnClick")(btn)
+    eq(sado_ConsoCharDB.bar.locked, true, "button locks the bar again")
+    eq(sado_ConsoBar._driver, "hide", "relocked bar returns to its show mode")
+    sado_ConsoCharDB.bar.show = "always"
+    NS.Bar.Rebuild()
+end
+NS.Editor.Toggle()
+
+SlashCmdList.SADOCONSO("unlock"); eq(sado_ConsoCharDB.bar.locked, false, "unlock")
+SlashCmdList.SADOCONSO("lock"); eq(sado_ConsoCharDB.bar.locked, true, "lock")
+SlashCmdList.SADOCONSO("debug")
+SlashCmdList.SADOCONSO("help")
+
+-- stacking slots (catalog shown one slot at a time)
+do
+    local known = {}
+    for _, def in ipairs(NS.Data.Slots) do
+        known[def[1]] = true
+        ok(NS.L_EN["SLOT_" .. def[1]] ~= nil, "slot name EN: " .. def[1])
+        ok(NS.L_EN["SEC_" .. def[2]] ~= nil, "section name EN: " .. def[2])
+    end
+    local allSlotted = true
+    for id, ce in pairs(NS.Data.Catalog) do
+        if not known[ce.slot] then allSlotted = false; io.stdout:write("no slot: " .. id .. "\n") end
+    end
+    ok(allSlotted, "every catalog item has a known slot")
+    local t = Core.NewList("slots")
+    Core.AddEntry(t, 250351); Core.AddEntry(t, 9206); Core.AddEntry(t, 13452)
+    Core.AddEntry(t, 13446); Core.AddEntry(t, 13444)
+    eq(table.concat(Core.SlotConflicts(t, 250351), ","), "9206", "Grizzly vs Greater Strength")
+    eq(#Core.SlotConflicts(t, 13452), 0, "Mongoose stacks with Strength elixirs")
+    eq(#Core.SlotConflicts(t, 13446), 0, "potions never flagged")
+    Core.AddEntry(t, 250350)
+    eq(#Core.SlotConflicts(t, 250350), 3, "Ferocity: Agility + its Strength")
+    local lines = Core.CatalogLines(function(id, ce) return ce.en end)
+    eq(lines[1].section, "flask", "flasks first")
+    local inStr, sawStr = {}, false
+    local cur
+    for _, line in ipairs(lines) do
+        if line.slot then cur = line.slot; if line.slot == "str" then sawStr = true end
+        elseif line.section then cur = nil
+        elseif cur == "str" then inStr[line.id] = true end
+    end
+    ok(sawStr and inStr[250351] and inStr[9206] and not inStr[13452], "Strength slot block")
+    local b = Core.NewList("blasted")
+    Core.AddEntry(b, 8412); Core.AddEntry(b, 13452); Core.AddEntry(b, 8410)
+    eq(table.concat(Core.SlotConflicts(b, 8412), ","), "8410", "Scorpok stacks with Mongoose, not with ROIDS")
+    local filtered = Core.CatalogLines(function(id, ce) if id == 13510 then return ce.en end end)
+    eq(#filtered, 2, "filter: section + item, no slot header for a lone item")
+end
+
+-- language: French on demand, catalog notes and sources too
+do
+    for id, ce in pairs(NS.Data.Catalog) do
+        if ce.note then ok(ce.note_fr ~= nil, "French note: " .. id) end
+        if ce.src then ok(ce.src_fr ~= nil, "French source: " .. id) end
+    end
+    NS.SetLocale("frFR")
+    eq(NS.LOCALE, "frFR", "French client")
+    eq(NS.L.ED_COL_BAR, "Barre", "UI string in French")
+    eq(NS.CatalogText(Core.CatalogEntry(2820), "note"), NS.Data.Catalog[2820].note_fr, "French catalog note")
+    eq(NS.CatalogText(Core.CatalogEntry(2820), "src"), NS.Data.Catalog[2820].src_fr, "French catalog source")
+    NS.SetLocale("enUS")
+    eq(NS.L.ED_COL_BAR, "Bar", "English client")
+    eq(NS.CatalogText(Core.CatalogEntry(2820), "note"), NS.Data.Catalog[2820].note, "English catalog note")
+end
+
+-- wanted quantity: max stack size by default (author, 2026-12-08)
+do
+    local saved = NS.Env.StackSize
+    NS.Env.StackSize = function(id) return ({ [13452] = 20, [13510] = 1 })[id] end
+    local t = Core.NewList("stack")
+    local e = Core.AddEntry(t, 13452)
+    eq(e.qty, nil, "no number: automatic")
+    eq(Core.WantOf(e), 20, "automatic = max stack")
+    eq(Core.WantOf(Core.AddEntry(t, 13510)), 1, "flask stack of 1")
+    eq(Core.WantOf(Core.AddEntry(t, 424242)), 1, "unknown stack: 1")
+    Core.SetQty(t, 13452, 7); eq(Core.WantOf(e), 7, "player's number wins")
+    Core.SetQty(t, 13452, nil); eq(Core.WantOf(e), 20, "back to automatic")
+    local back = Core.Import(Core.Export(t))
+    eq(back.entries[1].qty, nil, "automatic survives export/import")
+    ok(Core.Export(t):find("13452%*s") ~= nil, "export writes s for automatic")
+    local pl = Core.ListFromPreset("rogue", NS.Data.Presets.rogue)
+    local allAuto = true
+    for _, x in ipairs(pl.entries) do if x.qty ~= nil then allAuto = false end end
+    ok(allAuto, "presets use the max stack")
+    local old = Core.NewList("old", "rogue")
+    local items = NS.Data.Presets.rogue.items
+    Core.AddEntry(old, items[1][1], items[1][2]); Core.AddEntry(old, items[2][1], 99)
+    ok(Core.MigrateStackQty(old), "old list migrated")
+    eq(old.entries[1].qty, nil, "preset number -> automatic")
+    eq(old.entries[2].qty, 99, "player's number kept")
+    ok(not Core.MigrateStackQty(old), "migration runs once")
+    NS.Env.StackSize = saved
+end
+
+-- French locale has every key the English one has
+for k in pairs(NS.L_FR) do ok(NS.L_EN[k] ~= nil, "FR key exists in EN: " .. k) end
+
+print(string.format("%d passed, %d failed", passed, failed))
+io.stdout:write(string.format("%d passed, %d failed\n", passed, failed))
+os.exit(failed == 0 and 0 or 1)
