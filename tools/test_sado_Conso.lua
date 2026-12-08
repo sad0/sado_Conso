@@ -1073,6 +1073,20 @@ for _, f in ipairs({ "sado_Conso_Editor.lua", "sado_Conso_Setup.lua", "sado_Cons
     ok(not src:find("UI%-DialogBox%-Background%-Dark"), "opaque background in " .. f)
 end
 
+-- presets from the WoWSims Forever ranking (2026-12-08)
+do
+    local P = NS.Data.Presets
+    local function has(key, id) for _, it in ipairs(P[key].items) do if it[1] == id then return true end end return false end
+    ok(has("warlock_aff", 13603) and has("warlock", 13701), "warlock imbues per spec")
+    ok(has("healer", 13511) and has("healer", 20748) and has("healer_disc", 250075), "healer presets")
+    ok(has("rogue", 20844) and has("paladin_ret", 3829) and has("tank_druid", 250070), "simmed picks")
+    ok(has("paladin_ret", 13512) and not has("paladin_ret", 13510), "Ret: Supreme Power")
+    for cls, list in pairs(NS.Data.ClassSpecs) do
+        for _, sp in ipairs(list) do ok(P[sp.preset] ~= nil, "spec preset exists: " .. cls .. "/" .. sp.key) end
+    end
+    eq(NS.Data.Catalog[13603].cat, "misc", "warlock stone: plain use, no weapon picker")
+end
+
 -- every English key has a French text (author: everything in EN + FR)
 for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " .. k) end
 

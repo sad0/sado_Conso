@@ -159,6 +159,15 @@ CATALOG = [
     dict(id=250936, cat="potion", en="Superior Spellblasting Potion", roles="caster"),
     dict(id=18841, cat="potion", en="Combat Mana Potion", roles="caster healer", noAH=True,
          src="bind on pickup (source to confirm)"),
+    # ---- Added 2026-12-08 from the WoWSims Forever ranking (journal/sims-forever-data/recommandations.md)
+    dict(id=250070, cat="food", en="Bear Bruscitti", roles="tank"),
+    dict(id=250951, cat="potion", en="Caustic Smog Potion", roles="str agi"),
+    dict(id=3829, cat="weapon", en="Frost Oil", roles="str agi"),
+    dict(id=9421, cat="misc", en="Major Healthstone", roles="all", noAH=True, src="Warlock (Create Healthstone)"),
+    dict(id=13603, cat="misc", en="Major Spellstone", roles="caster", noAH=True, src="Warlock (Create Spellstone)",
+         note="Warlock class imbue (simmed on the main hand). How it is applied on Forever is not confirmed."),
+    dict(id=13701, cat="misc", en="Major Firestone", roles="caster", noAH=True, src="Warlock (Create Firestone)",
+         note="Warlock class imbue (simmed on the main hand). How it is applied on Forever is not confirmed."),
     # ---- Gadgets: reusable items with a cooldown, shown on the bar's second row
     dict(id=2820, cat="gadget", en="Nifty Stopwatch", roles="all", noAH=True,
          src="quest This Is Going to Be Hard (Badlands, 45)", note="+40% run speed 10 s, 6 min cooldown on Forever."),
@@ -216,6 +225,8 @@ SLOT_BY_ID = {
     12217: "chili", 21151: "drink_stam", 18269: "drink_stam", 18284: "drink_spi",
     # Rogue poisons (stack with stones / oils)
     8928: "poison", 20844: "poison", 10922: "poison", 3776: "poison", 9186: "poison",
+    # Warlock imbues (on top of a weapon oil, like rogue poisons: both simmed together)
+    13603: "poison", 13701: "poison",
 }
 # Second stat of two-stat items: also conflicts with that slot (shown "also: ...").
 ALSO_SLOTS = {
@@ -243,4 +254,8 @@ TEXT_FR = {
     "drop": "butin",
     "quest This Is Going to Be Hard (Badlands, 45)": "quête « This Is Going to Be Hard » (Terres ingrates, 45)",
     "vendor / drop": "marchand / butin",
+    "Warlock (Create Healthstone)": "Démoniste (Création de pierre de soins)",
+    "Warlock (Create Spellstone)": "Démoniste (Création de pierre de sort)",
+    "Warlock (Create Firestone)": "Démoniste (Création de pierre de feu)",
+    "Warlock class imbue (simmed on the main hand). How it is applied on Forever is not confirmed.": "Imprégnation de classe du démoniste (simulée sur la main droite). La façon de l'appliquer sur Forever n'est pas confirmée.",
 }

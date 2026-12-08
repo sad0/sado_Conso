@@ -10,6 +10,7 @@ D.Catalog = {
   [3387] = { cat = "potion", en = "Limited Invulnerability Potion", slot = "potion" },
   [3776] = { cat = "weapon", en = "Crippling Poison II", src = "Rogue (Poisons skill)", src_fr = "Voleur (compétence Poisons)", note = "Rogue only. Classic rank ID, to confirm on Forever.", note_fr = "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.", slot = "poison" },
   [3824] = { cat = "weapon", en = "Shadow Oil", slot = "weapon" },
+  [3829] = { cat = "weapon", en = "Frost Oil", slot = "weapon" },
   [4397] = { cat = "gadget", en = "Gnomish Cloaking Device", slot = "gadget" },
   [4984] = { cat = "gadget", en = "Skull of Impending Doom", src = "drop", src_fr = "butin", slot = "gadget" },
   [5634] = { cat = "potion", en = "Free Action Potion", slot = "potion" },
@@ -27,6 +28,7 @@ D.Catalog = {
   [9206] = { cat = "elixir", en = "Elixir of Greater Strength", slot = "str" },
   [9224] = { cat = "potion", en = "Potion of Demon Slaying", slot = "potion" },
   [9264] = { cat = "elixir", en = "Elixir of Shadow Power", slot = "shadow" },
+  [9421] = { cat = "misc", en = "Major Healthstone", src = "Warlock (Create Healthstone)", src_fr = "Démoniste (Création de pierre de soins)", slot = "misc", noAH = true },
   [10646] = { cat = "explosive", en = "Goblin Sapper Charge", slot = "explosive", eng = true },
   [10724] = { cat = "gadget", en = "Gnomish Rocket Boots", slot = "gadget" },
   [10725] = { cat = "gadget", en = "Gnomish Battle Chicken", slot = "gadget" },
@@ -60,6 +62,8 @@ D.Catalog = {
   [13511] = { cat = "flask", en = "Flask of Distilled Wisdom", slot = "flask" },
   [13512] = { cat = "flask", en = "Flask of Supreme Power", slot = "flask" },
   [13513] = { cat = "flask", en = "Flask of Chromatic Resistance", slot = "flask" },
+  [13603] = { cat = "misc", en = "Major Spellstone", src = "Warlock (Create Spellstone)", src_fr = "Démoniste (Création de pierre de sort)", note = "Warlock class imbue (simmed on the main hand). How it is applied on Forever is not confirmed.", note_fr = "Imprégnation de classe du démoniste (simulée sur la main droite). La façon de l'appliquer sur Forever n'est pas confirmée.", slot = "poison", noAH = true },
+  [13701] = { cat = "misc", en = "Major Firestone", src = "Warlock (Create Firestone)", src_fr = "Démoniste (Création de pierre de feu)", note = "Warlock class imbue (simmed on the main hand). How it is applied on Forever is not confirmed.", note_fr = "Imprégnation de classe du démoniste (simulée sur la main droite). La façon de l'appliquer sur Forever n'est pas confirmée.", slot = "poison", noAH = true },
   [13928] = { cat = "food", en = "Grilled Squid", slot = "wellfed" },
   [13929] = { cat = "food", en = "Hot Smoked Bass", slot = "wellfed" },
   [13931] = { cat = "food", en = "Nightfin Soup", slot = "wellfed" },
@@ -104,6 +108,7 @@ D.Catalog = {
   [249876] = { cat = "food", en = "Wicked Smoothie", slot = "wellfed" },
   [250068] = { cat = "food", en = "Savory Turtle Stew", slot = "wellfed" },
   [250069] = { cat = "food", en = "Flank au Poivre", slot = "wellfed" },
+  [250070] = { cat = "food", en = "Bear Bruscitti", slot = "wellfed" },
   [250071] = { cat = "food", en = "Steaming Stag Steak", slot = "wellfed" },
   [250072] = { cat = "food", en = "Swiftstrike Steak", slot = "wellfed" },
   [250075] = { cat = "food", en = "Prehistoric Pulled Raptor", slot = "wellfed" },
@@ -123,6 +128,7 @@ D.Catalog = {
   [250937] = { cat = "potion", en = "Major Spellblasting Potion", slot = "potion" },
   [250943] = { cat = "potion", en = "Major Frenzy Potion", slot = "potion" },
   [250949] = { cat = "potion", en = "Major Mender's Potion", slot = "potion" },
+  [250951] = { cat = "potion", en = "Caustic Smog Potion", slot = "potion" },
   [260814] = { cat = "explosive", en = "SAF-T Clever Dynamite", slot = "explosive" },
   [260816] = { cat = "explosive", en = "EZ-Thro Thorium Grenade", slot = "explosive" },
   [260817] = { cat = "explosive", en = "EZ-Thro Dark Bomb", slot = "explosive" },
@@ -175,6 +181,7 @@ D.Recipes = {
   [3575] = { s = 3307, p = "Mining", n = 1, r = { { 2772, 1 } } }, -- Iron Bar
   [3577] = { s = 11479, p = "Alchemy", n = 1, r = { { 3575, 1 } } }, -- Gold Bar
   [3824] = { s = 3449, p = "Alchemy", n = 2, r = { { 3818, 4 }, { 3369, 4 }, { 3372, 1 } } }, -- Shadow Oil
+  [3829] = { s = 3454, p = "Alchemy", n = 2, r = { { 3358, 4 }, { 3819, 2 }, { 3372, 1 } } }, -- Frost Oil
   [3860] = { s = 10097, p = "Mining", n = 1, r = { { 3858, 1 } } }, -- Mithril Bar
   [4234] = { s = 20649, p = "Leatherworking", n = 1, r = { { 2319, 5 } } }, -- Heavy Leather
   [4304] = { s = 20650, p = "Leatherworking", n = 1, r = { { 4234, 6 } } }, -- Thick Leather
@@ -282,6 +289,7 @@ D.Recipes = {
   [249876] = { s = 1249968, p = "Cooking", n = 1, r = { { 8766, 1 }, { 3713, 4 }, { 8146, 1 } } }, -- Wicked Smoothie
   [250068] = { s = 1250145, p = "Cooking", n = 1, r = { { 3712, 3 }, { 3713, 3 } } }, -- Savory Turtle Stew
   [250069] = { s = 1250146, p = "Cooking", n = 1, r = { { 12203, 3 }, { 3713, 3 } } }, -- Flank au Poivre
+  [250070] = { s = 1250147, p = "Cooking", n = 1, r = { { 3730, 3 }, { 3713, 3 } } }, -- Bear Bruscitti
   [250071] = { s = 1250148, p = "Cooking", n = 1, r = { { 5471, 3 }, { 3713, 4 } } }, -- Steaming Stag Steak
   [250072] = { s = 1250149, p = "Cooking", n = 1, r = { { 12202, 3 }, { 3713, 2 } } }, -- Swiftstrike Steak
   [250075] = { s = 1250152, p = "Cooking", n = 1, r = { { 12184, 3 }, { 3713, 4 } } }, -- Prehistoric Pulled Raptor
@@ -301,6 +309,7 @@ D.Recipes = {
   [250937] = { s = 1251734, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 13465, 1 }, { 18256, 1 } } }, -- Major Spellblasting Potion
   [250943] = { s = 1251740, p = "Alchemy", n = 1, r = { { 13466, 3 }, { 8839, 2 }, { 18256, 1 } } }, -- Major Frenzy Potion
   [250949] = { s = 1251747, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 8838, 1 }, { 18256, 1 } } }, -- Major Mender's Potion
+  [250951] = { s = 1251749, p = "Alchemy", n = 1, r = { { 8845, 2 }, { 3369, 2 }, { 8925, 1 } } }, -- Caustic Smog Potion
   [251291] = { s = 1306126, p = "Mining", n = 1, r = { { 248815, 1 } } }, -- Heavy Thorium Bar
   [260813] = { s = 1266926, p = "Engineering", n = 1, r = { { 12359, 1 }, { 249726, 1 } } }, -- SAF-T Tube
   [260814] = { s = 1266927, p = "Engineering", n = 1, r = { { 15992, 2 }, { 14047, 3 }, { 260813, 1 } } }, -- SAF-T Clever Dynamite
@@ -330,22 +339,24 @@ D.Vendor = {
 D.UseSpell = {
 }
 D.Presets = {
-  ["druid_balance"] = { name = "Druid Balance", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 250343, 2, true }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["druid_cat"] = { name = "Druid Cat", items = { { 13510, 1, true }, { 274274, 1, false }, { 13452, 2, true }, { 250351, 2, true }, { 246948, 2, true }, { 250072, 3, true }, { 250943, 3, true }, { 13444, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["druid_balance"] = { name = "Druid Balance", boom = "ranged", items = { { 13512, 1, true }, { 13454, 2, true }, { 13452, 2, true }, { 250343, 2, true }, { 13933, 3, true }, { 250937, 3, true }, { 13444, 5, true }, { 20749, 2, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["druid_cat"] = { name = "Druid Cat", boom = "melee", items = { { 13510, 1, true }, { 274274, 1, false }, { 13452, 2, true }, { 9206, 2, true }, { 246948, 2, true }, { 250069, 3, true }, { 13442, 3, true }, { 12643, 2, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["generic"] = { name = "Consumables", items = { { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false } } },
-  ["healer"] = { name = "Healer", items = { { 13511, 1, true }, { 274276, 1, false }, { 250333, 2, true }, { 250341, 2, true }, { 250337, 2, true }, { 250338, 2, true }, { 249870, 3, true }, { 20748, 2, true }, { 250949, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["hunter"] = { name = "Hunter", boom = "ranged", items = { { 13510, 1, true }, { 274273, 1, false }, { 13452, 2, true }, { 250328, 2, false }, { 250072, 3, true }, { 250943, 3, true }, { 13444, 5, true }, { 274387, 1000, false }, { 274388, 1000, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["mage"] = { name = "Mage", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 6373, 2, true }, { 17708, 2, true }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["paladin_ret"] = { name = "Paladin Retribution", items = { { 13510, 1, true }, { 274274, 1, false }, { 250351, 2, true }, { 13452, 2, true }, { 246948, 2, true }, { 21546, 2, true }, { 13454, 2, true }, { 250071, 3, true }, { 18262, 2, true }, { 250943, 3, true }, { 13444, 5, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["priest_shadow"] = { name = "Priest Shadow", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 9264, 2, true }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["rogue"] = { name = "Rogue", boom = "melee", items = { { 13510, 1, true }, { 274274, 1, false }, { 8928, 20, true }, { 20844, 20, true }, { 13452, 2, true }, { 250351, 2, true }, { 246948, 2, true }, { 250072, 3, true }, { 250943, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["shaman_ele"] = { name = "Shaman Elemental", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 250343, 2, true }, { 6373, 2, false }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["shaman_enh"] = { name = "Shaman Enhancement", items = { { 13510, 1, true }, { 274274, 1, false }, { 250351, 2, true }, { 13452, 2, true }, { 246948, 2, true }, { 250071, 3, true }, { 250943, 3, true }, { 13444, 5, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["tank_druid"] = { name = "Druid Bear", items = { { 13510, 1, true }, { 274275, 1, false }, { 250329, 2, true }, { 13453, 2, true }, { 20004, 2, true }, { 13452, 2, true }, { 250351, 2, true }, { 250068, 3, true }, { 21151, 2, true }, { 13455, 2, true }, { 13442, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["tank_paladin"] = { name = "Paladin Tank", items = { { 13510, 1, true }, { 274275, 1, false }, { 250329, 2, true }, { 13453, 2, true }, { 20004, 2, true }, { 13454, 2, true }, { 250068, 3, true }, { 21151, 2, true }, { 12404, 2, true }, { 13455, 2, true }, { 13444, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["tank_warrior"] = { name = "Warrior Tank", boom = "melee", items = { { 13510, 1, true }, { 274275, 1, false }, { 250329, 2, true }, { 13453, 2, true }, { 20004, 2, true }, { 250351, 2, true }, { 13452, 2, true }, { 250068, 3, true }, { 21151, 2, true }, { 12404, 2, true }, { 13455, 2, true }, { 13442, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["warlock"] = { name = "Warlock", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 9264, 2, true }, { 6373, 2, false }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["warrior_dps"] = { name = "Warrior DPS", boom = "melee", items = { { 13510, 1, true }, { 274274, 1, false }, { 250351, 2, true }, { 13452, 2, true }, { 246948, 2, true }, { 250071, 3, true }, { 18262, 2, true }, { 13442, 3, true }, { 250943, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["healer"] = { name = "Healer", items = { { 13511, 1, true }, { 250333, 2, true }, { 250341, 2, true }, { 13452, 2, true }, { 249870, 3, true }, { 13444, 5, true }, { 20748, 2, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["healer_disc"] = { name = "Priest Discipline", items = { { 13511, 1, true }, { 250341, 2, true }, { 250333, 2, true }, { 13452, 2, true }, { 250075, 3, true }, { 13444, 5, true }, { 20748, 2, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["hunter"] = { name = "Hunter", boom = "ranged", items = { { 13510, 1, true }, { 274273, 1, false }, { 13452, 2, true }, { 246948, 2, true }, { 9206, 2, true }, { 250072, 3, true }, { 250943, 3, true }, { 18262, 2, true }, { 274387, 1000, false }, { 274388, 1000, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["mage"] = { name = "Mage", boom = "ranged", items = { { 13512, 1, true }, { 13454, 2, true }, { 13452, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 13444, 5, true }, { 250937, 3, true }, { 20749, 2, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["paladin_ret"] = { name = "Paladin Retribution", boom = "melee", items = { { 13512, 1, true }, { 250351, 2, true }, { 21546, 2, true }, { 13454, 2, true }, { 9187, 2, true }, { 246948, 2, true }, { 13935, 3, true }, { 250937, 3, true }, { 3829, 2, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["priest_shadow"] = { name = "Priest Shadow", boom = "ranged", items = { { 13512, 1, true }, { 9264, 2, true }, { 13454, 2, true }, { 13452, 2, true }, { 13933, 3, true }, { 250937, 3, true }, { 13444, 5, true }, { 20749, 2, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["rogue"] = { name = "Rogue", boom = "melee", items = { { 13510, 1, true }, { 274274, 1, false }, { 13452, 2, true }, { 246948, 2, true }, { 9206, 2, true }, { 13934, 3, true }, { 250943, 3, true }, { 20844, 20, true }, { 12404, 2, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["shaman_ele"] = { name = "Shaman Elemental", boom = "ranged", items = { { 13512, 1, true }, { 250343, 2, true }, { 13454, 2, true }, { 13452, 2, true }, { 13933, 3, true }, { 250937, 3, true }, { 13444, 5, true }, { 20749, 2, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["shaman_enh"] = { name = "Shaman Enhancement", boom = "ranged", items = { { 13512, 1, true }, { 250351, 2, true }, { 13454, 2, true }, { 250343, 2, true }, { 9187, 2, true }, { 246948, 2, true }, { 13935, 3, true }, { 250943, 3, true }, { 3829, 2, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["tank_druid"] = { name = "Druid Bear", items = { { 13510, 1, true }, { 274275, 1, false }, { 250351, 2, true }, { 246948, 2, true }, { 9088, 2, true }, { 9187, 2, true }, { 250070, 3, true }, { 18262, 2, true }, { 9421, 1, true }, { 250329, 2, true }, { 13455, 2, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["tank_paladin"] = { name = "Paladin Tank", boom = "ranged", items = { { 13512, 1, true }, { 21546, 2, true }, { 13454, 2, true }, { 250351, 2, true }, { 9088, 2, true }, { 246948, 2, true }, { 9187, 2, true }, { 13933, 3, true }, { 250937, 3, true }, { 18253, 3, true }, { 20749, 2, true }, { 9421, 1, true }, { 250329, 2, true }, { 13455, 2, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["tank_warrior"] = { name = "Warrior Tank", boom = "melee", items = { { 13510, 1, true }, { 274275, 1, false }, { 250351, 2, true }, { 246948, 2, true }, { 9187, 2, true }, { 9088, 2, true }, { 20452, 3, true }, { 13442, 3, true }, { 18262, 2, true }, { 9421, 1, true }, { 250329, 2, true }, { 13455, 2, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["warlock"] = { name = "Warlock", boom = "ranged", items = { { 13512, 1, true }, { 13454, 2, true }, { 13452, 2, true }, { 9264, 2, true }, { 250341, 2, true }, { 13933, 3, true }, { 13444, 5, true }, { 20749, 2, true }, { 13701, 1, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["warlock_aff"] = { name = "Warlock Affliction", boom = "ranged", items = { { 13512, 1, true }, { 9264, 2, true }, { 13454, 2, true }, { 13452, 2, true }, { 250341, 2, true }, { 13933, 3, true }, { 13444, 5, true }, { 20749, 2, true }, { 13603, 1, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+  ["warrior_dps"] = { name = "Warrior DPS", boom = "melee", items = { { 13510, 1, true }, { 274274, 1, false }, { 250351, 2, true }, { 9187, 2, true }, { 246948, 2, true }, { 250071, 3, true }, { 13442, 3, true }, { 18262, 2, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
 }
 D.Extras = {
   speedrun = { { 2820, 1, true }, { 7189, 1, true }, { 10724, 1, true }, { 4984, 1, true }, { 2459, 5, true } },
@@ -360,10 +371,10 @@ D.ClassSpecs = {
   HUNTER = { { key = "bm", en = "Beast Mastery", fr = "Maîtrise des bêtes", icon = "Interface/Icons/Ability_Hunter_BeastTaming", preset = "hunter" }, { key = "mm", en = "Marksmanship", fr = "Précision", icon = "Interface/Icons/Ability_Marksmanship", preset = "hunter" }, { key = "surv", en = "Survival", fr = "Survie", icon = "Interface/Icons/Ability_Hunter_SwiftStrike", preset = "hunter" } },
   MAGE = { { key = "arcane", en = "Arcane", fr = "Arcanes", icon = "Interface/Icons/Spell_Holy_MagicalSentry", preset = "mage" }, { key = "fire", en = "Fire", fr = "Feu", icon = "Interface/Icons/Spell_Fire_FireBolt02", preset = "mage" }, { key = "frost", en = "Frost", fr = "Givre", icon = "Interface/Icons/Spell_Frost_FrostBolt02", preset = "mage" } },
   PALADIN = { { key = "holy", en = "Holy", fr = "Sacré", icon = "Interface/Icons/Spell_Holy_HolyBolt", preset = "healer" }, { key = "prot", en = "Protection", fr = "Protection", icon = "Interface/Icons/Spell_Holy_DevotionAura", preset = "tank_paladin" }, { key = "ret", en = "Retribution", fr = "Vindicte", icon = "Interface/Icons/Spell_Holy_AuraOfLight", preset = "paladin_ret" } },
-  PRIEST = { { key = "disc", en = "Discipline", fr = "Discipline", icon = "Interface/Icons/Spell_Holy_WordFortitude", preset = "healer" }, { key = "holy", en = "Holy", fr = "Sacré", icon = "Interface/Icons/Spell_Holy_Renew", preset = "healer" }, { key = "shadow", en = "Shadow", fr = "Ombre", icon = "Interface/Icons/Spell_Shadow_ShadowWordPain", preset = "priest_shadow" } },
+  PRIEST = { { key = "disc", en = "Discipline", fr = "Discipline", icon = "Interface/Icons/Spell_Holy_WordFortitude", preset = "healer_disc" }, { key = "holy", en = "Holy", fr = "Sacré", icon = "Interface/Icons/Spell_Holy_Renew", preset = "healer" }, { key = "shadow", en = "Shadow", fr = "Ombre", icon = "Interface/Icons/Spell_Shadow_ShadowWordPain", preset = "priest_shadow" } },
   ROGUE = { { key = "assa", en = "Assassination", fr = "Assassinat", icon = "Interface/Icons/Ability_Rogue_Eviscerate", preset = "rogue" }, { key = "combat", en = "Combat", fr = "Combat", icon = "Interface/Icons/Ability_BackStab", preset = "rogue" }, { key = "sub", en = "Subtlety", fr = "Finesse", icon = "Interface/Icons/Ability_Stealth", preset = "rogue" } },
   SHAMAN = { { key = "ele", en = "Elemental", fr = "Élémentaire", icon = "Interface/Icons/Spell_Nature_Lightning", preset = "shaman_ele" }, { key = "enh", en = "Enhancement", fr = "Amélioration", icon = "Interface/Icons/Spell_Nature_LightningShield", preset = "shaman_enh" }, { key = "resto", en = "Restoration", fr = "Restauration", icon = "Interface/Icons/Spell_Nature_MagicImmunity", preset = "healer" } },
-  WARLOCK = { { key = "aff", en = "Affliction", fr = "Affliction", icon = "Interface/Icons/Spell_Shadow_DeathCoil", preset = "warlock" }, { key = "demo", en = "Demonology", fr = "Démonologie", icon = "Interface/Icons/Spell_Shadow_Metamorphosis", preset = "warlock" }, { key = "destro", en = "Destruction", fr = "Destruction", icon = "Interface/Icons/Spell_Shadow_RainOfFire", preset = "warlock" } },
+  WARLOCK = { { key = "aff", en = "Affliction", fr = "Affliction", icon = "Interface/Icons/Spell_Shadow_DeathCoil", preset = "warlock_aff" }, { key = "demo", en = "Demonology", fr = "Démonologie", icon = "Interface/Icons/Spell_Shadow_Metamorphosis", preset = "warlock" }, { key = "destro", en = "Destruction", fr = "Destruction", icon = "Interface/Icons/Spell_Shadow_RainOfFire", preset = "warlock" } },
   WARRIOR = { { key = "arms", en = "Arms", fr = "Armes", icon = "Interface/Icons/Ability_Warrior_SavageBlow", preset = "warrior_dps" }, { key = "fury", en = "Fury", fr = "Fureur", icon = "Interface/Icons/Ability_Warrior_InnerRage", preset = "warrior_dps" }, { key = "prot", en = "Protection", fr = "Protection", icon = "Interface/Icons/Ability_Warrior_DefensiveStance", preset = "tank_warrior" } },
 }
 D.SpecPreset = {
@@ -383,7 +394,7 @@ D.SpecPreset = {
   [253] = "hunter",
   [254] = "hunter",
   [255] = "hunter",
-  [256] = "healer",
+  [256] = "healer_disc",
   [257] = "healer",
   [258] = "priest_shadow",
   [259] = "rogue",
@@ -392,7 +403,7 @@ D.SpecPreset = {
   [262] = "shaman_ele",
   [263] = "shaman_enh",
   [264] = "healer",
-  [265] = "warlock",
+  [265] = "warlock_aff",
   [266] = "warlock",
   [267] = "warlock",
 }
