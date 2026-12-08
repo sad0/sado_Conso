@@ -112,6 +112,8 @@ CATALOG = [
     dict(id=8410, cat="juju", en="R.O.I.D.S.", roles="str", src="Blasted Lands quest"),
     dict(id=8412, cat="juju", en="Ground Scorpok Assay", roles="agi hunter", src="Blasted Lands quest"),
     dict(id=8423, cat="juju", en="Cerebral Cortex Compound", roles="caster", src="Blasted Lands quest"),
+    dict(id=8411, cat="juju", en="Lung Juice Cocktail", roles="tank", src="Blasted Lands quest"),
+    dict(id=8424, cat="juju", en="Gizzard Gum", roles="healer", src="Blasted Lands quest"),
     # ---- Runes and stones
     dict(id=20520, cat="rune", en="Dark Rune", roles="caster healer", src="drop (Scholomance, Stratholme)"),
     dict(id=12662, cat="rune", en="Demonic Rune", roles="caster healer", src="drop (demons)"),
@@ -213,7 +215,7 @@ SLOT_BY_ID = {
     # Agility
     13452: "agi", 9187: "agi", 250328: "agi", 250350: "agi",
     # Blasted Lands buffs: one at a time, but they stack with elixirs (author, 2026-12-07)
-    8410: "blasted", 8412: "blasted", 8423: "blasted",
+    8410: "blasted", 8412: "blasted", 8423: "blasted", 8411: "blasted", 8424: "blasted",
     # Attack power
     246948: "ap", 12820: "ap", 12460: "ap",
     # Spell damage, schools
@@ -238,6 +240,21 @@ SLOT_BY_ID = {
     # Warlock imbues (on top of a weapon oil, like rogue poisons: both simmed together)
     13603: "poison", 13701: "poison",
 }
+# Blasted Lands buffs (author, 2026-12-08): bind on pickup, made by a quest turn-in. The AH panel
+# shows them and searches the quest items (all sold at the AH). The first quest and its
+# repeatable follow-up ask for the same items; each turn-in gives 1 buff item.
+# Sources: outof.games/realms/forever/quest/2581, /2585, /2601, /2602 (Forever realm DB);
+# classicdb.ch quests 2582, 2584, 2586, 2603 (item IDs 8391-8396, 8411, 8424).
+# Reagents: 8391 Snickerfang Jowl, 8392 Blasted Boar Lung, 8393 Scorpok Pincer,
+# 8394 Basilisk Brain, 8396 Vulture Gizzard (all five seen in the author's Auctionator scans).
+QUEST_RECIPES = {
+    8410: dict(quest=2581, npc="Bloodmage Drazial", r=[(8391, 3), (8392, 2), (8393, 1)]),  # R.O.I.D.S.
+    8412: dict(quest=2585, npc="Bloodmage Drazial", r=[(8393, 3), (8396, 2), (8392, 1)]),  # Ground Scorpok Assay
+    8411: dict(quest=2583, npc="Bloodmage Drazial", r=[(8392, 3), (8393, 2), (8394, 1)]),  # Lung Juice Cocktail
+    8423: dict(quest=2601, npc="Bloodmage Lynnore", r=[(8394, 10), (8396, 2)]),           # Cerebral Cortex Compound
+    8424: dict(quest=2603, npc="Bloodmage Lynnore", r=[(8396, 10), (8391, 2)]),           # Gizzard Gum
+}
+
 # Second stat of two-stat items: also conflicts with that slot (shown "also: ...").
 ALSO_SLOTS = {
     250350: ["str"],      # Ferocity: 18 Str + 18 Agi

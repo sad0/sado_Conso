@@ -17,8 +17,10 @@ D.Catalog = {
   [6373] = { cat = "elixir", en = "Elixir of Fire Power", slot = "fire" },
   [7189] = { cat = "gadget", en = "Goblin Rocket Boots", slot = "gadget" },
   [8410] = { cat = "juju", en = "R.O.I.D.S.", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
+  [8411] = { cat = "juju", en = "Lung Juice Cocktail", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
   [8412] = { cat = "juju", en = "Ground Scorpok Assay", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
   [8423] = { cat = "juju", en = "Cerebral Cortex Compound", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
+  [8424] = { cat = "juju", en = "Gizzard Gum", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
   [8928] = { cat = "weapon", en = "Instant Poison VI", src = "Rogue (Poisons skill)", src_fr = "Voleur (compétence Poisons)", note = "Rogue only. Classic rank ID, to confirm on Forever.", note_fr = "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.", slot = "poison" },
   [9036] = { cat = "potion", en = "Magic Resistance Potion", slot = "potion" },
   [9088] = { cat = "elixir", en = "Gift of Arthas", slot = "arthas" },
@@ -322,6 +324,11 @@ D.Recipes = {
   [274276] = { s = 1293562, p = "Alchemy", n = 1, r = { { 248822, 1 }, { 248823, 18 }, { 13467, 6 }, { 18256, 1 } } }, -- Flask of Natural Swiftness
   [274387] = { s = 1293849, p = "Engineering", n = 200, r = { { 251291, 8 }, { 17056, 5 }, { 7069, 1 } } }, -- Swiftfeather Arrow
   [274388] = { s = 1293850, p = "Engineering", n = 200, r = { { 251291, 8 }, { 12365, 8 }, { 7067, 1 } } }, -- Swiftstrike Shot
+  [8410] = { q = 2581, npc = "Bloodmage Drazial", n = 1, r = { { 8391, 3 }, { 8392, 2 }, { 8393, 1 } } }, -- R.O.I.D.S.
+  [8411] = { q = 2583, npc = "Bloodmage Drazial", n = 1, r = { { 8392, 3 }, { 8393, 2 }, { 8394, 1 } } }, -- Lung Juice Cocktail
+  [8412] = { q = 2585, npc = "Bloodmage Drazial", n = 1, r = { { 8393, 3 }, { 8396, 2 }, { 8392, 1 } } }, -- Ground Scorpok Assay
+  [8423] = { q = 2601, npc = "Bloodmage Lynnore", n = 1, r = { { 8394, 10 }, { 8396, 2 } } }, -- Cerebral Cortex Compound
+  [8424] = { q = 2603, npc = "Bloodmage Lynnore", n = 1, r = { { 8396, 10 }, { 8391, 2 } } }, -- Gizzard Gum
 }
 D.Vendor = {
   [159] = 5, -- Refreshing Spring Water

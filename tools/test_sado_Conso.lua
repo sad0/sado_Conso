@@ -1112,6 +1112,49 @@ do
     end
 end
 
+-- Blasted Lands buffs: quest turn-ins at the AH (author, 2026-12-08)
+do
+    local Core = NS.Core
+    local savedBind = NS.Env.ItemBind
+    NS.Env.ItemBind = function(id) if id >= 8410 and id <= 8424 then return 1 end end
+    ok(Core.QuestRecipe(8410) ~= nil, "R.O.I.D.S. has a quest recipe")
+    eq(Core.QuestRecipe(8410).npc, "Bloodmage Drazial", "quest giver")
+    eq(Core.QuestRecipe(13452), nil, "an elixir has none")
+    ok(not Core.IsNoAH(8410), "quest buff (bind on pickup) still in the AH panel")
+    local ids = Core.SearchIDs(8410, true)
+    eq(table.concat(ids, ","), "8391,8392,8393", "click: the three quest items, not the buff")
+    eq(table.concat(Core.SearchIDs(8410, false), ","), "8391,8392,8393", "Shift-click: quest items too")
+    local q = Core.SearchQuantities(8410, 2, true)
+    eq(q[8410], nil, "no quantity for the buff itself")
+    eq(q[8391], 6, "2 buffs: 6 Snickerfang Jowls")
+    eq(q[8392], 4, "2 buffs: 4 Blasted Boar Lungs")
+    eq(q[8393], 2, "2 buffs: 2 Scorpok Pincers")
+    eq(Core.SearchQuantities(8423, 1, false)[8394], 10, "Cerebral Cortex: 10 Basilisk Brains even on Shift-click")
+    for _, key in ipairs({ "warrior_dps", "rogue", "mage", "priest_shadow" }) do
+        local l = Core.ListFromPreset(key, NS.Data.Presets[key], key, {})
+        local found
+        for _, e in ipairs(Core.AHEntries(l)) do if e.id == 8410 or e.id == 8412 or e.id == 8423 then found = true end end
+        ok(found, "Blasted Lands buff ticked AH in preset " .. key)
+    end
+    local savedP = W.ahPrices
+    W.ahPrices = { [8391] = 100, [8392] = 200, [8393] = 300 }
+    local p = Core.CheapestPlan(8410, 1)
+    eq(p.method, "craft", "plan: do the quest")
+    eq(p.total, 3 * 100 + 2 * 200 + 300, "plan: cost of the quest items")
+    NS.AH.Show()
+    NS.Plan.Show(_G.sado_ConsoAHPanel, 8410, { id = 8410 })
+    ok(NS.Plan.LineCount() >= 5, "quest plan window filled")
+    NS.Plan.Hide()
+    NS.AH.Refresh()
+    local seen
+    for _, r in ipairs(NS.AH.Rows()) do
+        if r.itemID == 8410 and r:IsShown() then seen = r.prices:GetText() end
+    end
+    if seen then ok(seen:find("Bloodmage Drazial") ~= nil, "AH row shows the quest giver") end
+    W.ahPrices = savedP
+    NS.Env.ItemBind = savedBind
+end
+
 -- red border by zone, count colour (author, 2026-12-08)
 do
     local BA = NS.Core.BarAlert

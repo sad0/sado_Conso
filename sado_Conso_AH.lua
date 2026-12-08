@@ -205,6 +205,15 @@ local function UpdateRow(r, entry)
         txt = txt .. "   " .. L.AH_REAGENTS .. " " .. craft
     end
     r.prices:SetText(txt)
+    local quest = Core.QuestRecipe(id)
+    if quest then
+        -- quest buff (bind on pickup): the cost of its quest items, no AH price, no margin
+        local cost = ev.craft and Core.Money(ev.craft, true) or ("|cff888888" .. L.AH_NO_PRICE .. "|r")
+        r.prices:SetText(string.format(L.AH_QUEST, quest.npc) .. " " .. cost)
+        r.margin:SetText("")
+        r:Show()
+        return
+    end
 
     if ev.verdict == "craft" then
         r.margin:SetText("|cff33ff33" .. string.format(L.AH_MARGIN_CRAFT, Core.Money(ev.margin, true)) .. "|r")

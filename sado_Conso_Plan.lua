@@ -100,12 +100,14 @@ function Plan.Refresh()
     local function add(...) n = n + 1; SetLine(n, ...) end
 
     -- verdict
+    local quest = Core.QuestRecipe(id)
     local how = p.method and L[METHOD[p.method]] or ("|cffff5555" .. L.PLAN_M_NONE .. "|r")
+    if quest and p.method == "craft" then how = string.format(L.PLAN_M_QUEST, quest.npc) end
     add("head", string.format(L.PLAN_BEST, how), p.total and Core.Money(p.total, true)
         or (p.partial > 0 and ("|cffff5555" .. Core.Money(p.partial, true) .. "+|r") or ""))
     add("text", L.PLAN_BUY_FINISHED, Gold(p.buyFinished))
     if Core.Recipe(id) then
-        add("text", L.PLAN_CRAFT_ALL, Gold(p.craftAll))
+        add("text", quest and L.PLAN_QUEST_ALL or L.PLAN_CRAFT_ALL, Gold(p.craftAll))
         if p.buyFinished and p.craftAll then
             local diff = p.buyFinished - p.craftAll
             if math.abs(diff) > math.max(1, p.buyFinished * 0.02) then
@@ -131,9 +133,11 @@ function Plan.Refresh()
     -- crafts, reagents first
     if #p.crafts > 0 then
         add("text", " ", "")
-        add("head", L.PLAN_CRAFTS, "")
+        add("head", quest and L.PLAN_QUESTS or L.PLAN_CRAFTS, "")
         for _, c in ipairs(p.crafts) do
             local right = c.makes > 1 and string.format(L.PLAN_CRAFT_TIMES, c.crafts, c.crafts * c.makes) or ""
+            local cq = Core.QuestRecipe(c.id)
+            if cq then right = string.format(L.PLAN_QUEST_TIMES, c.crafts, cq.npc) end
             add("item", c.qty .. "x " .. NS.ItemLabel(c.id), "|cff999999" .. right .. "|r", c.id, c.qty)
         end
     end

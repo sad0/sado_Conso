@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from catalog_spec import CATALOG, SLOTS, DEFAULT_SLOT, SLOT_BY_ID, ALSO_SLOTS, TEXT_FR  # noqa: E402
+from catalog_spec import CATALOG, SLOTS, DEFAULT_SLOT, SLOT_BY_ID, ALSO_SLOTS, TEXT_FR, QUEST_RECIPES  # noqa: E402
 from presets_spec import PRESETS, SPEC_PRESET, CLASS_ROLE_PRESET, BOOM, SPEEDRUN, LEGACY_BOOM, CLASS_SPECS  # noqa: E402
 
 PROFS = ["Alchemy", "Cooking", "FirstAid", "Engineering", "Blacksmithing", "Enchanting",
@@ -115,6 +115,11 @@ def main():
             errors.append(f"catalog item {iid} ({c['en']}) not found by the in-game probe")
         catalog[iid] = c
 
+    for iid, q in QUEST_RECIPES.items():
+        if iid not in catalog:
+            errors.append(f"quest recipe {iid} not in catalog")
+        if iid in byout:
+            errors.append(f"quest recipe {iid} is also crafted")
     # recipe closure: every catalog item, then every crafted reagent, recursively
     recipes = {}
     todo = list(catalog)
@@ -241,6 +246,11 @@ def main():
         rs = ", ".join(f"{{ {a}, {b} }}" for a, b in r["r"])
         w(f"  [{iid}] = {{ s = {r['s']}, p = {lua_str(r['p'])}, n = {r['n']}, r = {{ {rs} }} }},"
           f" -- {names.get(str(iid), '?')}")
+    # quest turn-ins (Blasted Lands buffs): q = quest ID, npc = quest giver
+    for iid in sorted(QUEST_RECIPES):
+        q = QUEST_RECIPES[iid]
+        rs = ", ".join(f"{{ {a}, {b} }}" for a, b in q["r"])
+        w(f"  [{iid}] = {{ q = {q['quest']}, npc = {lua_str(q['npc'])}, n = 1, r = {{ {rs} }} }}, -- {catalog[iid]['en']}")
     w("}")
     used = set()
     for r in recipes.values():

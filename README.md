@@ -48,6 +48,7 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 - **Maj-clic** : l'objet seul. **Clic droit** : l'éditeur.
 - La fenêtre **Cheapest way** à côté montre la façon la moins chère de l'obtenir : quoi acheter, où (HV ou marchand), quoi crafter. La quantité se change dedans.
 - Les composants craftés (par exemple Stonescale Oil pour le Flask of the Titans) sont achetés, sauf si les crafter fait gagner au moins 5 % du coût total (réglable).
+- Les buffs des Blasted Lands (R.O.I.D.S., Ground Scorpok Assay, Cerebral Cortex Compound, Lung Juice Cocktail, Gizzard Gum) sont dans le panneau : un clic cherche les objets à rapporter pour la quête (Snickerfang Jowl, Scorpok Pincer...), avec les quantités, et Cheapest way donne le coût de la quête.
 - Les objets qui ne s'achètent pas à l'HV (bijoux liés quand ramassés, récompenses de quête...) restent dans la barre mais pas dans le panneau HV (colonne « HV » de l'éditeur).
 
 ![Panneau HV, recherche Auctionator et Cheapest way](screenshots/ah.png)
@@ -121,6 +122,7 @@ When the AH opens, a panel appears on its right (you can drag it; it comes back 
 - **Shift-click**: the item only. **Right-click**: open the editor.
 - The **Cheapest way** window next to it shows the cheapest way to get the item: what to buy, where (AH or vendor), and what to craft. Change the quantity there.
 - Crafted reagents (for example Stonescale Oil for Flask of the Titans) are bought, unless crafting them saves at least 5% of the total cost (setting).
+- Blasted Lands buffs (R.O.I.D.S., Ground Scorpok Assay, Cerebral Cortex Compound, Lung Juice Cocktail, Gizzard Gum) are in the panel: a click searches the items the quest asks for (Snickerfang Jowl, Scorpok Pincer...), with the quantities, and Cheapest way gives the cost of the quest.
 - Items you cannot buy at the AH (bind-on-pickup trinkets, quest rewards...) stay on the bar but not in the AH panel ("AH" column in the editor).
 
 ![AH panel, Auctionator search and Cheapest way](screenshots/ah.png)

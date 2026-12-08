@@ -65,6 +65,13 @@ function Core.Recipe(itemID)
     return R and R[itemID] or nil
 end
 
+-- Quest turn-in "recipe" (author, 2026-12-08: Blasted Lands buffs): { q = quest ID, npc, n, r }.
+-- The buff item is bind on pickup; its quest items are what is bought at the AH.
+function Core.QuestRecipe(itemID)
+    local r = Core.Recipe(itemID)
+    return (r and r.q) and r or nil
+end
+
 function Core.CatalogEntry(itemID)
     local C = Data().Catalog
     return C and C[itemID] or nil
@@ -292,6 +299,8 @@ function Core.SearchIDs(itemID, withReagents)
             walk(re[1], depth + 1)
         end
     end
+    -- a quest buff is never on the AH: its quest items are searched, even on Shift-click
+    if Core.QuestRecipe(itemID) then walk(itemID, 0); return out end
     add(itemID)
     if withReagents ~= false then walk(itemID, 0) end
     return out
@@ -376,6 +385,8 @@ end
 function Core.IsNoAH(itemID)
     local ce = Core.CatalogEntry(itemID)
     if ce and ce.noAH then return true end
+    -- quest buffs: bound, but their quest items are bought at the AH (author, 2026-12-08)
+    if Core.QuestRecipe(itemID) then return false end
     local bind = Env("ItemBind", itemID)
     return bind == 1 or bind == 4
 end
@@ -441,8 +452,9 @@ end
 function Core.SearchQuantities(itemID, qty, withReagents, into)
     local out = into or {}
     qty = math.max(1, math.floor(tonumber(qty) or 1))
-    out[itemID] = (out[itemID] or 0) + qty
-    if withReagents ~= false and Core.Recipe(itemID) then
+    local quest = Core.QuestRecipe(itemID) ~= nil
+    if not quest then out[itemID] = (out[itemID] or 0) + qty end
+    if (withReagents ~= false or quest) and Core.Recipe(itemID) then
         local p = Core.CheapestPlan(itemID, qty, true)
         for _, b in ipairs(p.buys) do
             if b.id ~= itemID then out[b.id] = (out[b.id] or 0) + b.qty end
