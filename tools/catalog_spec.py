@@ -110,11 +110,18 @@ CATALOG = [
     # ---- Runes and stones
     dict(id=20520, cat="rune", en="Dark Rune", roles="caster healer", src="drop (Scholomance, Stratholme)"),
     dict(id=12662, cat="rune", en="Demonic Rune", roles="caster healer", src="drop (demons)"),
-    # ---- Explosives / engineering
-    dict(id=10646, cat="explosive", en="Goblin Sapper Charge", roles="str agi tank"),
-    dict(id=18641, cat="explosive", en="Dense Dynamite", roles="str agi tank hunter"),
+    # ---- Explosives / engineering. eng=True: the Classic bombs still need Engineering to be used
+    # on Forever; the new EZ-Thro and SAF-T versions do not ("non-engineers can use EZ-Thro and
+    # SAF-T engineering tools and explosives": wowhead.com/forever/guide/consumables-elixirs-
+    # stacking-overview-guide; x.com/wowforeverNOW/status/2118924197716255158). Pairs used by the
+    # setup wizard (presets_spec.BOOM): Sapper -> EZ-Thro Dark Bomb, Dense Dynamite -> SAF-T
+    # Clever Dynamite, Thorium Grenade -> EZ-Thro Thorium Grenade.
+    dict(id=10646, cat="explosive", en="Goblin Sapper Charge", roles="str agi tank", eng=True),
+    dict(id=18641, cat="explosive", en="Dense Dynamite", roles="str agi tank hunter", eng=True),
+    dict(id=15993, cat="explosive", en="Thorium Grenade", roles="str agi tank hunter", eng=True),
+    dict(id=260817, cat="explosive", en="EZ-Thro Dark Bomb", roles="str agi tank"),
+    dict(id=260814, cat="explosive", en="SAF-T Clever Dynamite", roles="str agi tank hunter"),
     dict(id=260816, cat="explosive", en="EZ-Thro Thorium Grenade", roles="str agi tank hunter"),
-    dict(id=15993, cat="explosive", en="Thorium Grenade", roles="str agi tank hunter"),
     # ---- Ammunition
     dict(id=274387, cat="ammo", en="Swiftfeather Arrow", roles="hunter", qty=1000),
     dict(id=274388, cat="ammo", en="Swiftstrike Shot", roles="hunter", qty=1000),

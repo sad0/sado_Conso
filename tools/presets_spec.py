@@ -6,7 +6,21 @@
 # Shared tails
 SURVIVAL = [(13446, 5, True), (5634, 2, True), (3387, 1, False)]
 FIRE_RES = [(13457, 3, False)]
-MELEE_BOOM = [(10646, 5, False), (18641, 10, False)]
+
+# Extras chosen in the setup wizard (author, 2026-12-08), added to the spec preset:
+#  - explosives: presets with boom="melee" or "ranged" get the Engineering set when the
+#    character is an engineer, else the EZ-Thro / SAF-T set (usable without Engineering);
+#  - speedrun: every run-speed item.
+BOOM = {
+    "eng": {"melee": [(10646, 5, True), (18641, 10, True), (15993, 10, True)],
+            "ranged": [(18641, 10, True), (15993, 10, True)]},
+    "safe": {"melee": [(260817, 5, True), (260814, 10, True), (260816, 10, True)],
+             "ranged": [(260814, 10, True), (260816, 10, True)]},
+}
+SPEEDRUN = [(2820, 1, True), (7189, 1, True), (10724, 1, True), (4984, 1, True), (2459, 5, True)]
+# Before the wizard, the presets carried the Engineering explosives below (kept for the
+# one-time quantity migration of old lists).
+LEGACY_BOOM = {"melee": [(10646, 5), (18641, 10)], "ranged": [(18641, 10)]}
 
 PRESETS = {
     "warrior_dps": dict(name="Warrior DPS", items=[
@@ -15,14 +29,14 @@ PRESETS = {
         (250071, 3, True),
         (18262, 2, True),
         (13442, 3, True), (250943, 3, True),
-    ] + SURVIVAL + FIRE_RES + MELEE_BOOM),
+    ] + SURVIVAL + FIRE_RES, boom="melee"),
     "tank_warrior": dict(name="Warrior Tank", items=[
         (13510, 1, True), (274275, 1, False),
         (250329, 2, True), (13453, 2, True), (20004, 2, True), (250351, 2, True), (13452, 2, True),
         (250068, 3, True), (21151, 2, True),
         (12404, 2, True),
         (13455, 2, True), (13442, 3, True),
-    ] + SURVIVAL + FIRE_RES + MELEE_BOOM),
+    ] + SURVIVAL + FIRE_RES, boom="melee"),
     "tank_paladin": dict(name="Paladin Tank", items=[
         (13510, 1, True), (274275, 1, False),
         (250329, 2, True), (13453, 2, True), (20004, 2, True), (13454, 2, True),
@@ -55,7 +69,7 @@ PRESETS = {
         (13452, 2, True), (250351, 2, True), (246948, 2, True),
         (250072, 3, True),
         (250943, 3, True),
-    ] + SURVIVAL + FIRE_RES + MELEE_BOOM),
+    ] + SURVIVAL + FIRE_RES, boom="melee"),
     "druid_cat": dict(name="Druid Cat", items=[
         (13510, 1, True), (274274, 1, False),
         (13452, 2, True), (250351, 2, True), (246948, 2, True),
@@ -68,7 +82,7 @@ PRESETS = {
         (250072, 3, True),
         (250943, 3, True), (13444, 5, True),
         (274387, 1000, False), (274388, 1000, False),
-    ] + SURVIVAL + FIRE_RES + [(18641, 10, False)]),
+    ] + SURVIVAL + FIRE_RES, boom="ranged"),
     "mage": dict(name="Mage", items=[
         (13512, 1, True), (274276, 1, False),
         (13454, 2, True), (6373, 2, True), (17708, 2, True), (250337, 2, True), (250341, 2, True),

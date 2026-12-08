@@ -554,19 +554,25 @@ function Bar.Rebuild()
     if InCombatLockdown() then pendingRebuild = true; return end
     pendingRebuild = false
     local s = Settings()
-    local list = NS.Main.ActiveList()
     -- consumables first, gadgets (trinkets, boots, dragonling...) on their own row(s) snapped
-    -- right under them (author, 2026-12-07)
-    local main, gadgets = Core.SplitBarEntries(list)
+    -- right under them (author, 2026-12-07); with several specs, one block of rows per spec
+    -- or one merged block (bar mode, setup wizard 2026-12-08)
+    local blocks, gadgets = Core.BarBlocks(NS.Main.BarLists(), s.mode or "active")
     local size, perRow, gap = s.size or 36, math.max(1, s.perRow or 10), 4
     local slots = {}
-    for i, e in ipairs(main) do
-        slots[#slots + 1] = { e = e, col = (i - 1) % perRow, row = math.floor((i - 1) / perRow) }
+    local row, extra, cols = 0, 0, 0
+    for bi, entries in ipairs(blocks) do
+        if bi > 1 then extra = extra + 4 end   -- a small gap between spec blocks
+        for i, e in ipairs(entries) do
+            slots[#slots + 1] = { e = e, col = (i - 1) % perRow, row = row + math.floor((i - 1) / perRow), extra = extra }
+        end
+        row = row + math.ceil(#entries / perRow)
+        cols = math.max(cols, #entries)
     end
-    local mainRows = math.ceil(#main / perRow)
-    local gapRow = (#main > 0 and #gadgets > 0) and 4 or 0
+    local mainRows = row
+    local gapRow = (mainRows > 0 and #gadgets > 0) and 4 or 0
     for i, e in ipairs(gadgets) do
-        slots[#slots + 1] = { e = e, col = (i - 1) % perRow, row = mainRows + math.floor((i - 1) / perRow), extra = gapRow }
+        slots[#slots + 1] = { e = e, col = (i - 1) % perRow, row = mainRows + math.floor((i - 1) / perRow), extra = extra + gapRow }
     end
     for i, slot in ipairs(slots) do
         local e = slot.e
@@ -595,9 +601,9 @@ function Bar.Rebuild()
         buttons[i]:SetAttribute("sconsoWeapon", nil)
         buttons[i].itemID, buttons[i].entry = nil, nil
     end
-    local cols = math.max(1, math.min(math.max(#main, #gadgets), perRow))
+    cols = math.max(1, math.min(math.max(cols, #gadgets), perRow))
     local rowsN = math.max(1, mainRows + math.ceil(#gadgets / perRow))
-    bar:SetSize(cols * (size + gap) - gap, rowsN * (size + gap) - gap + gapRow)
+    bar:SetSize(cols * (size + gap) - gap, rowsN * (size + gap) - gap + extra + gapRow)
     bar:ClearAllPoints()
     if s.point then
         bar:SetPoint(s.point[1], UIParent, s.point[2], s.point[3], s.point[4])

@@ -820,6 +820,135 @@ do
     NS.Env.StackSize = saved
 end
 
+-- setup wizard (author, 2026-12-08): explosives by Engineering, speedrun, several specs
+do
+    local D = NS.Data
+    local function ids(items) local t = {} for _, it in ipairs(items) do t[it[1]] = true end return t end
+    local eng = ids(Core.PresetItems(D.Presets.warrior_dps, { eng = true }))
+    ok(eng[10646] and eng[18641] and eng[15993], "engineer: Sapper, Dense Dynamite, Thorium Grenade")
+    ok(not eng[260817] and not eng[260816], "engineer: no EZ-Thro")
+    local safe = ids(Core.PresetItems(D.Presets.warrior_dps, { eng = false }))
+    ok(safe[260817] and safe[260814] and safe[260816], "non-engineer: EZ-Thro Dark Bomb, SAF-T Clever Dynamite, EZ-Thro Thorium Grenade")
+    ok(not safe[10646] and not safe[18641] and not safe[15993], "non-engineer: no Engineering bomb")
+    for _, id in ipairs({ 10646, 18641, 15993 }) do ok(D.Catalog[id].eng == true, "catalog: needs Engineering " .. id) end
+    for _, id in ipairs({ 260817, 260814, 260816 }) do ok(not D.Catalog[id].eng, "catalog: anyone can use " .. id) end
+    local hunter = ids(Core.PresetItems(D.Presets.hunter, { eng = true }))
+    ok(hunter[18641] and not hunter[10646], "hunter: ranged set, no Sapper")
+    local mage = ids(Core.PresetItems(D.Presets.mage, { eng = true, speedrun = true }))
+    ok(not mage[10646] and not mage[260817], "mage: no explosives")
+    ok(mage[2820] and mage[7189] and mage[10724] and mage[4984] and mage[2459], "speedrun: every run-speed item")
+    ok(not ids(Core.PresetItems(D.Presets.mage, {}))[2820], "no speedrun: no stopwatch")
+    local n, seen, dup = 0, {}, false
+    for _, it in ipairs(Core.PresetItems(D.Presets.healer, { speedrun = true })) do
+        if seen[it[1]] then dup = true end; seen[it[1]] = true; n = n + 1
+    end
+    ok(not dup, "Swiftness Potion etc. not twice")
+    local l = Core.ListFromPreset("warrior_dps", D.Presets.warrior_dps, "x", { eng = true, speedrun = true })
+    eq(l.opts.eng, true, "list remembers eng"); eq(l.opts.speedrun, true, "list remembers speedrun")
+    local onBar = {}
+    for _, e in ipairs(l.entries) do onBar[e.id] = e.bar end
+    eq(onBar[10646], true, "explosives on the bar"); eq(onBar[2820], true, "speedrun items on the bar")
+    -- migration of a list made before the wizard: its Engineering bombs had preset numbers
+    local old = Core.NewList("old", "warrior_dps")
+    Core.AddEntry(old, 10646, 5); Core.AddEntry(old, 18641, 3)
+    Core.MigrateStackQty(old)
+    eq(old.entries[1].qty, nil, "legacy Sapper 5 -> automatic"); eq(old.entries[2].qty, 3, "changed number kept")
+
+    -- Engineering from the professions
+    eq(Core.HasEngineering({ GetProfessions = function() return 3, 4 end,
+        GetProfessionInfo = function(i) return "x", 1, 1, 300, 0, 0, i == 4 and 202 or 171 end }), true, "engineering found")
+    eq(Core.HasEngineering({ GetProfessions = function() return 3 end,
+        GetProfessionInfo = function() return "x", 1, 1, 300, 0, 0, 171 end }), false, "no engineering")
+    eq(Core.HasEngineering({}), nil, "client cannot tell")
+    eq(Core.HasEngineering({ C_SkillInfo = { GetNumSkillLines = function() return 2 end,
+        GetSkillLineInfo = function(i) return i == 2 and { skillID = 202, rank = 150 } or { skillID = 197, rank = 50 } end } }),
+        true, "engineering from the skill list")
+    eq(Core.HasEngineering({ C_SkillInfo = { GetNumSkillLines = function() return 1 end,
+        GetSkillLineInfo = function() return { skillID = 202, rank = 0 } end } }), false, "rank 0 is not engineering")
+    eq(Core.HasEngineering({ GetProfessions = function() error("x") end }), nil, "error: cannot tell")
+
+    -- bar blocks
+    local a, b = Core.NewList("a"), Core.NewList("b")
+    Core.AddEntry(a, 13452, nil, true); Core.AddEntry(a, 13510, nil, true); Core.AddEntry(a, 2820, nil, true)
+    Core.AddEntry(b, 13510, nil, true); Core.AddEntry(b, 250351, nil, true); Core.AddEntry(b, 2820, nil, true)
+    local bl, gd = Core.BarBlocks({ a, b }, "active")
+    eq(#bl, 1, "active: one block"); eq(#bl[1], 2, "active: first list only"); eq(#gd, 1, "active: gadget")
+    bl, gd = Core.BarBlocks({ a, b }, "merged")
+    eq(#bl, 1, "merged: one block"); eq(#bl[1], 3, "merged: union without duplicates")
+    eq(bl[1][3].id, 250351, "merged: first list's order first"); eq(#gd, 1, "merged: gadget once")
+    bl, gd = Core.BarBlocks({ a, b }, "all")
+    eq(#bl, 2, "all: one block per list"); eq(#bl[2], 2, "all: second block"); eq(#gd, 1, "all: gadget once")
+    bl = Core.BarBlocks({ Core.NewList("e"), b }, "all")
+    eq(#bl, 1, "all: empty block dropped")
+
+    -- wizard flow on the character
+    local M = NS.Main
+    local cdb = sado_ConsoCharDB
+    cdb.setup.done = false
+    cdb.tutoDone = nil
+    GetNumSpecializations = function() return 3 end
+    local SPECS = { { 71, "Arms", "DAMAGER" }, { 72, "Fury", "DAMAGER" }, { 73, "Protection", "TANK" } }
+    GetSpecializationInfo = function(i) local s = SPECS[i or W.spec.idx]; return s[1], s[2], "", 132355, s[3] end
+    GetProfessions = function() return 1 end
+    GetProfessionInfo = function() return "Engineering", 1, 300, 300, 0, 0, 202 end
+    local savedSpec = W.spec
+    W.spec = { idx = 3, id = 73, name = "Protection", role = "TANK" }
+    M.ActiveKey()
+    local protKey = cdb.specList.s73
+    NS.Setup.Show()
+    local F = NS.Setup.Frame()
+    ok(F:IsShown(), "wizard shown")
+    local checks = NS.Setup.SpecChecks()
+    eq(checks[3]:GetChecked(), true, "current spec ticked"); eq(checks[1]:GetChecked(), false, "other spec not ticked")
+    ok(not checks[4]:IsShown(), "no 4th spec for a warrior")
+    eq(F.eng:GetChecked(), true, "engineer detected and ticked")
+    ok(F.warn:IsShown(), "warns: the Protection list will be replaced")
+    checks[2]:SetChecked(true)
+    NS.Setup.ModeChecks().merged:GetScript("OnClick")()
+    local ch = NS.Setup.Choices()
+    eq(#ch.specs, 2, "two specs chosen"); eq(ch.mode, "merged", "merged bar chosen")
+    ok(NS.Setup.Create(), "lists created")
+    eq(cdb.setup.done, true, "wizard done")
+    eq(cdb.specList.s73, protKey, "Protection list rebuilt in place (no orphan)")
+    local fury = M.GetList(cdb.specList.s72)
+    ok(fury ~= nil, "Fury list created"); eq(fury.preset, "warrior_dps", "Fury preset")
+    local has = {}
+    for _, e in ipairs(fury.entries) do has[e.id] = true end
+    ok(has[10646] and not has[260817], "engineer explosives in the Fury list")
+    eq(cdb.bar.mode, "merged", "bar mode saved")
+    eq(#M.BarLists(), 2, "merged bar reads both lists")
+    M.SetBarMode("active"); eq(#M.BarLists(), 1, "active mode: one list")
+    M.SetBarMode("all"); NS.Bar.Rebuild()
+    -- tour after the first setup
+    local T, step = NS.Setup.Tutorial()
+    ok(T and T:IsShown(), "tour shown after the first setup"); eq(step, 1, "tour step 1")
+    eq(T.text:GetText(), NS.L.TUTO_1, "tour text")
+    for _ = 1, #NS.Setup.TUTO - 1 do T.next:GetScript("OnClick")() end
+    _, step = NS.Setup.Tutorial(); eq(step, #NS.Setup.TUTO, "tour last step")
+    eq(T.next:GetText(), NS.L.TUTO_DONE, "last button closes")
+    T.next:GetScript("OnClick")()
+    ok(not T:IsShown(), "tour closed"); eq(cdb.tutoDone, true, "tour not shown again")
+    -- rerun: previous choices back, no tour, Keep keeps lists
+    NS.Setup.Show()
+    eq(checks[2]:GetChecked(), true, "rerun: previous specs ticked"); eq(checks[3]:GetChecked(), true, "rerun: prot ticked")
+    ok(F.keep:IsShown(), "rerun: keep button")
+    local before = #M.GetList(cdb.specList.s72).entries
+    F.speedrun:SetChecked(true)
+    NS.Setup.Keep()
+    eq(#M.GetList(cdb.specList.s72).entries, before, "keep: lists untouched")
+    eq(cdb.setup.opts.speedrun, true, "keep: choice saved for later lists")
+    for _, k in ipairs({ "SETUP_TITLE", "SETUP_ENG_TIP", "BAR_MODE_ALL", "TUTO_1", "TUTO_5", "ED_SETUP_BTN" }) do
+        ok(NS.L_FR[k] ~= nil, "French text: " .. k)
+    end
+    M.SetBarMode("active")
+    W.spec = savedSpec
+    GetNumSpecializations, GetProfessions, GetProfessionInfo = nil, nil, nil
+    GetSpecializationInfo = function() return W.spec.id, W.spec.name, "", 1, W.spec.role end
+end
+
+-- every English key has a French text (author: everything in EN + FR)
+for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " .. k) end
+
 -- French locale has every key the English one has
 for k in pairs(NS.L_FR) do ok(NS.L_EN[k] ~= nil, "FR key exists in EN: " .. k) end
 

@@ -13,7 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from catalog_spec import CATALOG, SLOTS, DEFAULT_SLOT, SLOT_BY_ID, ALSO_SLOTS, TEXT_FR  # noqa: E402
-from presets_spec import PRESETS, SPEC_PRESET, CLASS_ROLE_PRESET  # noqa: E402
+from presets_spec import PRESETS, SPEC_PRESET, CLASS_ROLE_PRESET, BOOM, SPEEDRUN, LEGACY_BOOM  # noqa: E402
 
 PROFS = ["Alchemy", "Cooking", "FirstAid", "Engineering", "Blacksmithing", "Enchanting",
          "Leatherworking", "Tailoring", "Mining"]
@@ -136,6 +136,21 @@ def main():
             if iid in seen:
                 errors.append(f"preset {key}: item {iid} twice")
             seen.add(iid)
+        if p.get("boom") not in (None, "melee", "ranged"):
+            errors.append(f"preset {key}: boom must be melee or ranged")
+    extra_sets = [("speedrun", SPEEDRUN)] + [(f"boom {k} {r}", BOOM[k][r]) for k in ("eng", "safe")
+                                             for r in ("melee", "ranged")]
+    for label, items in extra_sets:
+        for iid, _, _ in items:
+            if iid not in catalog:
+                errors.append(f"{label}: item {iid} not in catalog")
+    for k in ("melee", "ranged"):
+        for iid, _, _ in BOOM["eng"][k]:
+            if iid in catalog and not catalog[iid].get("eng"):
+                errors.append(f"boom eng {k}: item {iid} not marked eng in the catalog")
+        for iid, _, _ in BOOM["safe"][k]:
+            if catalog.get(iid, {}).get("eng"):
+                errors.append(f"boom safe {k}: item {iid} needs Engineering")
     for sid, key in SPEC_PRESET.items():
         if key not in PRESETS:
             errors.append(f"spec {sid}: unknown preset {key}")
@@ -191,6 +206,8 @@ def main():
             fields.append("also = { " + ", ".join(lua_str(x) for x in ALSO_SLOTS[iid]) + " }")
         if c.get("noAH"):
             fields.append("noAH = true")
+        if c.get("eng"):
+            fields.append("eng = true")
         if c.get("qty"):
             fields.append(f"qty = {int(c['qty'])}")
         pr = probe.get(iid)
@@ -230,7 +247,21 @@ def main():
     for key in sorted(PRESETS):
         p = PRESETS[key]
         items = ", ".join(f"{{ {i}, {q}, {'true' if b else 'false'} }}" for i, q, b in p["items"])
-        w(f"  [{lua_str(key)}] = {{ name = {lua_str(p['name'])}, items = {{ {items} }} }},")
+        boom = f", boom = {lua_str(p['boom'])}" if p.get("boom") else ""
+        w(f"  [{lua_str(key)}] = {{ name = {lua_str(p['name'])}{boom}, items = {{ {items} }} }},")
+    w("}")
+
+    def items_lua(items):
+        return ", ".join(f"{{ {i}, {q}, {'true' if b else 'false'} }}" for i, q, b in items)
+    w("D.Extras = {")
+    w(f"  speedrun = {{ {items_lua(SPEEDRUN)} }},")
+    w("  boom = {")
+    for k in ("eng", "safe"):
+        w(f"    {k} = {{ melee = {{ {items_lua(BOOM[k]['melee'])} }}, ranged = {{ {items_lua(BOOM[k]['ranged'])} }} }},")
+    w("  },")
+    legacy = ", ".join(f"{r} = {{ " + ", ".join(f"{{ {i}, {q} }}" for i, q in LEGACY_BOOM[r]) + " }"
+                       for r in ("melee", "ranged"))
+    w(f"  legacyBoom = {{ {legacy} }},")
     w("}")
     w("D.SpecPreset = {")
     for sid in sorted(SPEC_PRESET):

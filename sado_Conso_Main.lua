@@ -13,7 +13,7 @@ local ADDON, NS = ...
 local Core, L = NS.Core, NS.L
 local M = {}
 NS.Main = M
-M.VERSION = "1.7.3"
+M.VERSION = "1.8.0"
 M.CALLER = "sado_Conso"
 
 local DB, CDB
@@ -137,7 +137,10 @@ local ACCOUNT_DEFAULTS = {
 local CHAR_DEFAULTS = {
     v = 1, specList = {}, mirror = {},
     -- first load: unlocked in the middle of the screen, ready to be placed (author, 2026-12-07)
-    bar = { show = "always", size = 36, perRow = 10, locked = false, point = nil },
+    bar = { show = "always", size = 36, perRow = 10, locked = false, point = nil, mode = "active" },
+    -- setup wizard (author, 2026-12-08): done, specs = { spec key, ... } ticked, opts =
+    -- { speedrun, eng } used for every list made from a preset on this character
+    setup = { done = false, specs = {}, opts = { speedrun = false, eng = false } },
 }
 
 local function Fill(t, defaults)
@@ -237,7 +240,7 @@ function M.ActiveKey()
     local pkey = Core.PresetKeyFor(classFile, specID, role)
     local preset = NS.Data.Presets and NS.Data.Presets[pkey] or NS.Data.Presets.generic
     local name = (specName and specName ~= "" and (specName .. " - ") or "") .. (UnitName("player") or "")
-    local list = Core.ListFromPreset(pkey, preset, name)
+    local list = Core.ListFromPreset(pkey, preset, name, M.SetupOpts())
     key = M.NewKey()
     DB.lists[key] = list
     CDB.specList[sk] = key   -- assigned before Touch: the refresh it triggers reads it back
@@ -261,10 +264,113 @@ function M.ResetToPreset(key)
     if not l then return end
     local pkey = l.preset or "generic"
     local preset = NS.Data.Presets[pkey] or NS.Data.Presets.generic
-    local fresh = Core.ListFromPreset(pkey, preset, l.name)
+    local fresh = Core.ListFromPreset(pkey, preset, l.name, l.opts or M.SetupOpts())
     l.entries = fresh.entries
     l.preset = pkey
+    l.opts = fresh.opts
     M.Touch(key)
+end
+
+-------------------------------------------------------------------------------
+-- Setup wizard state (author, 2026-12-08)
+-------------------------------------------------------------------------------
+function M.SetupOpts() return Core.CopyOpts(CDB.setup.opts) end
+function M.SetupDone() return CDB.setup.done == true end
+function M.HadLists() return M.hadLists == true end
+
+-- Engineering on this character: true / false / nil (client cannot tell yet).
+function M.HasEngineering()
+    return Core.HasEngineering({
+        GetProfessions = rawget(_G, "GetProfessions"),
+        GetProfessionInfo = rawget(_G, "GetProfessionInfo"),
+        C_SkillInfo = rawget(_G, "C_SkillInfo"),
+    })
+end
+
+-- Specs of the class: { {key, id, index, name, icon, role}, ... }, at least the current one.
+function M.ClassSpecs()
+    local out = {}
+    local n = 0
+    if GetNumSpecializations then
+        local ok, v = pcall(GetNumSpecializations)
+        if ok then n = tonumber(v) or 0 end
+    end
+    for i = 1, n do
+        local ok, id, name, _, icon, role = pcall(GetSpecializationInfo, i)
+        if ok and name then
+            out[#out + 1] = { key = Core.SpecKey(id, i), id = id, index = i, name = name, icon = icon, role = role }
+        end
+    end
+    if #out == 0 then
+        local id, idx, name, role = M.CurrentSpec()
+        out[1] = { key = Core.SpecKey(id, idx), id = id, index = idx or 1, name = name or "", role = role }
+    end
+    return out
+end
+
+-- Applies the wizard: choices = { specs = { spec, ... } (from ClassSpecs), speedrun, eng, mode }.
+-- Each ticked spec gets its list rebuilt from its preset with the choices (the list already
+-- used by that spec is overwritten in place, so no orphan list is left; a new one otherwise).
+function M.ApplySetup(choices)
+    CDB.setup.opts = Core.CopyOpts(choices)
+    CDB.setup.specs = {}
+    CDB.bar.mode = choices.mode or "active"
+    local _, classFile = UnitClass("player")
+    for _, sp in ipairs(choices.specs or {}) do
+        CDB.setup.specs[#CDB.setup.specs + 1] = sp.key
+        local pkey = Core.PresetKeyFor(classFile, sp.id, sp.role)
+        local preset = NS.Data.Presets and NS.Data.Presets[pkey] or NS.Data.Presets.generic
+        local name = ((sp.name and sp.name ~= "") and (sp.name .. " - ") or "") .. (UnitName("player") or "")
+        local fresh = Core.ListFromPreset(pkey, preset, name, CDB.setup.opts)
+        local key = CDB.specList[sp.key]
+        if key and DB.lists[key] then
+            local l = DB.lists[key]
+            l.entries, l.preset, l.opts, l.qtyAuto = fresh.entries, pkey, fresh.opts, true
+        else
+            key = M.NewKey()
+            DB.lists[key] = fresh
+            CDB.specList[sp.key] = key
+        end
+        CDB.mirror[key] = DB.lists[key]
+        DB.lists[key].stamp = Now()
+    end
+    CDB.setup.done = true
+    M.Refresh()
+end
+
+-- "Keep my lists": the wizard is not shown again; the choices still apply to lists made later.
+function M.SkipSetup(choices)
+    if choices then
+        CDB.setup.opts = Core.CopyOpts(choices)
+        CDB.bar.mode = choices.mode or CDB.bar.mode
+        CDB.setup.specs = {}
+        for _, sp in ipairs(choices.specs or {}) do CDB.setup.specs[#CDB.setup.specs + 1] = sp.key end
+    end
+    CDB.setup.done = true
+    M.Refresh()
+end
+
+-- Lists shown by the bar: the active spec's first, then the other ticked specs' (bar mode
+-- "merged" / "all"; "active" uses the first only).
+function M.BarLists()
+    local out, seen = {}, {}
+    local ak = M.ActiveKey()
+    out[1] = DB.lists[ak]; seen[ak] = true
+    if (CDB.bar.mode or "active") ~= "active" then
+        for _, sk in ipairs(CDB.setup.specs or {}) do
+            local k = CDB.specList[sk]
+            if k and DB.lists[k] and not seen[k] then
+                seen[k] = true
+                out[#out + 1] = DB.lists[k]
+            end
+        end
+    end
+    return out
+end
+
+function M.SetBarMode(mode)
+    CDB.bar.mode = mode
+    M.Refresh()
 end
 
 -- Restores lists from the character mirror when the account copy is missing or older.
@@ -345,6 +451,8 @@ f:SetScript("OnEvent", function(_, event, arg1)
         Fill(DB, ACCOUNT_DEFAULTS)
         Fill(CDB, CHAR_DEFAULTS)
         MergeMirror()
+        -- lists from an earlier version: the wizard offers "Keep my lists"
+        M.hadLists = next(CDB.specList) ~= nil
         for _, l in pairs(DB.lists) do Core.MigrateStackQty(l) end
         for _, l in pairs(CDB.mirror) do Core.MigrateStackQty(l) end
     elseif event == "PLAYER_LOGIN" then
@@ -352,6 +460,11 @@ f:SetScript("OnEvent", function(_, event, arg1)
         M.ActiveKey()
         if NS.Bar then NS.Bar.Init() end
         M.Refresh()
+        -- first load of this character: the setup wizard (professions are read a bit later,
+        -- once the client has them)
+        if not CDB.setup.done and NS.Setup then
+            C_Timer.After(3, function() NS.Setup.Show() end)
+        end
     elseif event == "MERCHANT_SHOW" or event == "MERCHANT_UPDATE" then
         LearnMerchant()
     elseif event == "PLAYER_SPECIALIZATION_CHANGED" or event == "ACTIVE_TALENT_GROUP_CHANGED" then
@@ -401,6 +514,8 @@ SlashCmdList.SADOCONSO = function(msg)
         M.SetBarLocked(true)
     elseif msg == "unlock" then
         M.SetBarLocked(false)
+    elseif msg == "setup" then
+        if NS.Setup then NS.Setup.Show() end
     elseif msg == "ah" then
         if NS.AH then NS.AH.Toggle() end
     elseif msg == "reset" then

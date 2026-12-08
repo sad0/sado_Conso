@@ -14,6 +14,16 @@ L'addon s'affiche dans la langue de ton client (français ou anglais).
 
 ## Comment ça marche
 
+### Premier lancement
+
+Au premier chargement de chaque perso, un petit assistant demande :
+- les **spés** à préparer (ta spé actuelle est cochée, tu peux en cocher plusieurs) ;
+- si tu **speedrun** : les objets de vitesse (Nifty Stopwatch, Rocket Boots, Skull of Impending Doom, Swiftness Potion) vont dans la barre ;
+- si tu es **ingénieur** (détecté avec tes métiers) : Goblin Sapper Charge, Dense Dynamite, Thorium Grenade. Sinon, les versions utilisables par tous : EZ-Thro Dark Bomb, SAF-T Clever Dynamite, EZ-Thro Thorium Grenade ;
+- avec plusieurs spés, la **barre** : spé actuelle seulement, une barre fusionnée, ou une barre par spé.
+
+Un petit tour en 5 étapes suit. `/sconso setup` relance l'assistant.
+
 ### Une liste par spé, prête à l'emploi et entièrement modifiable
 
 À la première connexion, l'addon crée une **liste par défaut** pour ta classe et ta spé (conso de raid et de donjon qui existent sur Forever). Elle suit ta spé active toute seule (par exemple Prot / Fury).
@@ -55,7 +65,7 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 
 ### Commandes
 
-`/sconso` éditeur · `/sconso bar` afficher/cacher la barre · `/sconso lock` / `unlock` · `/sconso ah` panneau HV · `/sconso reset` replacer la barre
+`/sconso` éditeur · `/sconso setup` assistant · `/sconso bar` afficher/cacher la barre · `/sconso lock` / `unlock` · `/sconso ah` panneau HV · `/sconso reset` replacer la barre
 
 ## Il manque un objet ?
 
@@ -75,6 +85,16 @@ Le catalogue vient des données du client Forever et des guides actuels. **S'il 
 3. Optional but recommended: [Auctionator](https://www.curseforge.com/wow/addons/auctionator). Searches and prices go through it.
 
 ## How it works
+
+### First launch
+
+On each character's first load, a short wizard asks:
+- the **specs** to prepare (your current spec is ticked, you can tick several);
+- whether you **speedrun**: run-speed items (Nifty Stopwatch, Rocket Boots, Skull of Impending Doom, Swiftness Potion) go on the bar;
+- whether you are an **engineer** (detected from your professions): Goblin Sapper Charge, Dense Dynamite, Thorium Grenade. Otherwise, the versions anyone can use: EZ-Thro Dark Bomb, SAF-T Clever Dynamite, EZ-Thro Thorium Grenade;
+- with several specs, the **bar**: current spec only, one merged bar, or one bar per spec.
+
+A 5-step quick tour follows. `/sconso setup` runs the wizard again.
 
 ### A list per spec, ready to use and fully customizable
 
@@ -117,7 +137,7 @@ When the AH opens, a panel appears on its right (you can drag it; it comes back 
 
 ### Commands
 
-`/sconso` editor · `/sconso bar` show/hide the bar · `/sconso lock` / `unlock` · `/sconso ah` AH panel · `/sconso reset` reset the bar position
+`/sconso` editor · `/sconso setup` wizard · `/sconso bar` show/hide the bar · `/sconso lock` / `unlock` · `/sconso ah` AH panel · `/sconso reset` reset the bar position
 
 ## Missing an item?
 

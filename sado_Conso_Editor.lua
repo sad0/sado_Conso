@@ -7,14 +7,15 @@
 --            reorder by dragging a row (live preview of the new order), remove
 --   add:     shift-click an item (bags, chat, AH), drop it on the add box, type its ID or a
 --            part of its name, or pick it from the catalog (grouped by category)
---   options: default warning, bar icon size, icons per row, show mode, lock/unlock button, AH auto-open
+--   options: default warning, bar icon size, icons per row, show mode, bar mode (several specs),
+--            lock/unlock button, AH auto-open, setup wizard button
 
 local _, NS = ...
 local Core, L = NS.Core, NS.L
 local Ed = {}
 NS.Editor = Ed
 
-local W, H = 760, 520
+local W, H = 760, 546
 local LEFT_W = 210
 local ROW_H = 26
 local frame, listButtons, entryRows = nil, {}, {}
@@ -675,6 +676,16 @@ local function Build()
         Ed.Refresh()
     end)
     frame.showBtn:SetPoint("TOPLEFT", 12, oy - 78)
+    -- with several specs: current spec only / one merged bar / one bar per spec (author, 2026-12-08)
+    frame.modeBtn = Button(frame, "", 192, function()
+        local b = M().CharDB().bar
+        local modes = NS.Setup.MODES
+        local idx = 1
+        for i, m in ipairs(modes) do if m == (b.mode or "active") then idx = i end end
+        M().SetBarMode(modes[idx % #modes + 1])
+        Ed.Refresh()
+    end)
+    frame.modeBtn:SetPoint("TOPLEFT", 12, oy - 102)
 
     -- lock/unlock toggle for the bar (author, 2026-12-07); label shows the action it performs
     frame.lockBtn = Button(frame, "", 150, function()
@@ -686,6 +697,8 @@ local function Build()
     frame.ahAuto:SetPoint("LEFT", frame.lockBtn, "RIGHT", 16, 0)
     frame.ahAuto:SetScript("OnClick", function(self) M().Options().ahAuto = self:GetChecked() and true or false end)
     local ahL = Label(frame, L.ED_AH_AUTO, "GameFontHighlightSmall"); ahL:SetPoint("LEFT", frame.ahAuto, "RIGHT", 2, 0)
+    frame.setupBtn = Button(frame, L.ED_SETUP_BTN, 120, function() NS.Setup.Show() end)
+    frame.setupBtn:SetPoint("BOTTOMRIGHT", -12, 12)
 
     -- right column: entries
     local rx = LEFT_W + 12
@@ -789,6 +802,7 @@ function Ed.Refresh()
     frame.warnBox:Load(); frame.sizeBox:Load(); frame.rowBox:Load(); frame.pctBox:Load()
     frame.showBtn:SetText(L.ED_BAR_SHOW .. ": " .. L[SHOW_LABEL[M().CharDB().bar.show] or "ED_SHOW_ALWAYS"])
     frame.lockBtn:SetText(M().CharDB().bar.locked and L.ED_BAR_UNLOCK_BTN or L.ED_BAR_LOCK_BTN)
+    frame.modeBtn:SetText(L.ED_BAR_MODE .. ": " .. L[NS.Setup.MODE_LABEL[M().CharDB().bar.mode or "active"] or "BAR_MODE_ACTIVE"])
     frame.ahAuto:SetChecked(M().Options().ahAuto)
     Ed.RefreshCatalog()
 end
@@ -810,6 +824,7 @@ end
 
 -- test hook: the lock/unlock toggle button (nil before the editor is built)
 function Ed.LockButton() return frame and frame.lockBtn end
+function Ed.ModeButton() return frame and frame.modeBtn end
 
 function Ed.Show(itemID)
     Build()

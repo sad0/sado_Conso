@@ -27,7 +27,7 @@ D.Catalog = {
   [9206] = { cat = "elixir", en = "Elixir of Greater Strength", slot = "str" },
   [9224] = { cat = "potion", en = "Potion of Demon Slaying", slot = "potion" },
   [9264] = { cat = "elixir", en = "Elixir of Shadow Power", slot = "shadow" },
-  [10646] = { cat = "explosive", en = "Goblin Sapper Charge", slot = "explosive" },
+  [10646] = { cat = "explosive", en = "Goblin Sapper Charge", slot = "explosive", eng = true },
   [10724] = { cat = "gadget", en = "Gnomish Rocket Boots", slot = "gadget" },
   [10725] = { cat = "gadget", en = "Gnomish Battle Chicken", slot = "gadget" },
   [10922] = { cat = "weapon", en = "Wound Poison IV", src = "Rogue (Poisons skill)", src_fr = "Voleur (compétence Poisons)", note = "Rogue only. Classic rank ID, to confirm on Forever.", note_fr = "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.", slot = "poison" },
@@ -68,7 +68,7 @@ D.Catalog = {
   [13934] = { cat = "food", en = "Mightfish Steak", slot = "wellfed" },
   [13935] = { cat = "food", en = "Baked Salmon", slot = "wellfed" },
   [14530] = { cat = "misc", en = "Heavy Runecloth Bandage", slot = "misc", qty = 10 },
-  [15993] = { cat = "explosive", en = "Thorium Grenade", slot = "explosive" },
+  [15993] = { cat = "explosive", en = "Thorium Grenade", slot = "explosive", eng = true },
   [15997] = { cat = "ammo", en = "Thorium Shells", slot = "ammo", qty = 1000 },
   [16022] = { cat = "gadget", en = "Arcanite Dragonling", slot = "gadget" },
   [16023] = { cat = "explosive", en = "Masterwork Target Dummy", slot = "explosive" },
@@ -78,7 +78,7 @@ D.Catalog = {
   [18262] = { cat = "weapon", en = "Elemental Sharpening Stone", slot = "weapon" },
   [18269] = { cat = "drink", en = "Gordok Green Grog", src = "Dire Maul tribute", src_fr = "Tribut de Hache-tripes", slot = "drink_stam", noAH = true },
   [18284] = { cat = "drink", en = "Kreeg's Stout Beatdown", src = "Dire Maul tribute", src_fr = "Tribut de Hache-tripes", slot = "drink_spi", noAH = true },
-  [18641] = { cat = "explosive", en = "Dense Dynamite", slot = "explosive" },
+  [18641] = { cat = "explosive", en = "Dense Dynamite", slot = "explosive", eng = true },
   [18841] = { cat = "potion", en = "Combat Mana Potion", src = "bind on pickup (source to confirm)", src_fr = "lié quand ramassé (source à confirmer)", slot = "potion", noAH = true },
   [20004] = { cat = "elixir", en = "Major Troll's Blood Elixir", slot = "hp5" },
   [20007] = { cat = "elixir", en = "Mageblood Elixir", slot = "mp5" },
@@ -123,7 +123,9 @@ D.Catalog = {
   [250937] = { cat = "potion", en = "Major Spellblasting Potion", slot = "potion" },
   [250943] = { cat = "potion", en = "Major Frenzy Potion", slot = "potion" },
   [250949] = { cat = "potion", en = "Major Mender's Potion", slot = "potion" },
+  [260814] = { cat = "explosive", en = "SAF-T Clever Dynamite", slot = "explosive" },
   [260816] = { cat = "explosive", en = "EZ-Thro Thorium Grenade", slot = "explosive" },
+  [260817] = { cat = "explosive", en = "EZ-Thro Dark Bomb", slot = "explosive" },
   [274273] = { cat = "flask", en = "Flask of Natural Accuracy", note = "Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps.", note_fr = "Bonus seulement au mont Hyjal, au sommet d'Hyjal et dans les Barrow Deeps.", slot = "flask" },
   [274274] = { cat = "flask", en = "Flask of Natural Aggression", note = "Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps.", note_fr = "Bonus seulement au mont Hyjal, au sommet d'Hyjal et dans les Barrow Deeps.", slot = "flask" },
   [274275] = { cat = "flask", en = "Flask of Natural Precision", note = "Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps.", note_fr = "Bonus seulement au mont Hyjal, au sommet d'Hyjal et dans les Barrow Deeps.", slot = "flask" },
@@ -207,6 +209,7 @@ D.Recipes = {
   [10646] = { s = 12760, p = "Engineering", n = 1, r = { { 4338, 1 }, { 10505, 3 }, { 10560, 1 } } }, -- Goblin Sapper Charge
   [10724] = { s = 12905, p = "Engineering", n = 1, r = { { 10026, 1 }, { 10559, 2 }, { 4234, 4 }, { 10505, 8 }, { 4389, 4 } } }, -- Gnomish Rocket Boots
   [10725] = { s = 12906, p = "Engineering", n = 1, r = { { 10561, 1 }, { 6037, 6 }, { 3860, 6 }, { 9060, 2 }, { 10558, 1 }, { 1529, 2 } } }, -- Gnomish Battle Chicken
+  [11371] = { s = 14891, p = "Mining", n = 1, r = { { 11370, 8 } } }, -- Dark Iron Bar
   [12217] = { s = 15906, p = "Cooking", n = 1, r = { { 12037, 1 }, { 4402, 1 }, { 2692, 1 } } }, -- Dragonbreath Chili
   [12359] = { s = 16153, p = "Mining", n = 1, r = { { 10620, 1 } } }, -- Thorium Bar
   [12360] = { s = 17187, p = "Alchemy", n = 1, r = { { 12359, 1 }, { 12363, 1 } } }, -- Arcanite Bar
@@ -273,6 +276,7 @@ D.Recipes = {
   [247240] = { s = 1244646, p = "Alchemy", n = 1, r = { { 3372, 1 }, { 2453, 1 }, { 730, 1 } } }, -- Discolored Healing Potion
   [247241] = { s = 1244647, p = "Alchemy", n = 1, r = { { 3372, 1 }, { 3356, 1 }, { 730, 1 } } }, -- Greater Discolored Healing Potion
   [247242] = { s = 1244648, p = "Alchemy", n = 1, r = { { 8925, 1 }, { 8838, 1 }, { 730, 1 } } }, -- Superior Discolored Healing Potion
+  [249726] = { s = 1249637, p = "Mining", n = 1, r = { { 249426, 2 }, { 3857, 1 } } }, -- Azerothium Bar
   [249869] = { s = 1249961, p = "Cooking", n = 1, r = { { 1645, 1 }, { 8838, 2 } } }, -- Sunny Tea
   [249870] = { s = 1249962, p = "Cooking", n = 1, r = { { 8766, 1 }, { 13465, 2 } } }, -- Sage's Tea
   [249876] = { s = 1249968, p = "Cooking", n = 1, r = { { 8766, 1 }, { 3713, 4 }, { 8146, 1 } } }, -- Wicked Smoothie
@@ -298,8 +302,11 @@ D.Recipes = {
   [250943] = { s = 1251740, p = "Alchemy", n = 1, r = { { 13466, 3 }, { 8839, 2 }, { 18256, 1 } } }, -- Major Frenzy Potion
   [250949] = { s = 1251747, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 8838, 1 }, { 18256, 1 } } }, -- Major Mender's Potion
   [251291] = { s = 1306126, p = "Mining", n = 1, r = { { 248815, 1 } } }, -- Heavy Thorium Bar
+  [260813] = { s = 1266926, p = "Engineering", n = 1, r = { { 12359, 1 }, { 249726, 1 } } }, -- SAF-T Tube
+  [260814] = { s = 1266927, p = "Engineering", n = 1, r = { { 15992, 2 }, { 14047, 3 }, { 260813, 1 } } }, -- SAF-T Clever Dynamite
   [260815] = { s = 1266928, p = "Engineering", n = 1, r = { { 12359, 2 }, { 249429, 1 } } }, -- EZ-Thro Shell
   [260816] = { s = 1266929, p = "Engineering", n = 1, r = { { 15994, 1 }, { 12359, 3 }, { 15992, 3 }, { 14047, 3 }, { 260815, 1 } } }, -- EZ-Thro Thorium Grenade
+  [260817] = { s = 1266930, p = "Engineering", n = 1, r = { { 15994, 2 }, { 11371, 1 }, { 15992, 3 }, { 14047, 3 }, { 260815, 1 } } }, -- EZ-Thro Dark Bomb
   [274273] = { s = 1293559, p = "Alchemy", n = 1, r = { { 248822, 1 }, { 248821, 12 }, { 13464, 9 }, { 18256, 1 } } }, -- Flask of Natural Accuracy
   [274274] = { s = 1293560, p = "Alchemy", n = 1, r = { { 248822, 1 }, { 248821, 18 }, { 13465, 6 }, { 18256, 1 } } }, -- Flask of Natural Aggression
   [274275] = { s = 1293561, p = "Alchemy", n = 1, r = { { 248822, 1 }, { 248823, 12 }, { 13463, 9 }, { 18256, 1 } } }, -- Flask of Natural Precision
@@ -327,18 +334,26 @@ D.Presets = {
   ["druid_cat"] = { name = "Druid Cat", items = { { 13510, 1, true }, { 274274, 1, false }, { 13452, 2, true }, { 250351, 2, true }, { 246948, 2, true }, { 250072, 3, true }, { 250943, 3, true }, { 13444, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["generic"] = { name = "Consumables", items = { { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false } } },
   ["healer"] = { name = "Healer", items = { { 13511, 1, true }, { 274276, 1, false }, { 250333, 2, true }, { 250341, 2, true }, { 250337, 2, true }, { 250338, 2, true }, { 249870, 3, true }, { 20748, 2, true }, { 250949, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["hunter"] = { name = "Hunter", items = { { 13510, 1, true }, { 274273, 1, false }, { 13452, 2, true }, { 250328, 2, false }, { 250072, 3, true }, { 250943, 3, true }, { 13444, 5, true }, { 274387, 1000, false }, { 274388, 1000, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false }, { 18641, 10, false } } },
+  ["hunter"] = { name = "Hunter", boom = "ranged", items = { { 13510, 1, true }, { 274273, 1, false }, { 13452, 2, true }, { 250328, 2, false }, { 250072, 3, true }, { 250943, 3, true }, { 13444, 5, true }, { 274387, 1000, false }, { 274388, 1000, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["mage"] = { name = "Mage", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 6373, 2, true }, { 17708, 2, true }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["paladin_ret"] = { name = "Paladin Retribution", items = { { 13510, 1, true }, { 274274, 1, false }, { 250351, 2, true }, { 13452, 2, true }, { 246948, 2, true }, { 21546, 2, true }, { 13454, 2, true }, { 250071, 3, true }, { 18262, 2, true }, { 250943, 3, true }, { 13444, 5, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["priest_shadow"] = { name = "Priest Shadow", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 9264, 2, true }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["rogue"] = { name = "Rogue", items = { { 13510, 1, true }, { 274274, 1, false }, { 8928, 20, true }, { 20844, 20, true }, { 13452, 2, true }, { 250351, 2, true }, { 246948, 2, true }, { 250072, 3, true }, { 250943, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false }, { 10646, 5, false }, { 18641, 10, false } } },
+  ["rogue"] = { name = "Rogue", boom = "melee", items = { { 13510, 1, true }, { 274274, 1, false }, { 8928, 20, true }, { 20844, 20, true }, { 13452, 2, true }, { 250351, 2, true }, { 246948, 2, true }, { 250072, 3, true }, { 250943, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["shaman_ele"] = { name = "Shaman Elemental", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 250343, 2, true }, { 6373, 2, false }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["shaman_enh"] = { name = "Shaman Enhancement", items = { { 13510, 1, true }, { 274274, 1, false }, { 250351, 2, true }, { 13452, 2, true }, { 246948, 2, true }, { 250071, 3, true }, { 250943, 3, true }, { 13444, 5, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["tank_druid"] = { name = "Druid Bear", items = { { 13510, 1, true }, { 274275, 1, false }, { 250329, 2, true }, { 13453, 2, true }, { 20004, 2, true }, { 13452, 2, true }, { 250351, 2, true }, { 250068, 3, true }, { 21151, 2, true }, { 13455, 2, true }, { 13442, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["tank_paladin"] = { name = "Paladin Tank", items = { { 13510, 1, true }, { 274275, 1, false }, { 250329, 2, true }, { 13453, 2, true }, { 20004, 2, true }, { 13454, 2, true }, { 250068, 3, true }, { 21151, 2, true }, { 12404, 2, true }, { 13455, 2, true }, { 13444, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["tank_warrior"] = { name = "Warrior Tank", items = { { 13510, 1, true }, { 274275, 1, false }, { 250329, 2, true }, { 13453, 2, true }, { 20004, 2, true }, { 250351, 2, true }, { 13452, 2, true }, { 250068, 3, true }, { 21151, 2, true }, { 12404, 2, true }, { 13455, 2, true }, { 13442, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false }, { 10646, 5, false }, { 18641, 10, false } } },
+  ["tank_warrior"] = { name = "Warrior Tank", boom = "melee", items = { { 13510, 1, true }, { 274275, 1, false }, { 250329, 2, true }, { 13453, 2, true }, { 20004, 2, true }, { 250351, 2, true }, { 13452, 2, true }, { 250068, 3, true }, { 21151, 2, true }, { 12404, 2, true }, { 13455, 2, true }, { 13442, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
   ["warlock"] = { name = "Warlock", items = { { 13512, 1, true }, { 274276, 1, false }, { 13454, 2, true }, { 9264, 2, true }, { 6373, 2, false }, { 250337, 2, true }, { 250341, 2, true }, { 13935, 3, true }, { 20749, 2, true }, { 250937, 3, true }, { 13444, 5, true }, { 12662, 3, true }, { 20520, 3, false }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
-  ["warrior_dps"] = { name = "Warrior DPS", items = { { 13510, 1, true }, { 274274, 1, false }, { 250351, 2, true }, { 13452, 2, true }, { 246948, 2, true }, { 250071, 3, true }, { 18262, 2, true }, { 13442, 3, true }, { 250943, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false }, { 10646, 5, false }, { 18641, 10, false } } },
+  ["warrior_dps"] = { name = "Warrior DPS", boom = "melee", items = { { 13510, 1, true }, { 274274, 1, false }, { 250351, 2, true }, { 13452, 2, true }, { 246948, 2, true }, { 250071, 3, true }, { 18262, 2, true }, { 13442, 3, true }, { 250943, 3, true }, { 13446, 5, true }, { 5634, 2, true }, { 3387, 1, false }, { 13457, 3, false } } },
+}
+D.Extras = {
+  speedrun = { { 2820, 1, true }, { 7189, 1, true }, { 10724, 1, true }, { 4984, 1, true }, { 2459, 5, true } },
+  boom = {
+    eng = { melee = { { 10646, 5, true }, { 18641, 10, true }, { 15993, 10, true } }, ranged = { { 18641, 10, true }, { 15993, 10, true } } },
+    safe = { melee = { { 260817, 5, true }, { 260814, 10, true }, { 260816, 10, true } }, ranged = { { 260814, 10, true }, { 260816, 10, true } } },
+  },
+  legacyBoom = { melee = { { 10646, 5 }, { 18641, 10 } }, ranged = { { 18641, 10 } } },
 }
 D.SpecPreset = {
   [62] = "mage",

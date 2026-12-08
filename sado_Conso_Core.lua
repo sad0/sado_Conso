@@ -590,11 +590,44 @@ function Core.CopyList(list, newName)
     return c
 end
 
--- Builds a list from a preset definition: { name, items = { {id, qty, bar}, ... } }
-function Core.ListFromPreset(key, preset, name)
+-- Setup choices (wizard, author 2026-12-08): { speedrun = bool, eng = bool }.
+--   speedrun: add every run-speed item (Data.Extras.speedrun);
+--   eng:      presets with boom = "melee" / "ranged" get the Engineering explosives, else the
+--             EZ-Thro / SAF-T ones that need no Engineering (Data.Extras.boom).
+function Core.CopyOpts(opts)
+    opts = opts or {}
+    return { speedrun = opts.speedrun and true or false, eng = opts.eng and true or false }
+end
+
+-- Items of a preset with the setup extras, in order, without duplicates: { {id, qty, bar}, ... }
+function Core.PresetItems(preset, opts)
+    local out, seen = {}, {}
+    local function add(items)
+        for _, it in ipairs(items or {}) do
+            if not seen[it[1]] then
+                seen[it[1]] = true
+                out[#out + 1] = it
+            end
+        end
+    end
+    add(preset and preset.items)
+    local X = Data().Extras or {}
+    opts = opts or {}
+    if preset and preset.boom and X.boom then
+        local set = X.boom[opts.eng and "eng" or "safe"]
+        add(set and set[preset.boom])
+    end
+    if opts.speedrun then add(X.speedrun) end
+    return out
+end
+
+-- Builds a list from a preset definition: { name, boom, items = { {id, qty, bar}, ... } }
+-- and the setup choices (remembered on the list for "Reset to preset").
+function Core.ListFromPreset(key, preset, name, opts)
     local l = Core.NewList(name or preset.name, key)
     l.qtyAuto = true
-    for _, it in ipairs(preset.items) do
+    l.opts = Core.CopyOpts(opts)
+    for _, it in ipairs(Core.PresetItems(preset, l.opts)) do
         -- wanted quantity: max stack size by default (author, 2026-12-08); the preset's
         -- number is not used
         Core.AddEntry(l, it[1], nil, it[3] ~= false)
@@ -612,10 +645,52 @@ function Core.MigrateStackQty(list)
     if not preset then return true end
     local old = {}
     for _, it in ipairs(preset.items) do old[it[1]] = it[2] or 1 end
+    -- lists of that time carried the Engineering explosives in the preset itself
+    local legacy = preset.boom and Data().Extras and Data().Extras.legacyBoom
+    for _, it in ipairs(legacy and legacy[preset.boom] or {}) do old[it[1]] = it[2] end
     for _, e in ipairs(list.entries) do
         if e.qty ~= nil and old[e.id] == e.qty then e.qty = nil end
     end
     return true
+end
+
+-- Engineering from the client: GetProfessions / GetProfessionInfo (7th value = skill line,
+-- 202 = Engineering), else the skill list (C_SkillInfo, skillID or parent 202, rank > 0).
+-- true / false, or nil when the client answers neither way. api = table of the functions
+-- (the real globals by default; tests pass mocks).
+Core.ENGINEERING_SKILL_LINE = 202
+function Core.HasEngineering(api)
+    api = api or {}
+    local GP, GPI, SI = api.GetProfessions, api.GetProfessionInfo, api.C_SkillInfo
+    local answered = false
+    if type(GP) == "function" and type(GPI) == "function" then
+        local ok, a, b, c, d, e = pcall(GP)
+        if ok then
+            answered = true
+            for _, idx in ipairs({ a or false, b or false, c or false, d or false, e or false }) do
+                if idx then
+                    local okI, _, _, _, _, _, _, line = pcall(GPI, idx)
+                    if okI and tonumber(line) == Core.ENGINEERING_SKILL_LINE then return true end
+                end
+            end
+        end
+    end
+    if type(SI) == "table" and type(SI.GetNumSkillLines) == "function" and type(SI.GetSkillLineInfo) == "function" then
+        local ok, n = pcall(SI.GetNumSkillLines)
+        if ok and tonumber(n) then
+            answered = true
+            for i = 1, tonumber(n) do
+                local okI, info = pcall(SI.GetSkillLineInfo, i)
+                if okI and type(info) == "table" and (tonumber(info.rank) or 0) > 0
+                    and (info.skillID == Core.ENGINEERING_SKILL_LINE
+                         or info.parentSkillLineID == Core.ENGINEERING_SKILL_LINE) then
+                    return true
+                end
+            end
+        end
+    end
+    if answered then return false end
+    return nil
 end
 
 -- Entries shown on the consumable bar, in list order.
@@ -637,6 +712,32 @@ function Core.SplitBarEntries(list)
         if ce and ce.cat == "gadget" then gadgets[#gadgets + 1] = e else main[#main + 1] = e end
     end
     return main, gadgets
+end
+
+-- Bar layout for one or several lists (setup wizard, author 2026-12-08). mode:
+--   "active": the first list only (the active spec);
+--   "merged": one bar with every list's items, the first list's order first, no duplicates;
+--   "all":    one block of rows per list, in order.
+-- Gadgets are gathered once, without duplicates, under the blocks. Empty blocks are dropped.
+-- Returns blocks = { {entry, ...}, ... }, gadgets = {entry, ...}
+function Core.BarBlocks(lists, mode)
+    local blocks, gadgets, seenG, merged, seenM = {}, {}, {}, {}, {}
+    for i, list in ipairs(lists or {}) do
+        if mode == "active" and i > 1 then break end
+        local main, gad = Core.SplitBarEntries(list)
+        for _, e in ipairs(gad) do
+            if not seenG[e.id] then seenG[e.id] = true; gadgets[#gadgets + 1] = e end
+        end
+        if mode == "all" then
+            if #main > 0 then blocks[#blocks + 1] = main end
+        else
+            for _, e in ipairs(main) do
+                if not seenM[e.id] then seenM[e.id] = true; merged[#merged + 1] = e end
+            end
+        end
+    end
+    if mode ~= "all" and #merged > 0 then blocks[1] = merged end
+    return blocks, gadgets
 end
 
 -------------------------------------------------------------------------------
