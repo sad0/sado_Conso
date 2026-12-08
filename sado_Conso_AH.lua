@@ -193,7 +193,8 @@ local function UpdateRow(r, entry)
     local have, want = NS.Env.ItemCount(id), Core.WantOf(entry)
     r.count:SetText(want > 0 and string.format(L.AH_HAVE, have, want) or (have > 0 and have or ""))
     if want > 0 and have < want then r.count:SetTextColor(1, 0.35, 0.35) else r.count:SetTextColor(1, 1, 1) end
-    r.icon:SetDesaturated(have == 0)
+    -- icons always in colour at the AH, even with none in the bags (author, 2026-12-08)
+    r.icon:SetDesaturated(false)
     r.name:SetText(NS.ItemLabel(id))
 
     local ev = Core.Evaluate(id)
@@ -373,3 +374,4 @@ function AH.Toggle()
 end
 
 function AH.IsShown() return panel and panel:IsShown() end
+function AH.Rows() return rows end

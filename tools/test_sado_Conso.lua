@@ -953,6 +953,16 @@ do
     GetSpecializationInfo = function() return W.spec.id, W.spec.name, "", 1, W.spec.role end
 end
 
+-- AH panel: icons never greyed (author, 2026-12-08)
+do
+    W.bags = {}
+    NS.AH.Show(); NS.AH.Refresh()
+    local grey = false
+    for _, r in ipairs(NS.AH.Rows and NS.AH.Rows() or {}) do if r.icon._desat then grey = true end end
+    ok(#NS.AH.Rows() > 0, "AH rows built")
+    ok(not grey, "AH icons not greyed with empty bags")
+end
+
 -- every English key has a French text (author: everything in EN + FR)
 for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " .. k) end
 
