@@ -963,6 +963,30 @@ do
     ok(not grey, "AH icons not greyed with empty bags")
 end
 
+-- bar timers centred on the icon; buff time to the top when the cooldown countdown is there too
+do
+    local b
+    for i = 1, 60 do local x = _G["sado_ConsoBarButton" .. i]; if x and x.itemID and x:IsShown() and not x.gadget then b = x; break end end
+    ok(b ~= nil, "a bar button")
+    if b then
+        local savedCd = C_Container.GetItemCooldown
+        C_Container.GetItemCooldown = function() return 0, 0, 1 end
+        b.time:SetText("29m"); NS.Bar.UpdateButton(b)
+        eq(b.time._point[1], "CENTER", "timer centred")
+        C_Container.GetItemCooldown = function() return W.time - 10, 120, 1 end
+        local savedState = NS.Bar.BuffState
+        NS.Bar.BuffState = function() return "time", 600 end
+        NS.Bar.UpdateButton(b)
+        eq(b.time._point[1], "TOP", "buff time on top when the cooldown countdown is shown")
+        NS.Bar.BuffState = function() return "missing" end
+        NS.Bar.UpdateButton(b)
+        eq(b.time._point[1], "CENTER", "cooldown only: centre free for its countdown")
+        NS.Bar.BuffState = savedState
+        C_Container.GetItemCooldown = savedCd
+        NS.Bar.UpdateButton(b)
+    end
+end
+
 -- every English key has a French text (author: everything in EN + FR)
 for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " .. k) end
 

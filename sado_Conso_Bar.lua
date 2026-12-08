@@ -383,7 +383,7 @@ local function MakeButton(i)
     b.textFrame:SetAllPoints()
     b.textFrame:SetFrameLevel(b:GetFrameLevel() + 5)
     b.time = b.textFrame:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
-    b.time:SetPoint("TOP", 0, -2)
+    b.time:SetPoint("CENTER", 0, 0)   -- centred on the icon (author, 2026-12-08)
     b.count = b.textFrame:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     b.count:SetPoint("BOTTOMRIGHT", -1, 2)
 
@@ -430,7 +430,7 @@ local function SecondsFormatterBinding(b)
     return binding
 end
 
-local function UpdateButton(b)
+local function UpdateButtonInner(b)
     local id, e = b.itemID, b.entry
     if not id then return end
     local n = NS.Env.ItemCount(id)
@@ -463,8 +463,10 @@ local function UpdateButton(b)
         elseif GetItemCooldown then
             start, dur, enable = GetItemCooldown(id)
         end
+        b.onCd = false
         if start and not IsSecret(start) and not IsSecret(dur) and dur and dur > 1.5 then
             b.cd:SetCooldown(start, dur)
+            b.onCd = true
         elseif start and IsSecret(start) then
             pcall(b.cd.SetCooldown, b.cd, start, dur)
         else
@@ -519,6 +521,21 @@ local function UpdateButton(b)
         Border(b, 0, 0, 0, 0)
     end
 end
+
+-- Timers sit in the centre of the icon (author, 2026-12-08). The cooldown's own countdown is
+-- centred too: when an item shows both (a potion with a buff on cooldown), the buff time
+-- moves to the top so they do not overlap.
+local function UpdateButton(b)
+    b.onCd = false
+    UpdateButtonInner(b)
+    local both = b.onCd and (b.time:GetText() or "") ~= ""
+    if b.timeTop ~= both then
+        b.timeTop = both
+        b.time:ClearAllPoints()
+        if both then b.time:SetPoint("TOP", 0, -2) else b.time:SetPoint("CENTER", 0, 0) end
+    end
+end
+Bar.UpdateButton = UpdateButton
 
 -------------------------------------------------------------------------------
 -- Layout
