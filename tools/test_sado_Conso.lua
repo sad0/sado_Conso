@@ -1085,6 +1085,8 @@ do
         for _, sp in ipairs(list) do ok(P[sp.preset] ~= nil, "spec preset exists: " .. cls .. "/" .. sp.key) end
     end
     eq(NS.Data.Catalog[13603].cat, "misc", "warlock stone: plain use, no weapon picker")
+    ok(has("warrior_dps", 8410) and has("rogue", 8412) and has("hunter", 12460), "jujus / Blasted Lands in the presets")
+    ok(has("warrior_dps", 274274) and has("warrior_dps", 13510), "Natural flask suggested next to Titans")
 end
 
 -- every English key has a French text (author: everything in EN + FR)

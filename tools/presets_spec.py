@@ -26,7 +26,8 @@ LEGACY_BOOM = {"melee": [(10646, 5), (18641, 10)], "ranged": [(18641, 10)]}
 # Forever": journal/sims-forever-data/recommandations.md, method and limits in
 # journal/sims-forever.md). Per spec: flask, the best elixirs picked one by one (one per stacking
 # slot, gains >= 0.3 %), food, combat / resource potion, weapon stone or oil, class imbue.
-# Explosives come from the setup wizard (boom). The holy priest result applies to every healer
+# Explosives come from the setup wizard (boom). Jujus, R.O.I.D.S. and Ground Scorpok Assay are
+# obtainable on Forever (author, 2026-12-08): added from the sims' "also a gain" line. The holy priest result applies to every healer
 # (author, 2026-12-08). Kept although not simmed: survival tail, tank defensive items, caster
 # runes, hunter ammunition.
 TANK_SURVIVAL = [(250329, 2, True), (13455, 2, True)]
@@ -41,6 +42,7 @@ PRESETS = {
         (250071, 3, True),
         (13442, 3, True),
         (18262, 2, True),
+        (8410, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
     "tank_warrior": dict(name="Warrior Tank", boom="melee", items=[
         (13510, 1, True), (274275, NATURAL, False),
@@ -49,6 +51,7 @@ PRESETS = {
         (13442, 3, True),
         (18262, 2, True),
         (9421, 1, True),
+        (8410, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + TANK_SURVIVAL + SURVIVAL + FIRE_RES),
     "paladin_ret": dict(name="Paladin Retribution", boom="melee", items=[
         (13512, 1, True),
@@ -56,6 +59,7 @@ PRESETS = {
         (13935, 3, True),
         (250937, 3, True),
         (3829, 2, True),
+        (8410, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
     "tank_paladin": dict(name="Paladin Tank", boom="ranged", items=[
         (13512, 1, True),
@@ -65,6 +69,7 @@ PRESETS = {
         (250937, 3, True), (18253, 3, True),
         (20749, 2, True),
         (9421, 1, True),
+        (8410, 5, True), (12460, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + TANK_SURVIVAL + SURVIVAL + FIRE_RES),
     "rogue": dict(name="Rogue", boom="melee", items=[
         (13510, 1, True), (274274, NATURAL, False),
@@ -73,6 +78,7 @@ PRESETS = {
         (250943, 3, True),
         (20844, 20, True),     # Deadly Poison V on both hands (simmed); ID to confirm on Forever
         (12404, 2, True),
+        (8412, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
     "hunter": dict(name="Hunter", boom="ranged", items=[
         (13510, 1, True), (274273, NATURAL, False),
@@ -81,6 +87,7 @@ PRESETS = {
         (250943, 3, True),
         (18262, 2, True),
         (274387, 1000, False), (274388, 1000, False),
+        (8412, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
     "druid_cat": dict(name="Druid Cat", boom="melee", items=[
         (13510, 1, True), (274274, NATURAL, False),
@@ -88,6 +95,7 @@ PRESETS = {
         (250069, 3, True),
         (13442, 3, True),
         (12643, 2, True),
+        (12451, 5, True), (8412, 5, True), (12460, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
     "tank_druid": dict(name="Druid Bear", items=[
         (13510, 1, True), (274275, NATURAL, False),
@@ -95,6 +103,7 @@ PRESETS = {
         (250070, 3, True),
         (18262, 2, True),
         (9421, 1, True),
+        (8410, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + TANK_SURVIVAL + SURVIVAL + FIRE_RES),
     "shaman_enh": dict(name="Shaman Enhancement", boom="ranged", items=[
         (13512, 1, True),
@@ -102,6 +111,7 @@ PRESETS = {
         (13935, 3, True),
         (250943, 3, True),
         (3829, 2, True),
+        (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
     "shaman_ele": dict(name="Shaman Elemental", boom="ranged", items=[
         (13512, 1, True),
