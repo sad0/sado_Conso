@@ -93,7 +93,8 @@ CATALOG = [
     dict(id=18269, cat="drink", en="Gordok Green Grog", roles="tank", src="Dire Maul tribute", noAH=True),
     dict(id=18284, cat="drink", en="Kreeg's Stout Beatdown", roles="healer", src="Dire Maul tribute", noAH=True),
     # ---- Weapon oils and stones
-    dict(id=18262, cat="weapon", en="Elemental Sharpening Stone", roles="str agi tank"),
+    dict(id=18262, cat="weapon", en="Elemental Sharpening Stone", roles="str agi tank",
+         note="Not obtainable on Forever yet: its plans drop in Molten Core in Classic; never seen at the AH (scans of 2026-12-08)."),
     dict(id=12404, cat="weapon", en="Dense Sharpening Stone", roles="str agi tank"),
     dict(id=12643, cat="weapon", en="Dense Weightstone", roles="str tank"),
     dict(id=23122, cat="weapon", en="Consecrated Sharpening Stone", roles="str agi tank", src="Argent Dawn"),
@@ -254,6 +255,7 @@ TEXT_FR = {
     "drop": "butin",
     "quest This Is Going to Be Hard (Badlands, 45)": "quête « This Is Going to Be Hard » (Terres ingrates, 45)",
     "vendor / drop": "marchand / butin",
+    "Not obtainable on Forever yet: its plans drop in Molten Core in Classic; never seen at the AH (scans of 2026-12-08).": "Pas encore obtenable sur Forever : ses plans tombent dans le Cœur du Magma sur Classic ; jamais vue à l'HV (scans du 08/12/2026).",
     "Warlock (Create Healthstone)": "Démoniste (Création de pierre de soins)",
     "Warlock (Create Spellstone)": "Démoniste (Création de pierre de sort)",
     "Warlock (Create Firestone)": "Démoniste (Création de pierre de feu)",

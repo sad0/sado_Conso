@@ -41,7 +41,7 @@ PRESETS = {
         (250351, 2, True), (9187, 2, True), (246948, 2, True),
         (250071, 3, True),
         (13442, 3, True),
-        (18262, 2, True),
+        (12404, 2, True),     # Elemental Sharpening Stone (simmed first) not obtainable yet: see catalog
         (8410, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
     "tank_warrior": dict(name="Warrior Tank", boom="melee", items=[
@@ -49,7 +49,7 @@ PRESETS = {
         (250351, 2, True), (246948, 2, True), (9187, 2, True), (9088, 2, True),
         (20452, 3, True),
         (13442, 3, True),
-        (18262, 2, True),
+        (12404, 2, True),     # Elemental Sharpening Stone (simmed first) not obtainable yet: see catalog
         (9421, 1, True),
         (8410, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + TANK_SURVIVAL + SURVIVAL + FIRE_RES),
@@ -85,7 +85,7 @@ PRESETS = {
         (13452, 2, True), (246948, 2, True), (9206, 2, True),
         (250072, 3, True),
         (250943, 3, True),
-        (18262, 2, True),
+        (12404, 2, True),     # Elemental Sharpening Stone (simmed first) not obtainable yet: see catalog
         (274387, 1000, False), (274388, 1000, False),
         (8412, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + SURVIVAL + FIRE_RES),
@@ -101,7 +101,7 @@ PRESETS = {
         (13510, 1, True), (274275, NATURAL, False),
         (250351, 2, True), (246948, 2, True), (9088, 2, True), (9187, 2, True),
         (250070, 3, True),
-        (18262, 2, True),
+        (12404, 2, True),     # Elemental Sharpening Stone (simmed first) not obtainable yet: see catalog
         (9421, 1, True),
         (8410, 5, True), (12460, 5, True), (12451, 5, True),  # jujus / Blasted Lands (sims: also a gain)
     ] + TANK_SURVIVAL + SURVIVAL + FIRE_RES),

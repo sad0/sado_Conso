@@ -1087,6 +1087,8 @@ do
     eq(NS.Data.Catalog[13603].cat, "misc", "warlock stone: plain use, no weapon picker")
     ok(has("warrior_dps", 8410) and has("rogue", 8412) and has("hunter", 12460), "jujus / Blasted Lands in the presets")
     ok(has("warrior_dps", 274274) and has("warrior_dps", 13510), "Natural flask suggested next to Titans")
+    for key in pairs(P) do ok(not has(key, 18262), "no Elemental Sharpening Stone (not obtainable yet): " .. key) end
+    ok(has("warrior_dps", 12404), "Dense Sharpening Stone instead")
 end
 
 -- every English key has a French text (author: everything in EN + FR)
