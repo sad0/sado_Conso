@@ -1037,6 +1037,23 @@ do
     end
 end
 
+-- bar rows evenly spaced: gadget rows use the same gap (author, 2026-12-08)
+do
+    local ys, seen = {}, {}
+    for i = 1, 60 do
+        local x = _G["sado_ConsoBarButton" .. i]
+        if x and x:IsShown() and x._point then
+            local y = x._point[5]
+            if not seen[y] then seen[y] = true; ys[#ys + 1] = y end
+        end
+    end
+    table.sort(ys, function(a, b) return a > b end)
+    ok(#ys >= 2, "bar has several rows")
+    local even = true
+    for i = 3, #ys do if (ys[i - 1] - ys[i]) ~= (ys[1] - ys[2]) then even = false end end
+    ok(even, "same gap between every bar row")
+end
+
 -- every English key has a French text (author: everything in EN + FR)
 for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " .. k) end
 

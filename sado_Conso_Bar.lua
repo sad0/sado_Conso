@@ -605,7 +605,6 @@ function Bar.Rebuild()
     local slots = {}
     local row, extra, cols = 0, 0, 0
     for bi, entries in ipairs(blocks) do
-        if bi > 1 then extra = extra + 4 end   -- a small gap between spec blocks
         for i, e in ipairs(entries) do
             slots[#slots + 1] = { e = e, col = (i - 1) % perRow, row = row + math.floor((i - 1) / perRow), extra = extra }
         end
@@ -613,7 +612,8 @@ function Bar.Rebuild()
         cols = math.max(cols, #entries)
     end
     local mainRows = row
-    local gapRow = (mainRows > 0 and #gadgets > 0) and 4 or 0
+    -- same gap between every row, gadget rows and spec blocks included (author, 2026-12-08)
+    local gapRow = 0
     for i, e in ipairs(gadgets) do
         slots[#slots + 1] = { e = e, col = (i - 1) % perRow, row = mainRows + math.floor((i - 1) / perRow), extra = extra + gapRow }
     end
