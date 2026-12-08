@@ -17,7 +17,7 @@ L'addon s'affiche dans la langue de ton client (français ou anglais).
 ### Premier lancement
 
 Au premier chargement de chaque perso, un petit assistant demande :
-- les **spés** à préparer (ta spé actuelle est cochée, tu peux en cocher plusieurs) ;
+- la **spé** de tes talents principaux et, si tu as une double spé, celle de tes talents secondaires (la liste suit tes talents actifs) ;
 - si tu **speedrun** : les objets de vitesse (Nifty Stopwatch, Rocket Boots, Skull of Impending Doom, Swiftness Potion) vont dans la barre ;
 - si tu es **ingénieur** (détecté avec tes métiers) : Goblin Sapper Charge, Dense Dynamite, Thorium Grenade. Sinon, les versions utilisables par tous : EZ-Thro Dark Bomb, SAF-T Clever Dynamite, EZ-Thro Thorium Grenade ;
 - avec plusieurs spés, la **barre** : spé actuelle seulement, une barre fusionnée, ou une barre par spé.
@@ -89,7 +89,7 @@ Le catalogue vient des données du client Forever et des guides actuels. **S'il 
 ### First launch
 
 On each character's first load, a short wizard asks:
-- the **specs** to prepare (your current spec is ticked, you can tick several);
+- the **spec** of your primary talents and, with dual spec, of your secondary talents (the list follows your active talents);
 - whether you **speedrun**: run-speed items (Nifty Stopwatch, Rocket Boots, Skull of Impending Doom, Swiftness Potion) go on the bar;
 - whether you are an **engineer** (detected from your professions): Goblin Sapper Charge, Dense Dynamite, Thorium Grenade. Otherwise, the versions anyone can use: EZ-Thro Dark Bomb, SAF-T Clever Dynamite, EZ-Thro Thorium Grenade;
 - with several specs, the **bar**: current spec only, one merged bar, or one bar per spec.

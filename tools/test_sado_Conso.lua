@@ -24,6 +24,7 @@ W.auras = {}            -- list of aura tables for player
 W.bags = {}             -- itemID -> count
 W.secret = {}           -- values considered secret (by identity)
 W.spec = { idx = 3, id = 73, name = "Protection", role = "TANK" }
+W.group = 1             -- talent group (dual spec): the only spec signal on Forever
 W.class = "WARRIOR"
 W.ahPrices = {}
 W.weapon = { false, 0, 0, nil, false, 0, 0, nil }
@@ -106,6 +107,7 @@ function IsInInstance() return false end
 function UnitClass() return "Warrior", W.class end
 function UnitName() return "Tester" end
 function GetSpecialization() return W.spec.idx end
+C_SpecializationInfo = { GetActiveSpecGroup = function() return W.group end }
 function GetSpecializationInfo() return W.spec.id, W.spec.name, "", 1, W.spec.role end
 function RegisterStateDriver(f, k, v) f._driver = v end
 function GetCursorInfo() return nil end
@@ -416,12 +418,14 @@ local active = M.ActiveList()
 ok(active ~= nil, "active list created at login")
 eq(active.preset, "tank_warrior", "prot warrior spec 73 -> tank preset")
 ok(#active.entries > 5, "preset filled")
-eq(sado_ConsoCharDB.specList.s73, M.ActiveKey(), "spec -> list remembered")
+eq(sado_ConsoCharDB.specList.g1, M.ActiveKey(), "talent group 1 -> list remembered")
 ok(sado_ConsoCharDB.mirror[M.ActiveKey()] ~= nil, "list mirrored per character")
 -- spec switch
 W.spec = { idx = 2, id = 72, name = "Fury", role = "DAMAGER" }
-fire("PLAYER_SPECIALIZATION_CHANGED", "player")
-eq(M.ActiveList().preset, "warrior_dps", "fury spec -> dps preset")
+W.group = 2
+fire("ACTIVE_TALENT_GROUP_CHANGED")
+eq(M.ActiveList().preset, "warrior_dps", "talent group 2 (fury) -> dps preset")
+eq(sado_ConsoCharDB.specList.g2, M.ActiveKey(), "talent group 2 -> its own list")
 local nLists = 0 for _ in pairs(sado_ConsoDB.lists) do nLists = nLists + 1 end
 eq(nLists, 2, "two lists, one per spec")
 -- unknown spec id -> class + role fallback
@@ -881,37 +885,46 @@ do
     bl = Core.BarBlocks({ Core.NewList("e"), b }, "all")
     eq(#bl, 1, "all: empty block dropped")
 
-    -- wizard flow on the character
+    -- wizard flow on the character (talent groups: Forever gives no spec)
     local M = NS.Main
     local cdb = sado_ConsoCharDB
     cdb.setup.done = false
     cdb.tutoDone = nil
-    GetNumSpecializations = function() return 3 end
-    local SPECS = { { 71, "Arms", "DAMAGER" }, { 72, "Fury", "DAMAGER" }, { 73, "Protection", "TANK" } }
-    GetSpecializationInfo = function(i) local s = SPECS[i or W.spec.idx]; return s[1], s[2], "", 132355, s[3] end
     GetProfessions = function() return 1 end
     GetProfessionInfo = function() return "Engineering", 1, 300, 300, 0, 0, 202 end
-    local savedSpec = W.spec
-    W.spec = { idx = 3, id = 73, name = "Protection", role = "TANK" }
+    local savedSpec, savedGroup = W.spec, W.group
+    W.group = 1
     M.ActiveKey()
-    local protKey = cdb.specList.s73
+    local g1Key = cdb.specList.g1
     NS.Setup.Show()
     local F = NS.Setup.Frame()
     ok(F:IsShown(), "wizard shown")
-    local checks = NS.Setup.SpecChecks()
-    eq(checks[3]:GetChecked(), true, "current spec ticked"); eq(checks[1]:GetChecked(), false, "other spec not ticked")
-    ok(not checks[4]:IsShown(), "no 4th spec for a warrior")
+    local R = NS.Setup.Rows()
+    eq(R[1].cards[1].name:GetText(), "Arms", "warrior specs offered: Arms")
+    eq(R[1].cards[3].name:GetText(), "Protection", "warrior specs offered: Protection")
+    ok(not R[1].cards[4]:IsShown(), "row 1: no None card")
+    eq(R[2].cards[4].name:GetText(), NS.L.SETUP_NONE, "row 2: None card")
+    ok(R[1].label:GetText():find(NS.L.SETUP_ACTIVE, 1, true) ~= nil, "active group marked")
+    eq(NS.Setup.Choices().groups.g1, "prot", "group 1 guessed from its tank list")
+    eq(NS.Setup.Choices().groups.g2, "arms", "group 2 guessed from its dps list (first match)")
     eq(F.eng:GetChecked(), true, "engineer detected and ticked")
-    ok(F.warn:IsShown(), "warns: the Protection list will be replaced")
-    checks[2]:SetChecked(true)
-    NS.Setup.ModeChecks().merged:GetScript("OnClick")()
+    ok(F.warn:IsShown(), "warns: existing lists will be replaced")
+    R[2].cards[2]:GetScript("OnClick")(R[2].cards[2])           -- Fury for group 2
+    ok(NS.Setup.ModeCards().merged:IsShown(), "bar choice shown with two specs")
+    NS.Setup.ModeCards().merged:GetScript("OnClick")()
     local ch = NS.Setup.Choices()
-    eq(#ch.specs, 2, "two specs chosen"); eq(ch.mode, "merged", "merged bar chosen")
+    eq(ch.groups.g2, "fury", "fury picked"); eq(ch.mode, "merged", "merged bar chosen")
+    R[2].cards[4]:GetScript("OnClick")(R[2].cards[4])           -- None
+    ok(not NS.Setup.ModeCards().merged:IsShown(), "no bar choice with one spec")
+    eq(NS.Setup.Choices().mode, "active", "one spec: active bar")
+    R[2].cards[2]:GetScript("OnClick")(R[2].cards[2])
     ok(NS.Setup.Create(), "lists created")
     eq(cdb.setup.done, true, "wizard done")
-    eq(cdb.specList.s73, protKey, "Protection list rebuilt in place (no orphan)")
-    local fury = M.GetList(cdb.specList.s72)
-    ok(fury ~= nil, "Fury list created"); eq(fury.preset, "warrior_dps", "Fury preset")
+    eq(cdb.specList.g1, g1Key, "group 1 list rebuilt in place (no orphan)")
+    eq(cdb.setup.groupSpec.g2, "fury", "group 2 spec saved")
+    local fury = M.GetList(cdb.specList.g2)
+    ok(fury ~= nil, "group 2 list"); eq(fury.preset, "warrior_dps", "Fury preset")
+    ok(fury.name:find("Fury", 1, true) == 1, "list named after the spec")
     local has = {}
     for _, e in ipairs(fury.entries) do has[e.id] = true end
     ok(has[10646] and not has[260817], "engineer explosives in the Fury list")
@@ -919,6 +932,16 @@ do
     eq(#M.BarLists(), 2, "merged bar reads both lists")
     M.SetBarMode("active"); eq(#M.BarLists(), 1, "active mode: one list")
     M.SetBarMode("all"); NS.Bar.Rebuild()
+    -- a druid gets four specs + None
+    W.class = "DRUID"
+    NS.Setup.Show()
+    eq(R[1].cards[3].name:GetText(), "Feral (bear)", "druid: bear spec")
+    ok(R[2].cards[5]:IsShown(), "druid row 2: None after 4 specs")
+    NS.SetLocale("frFR"); NS.Setup.Show()
+    eq(R[1].cards[2].name:GetText(), "Farouche (félin)", "spec names in French")
+    NS.SetLocale("enUS")
+    W.class = "WARRIOR"
+    NS.Setup.Hide()
     -- tour after the first setup
     local T, step = NS.Setup.Tutorial()
     ok(T and T:IsShown(), "tour shown after the first setup"); eq(step, 1, "tour step 1")
@@ -937,20 +960,26 @@ do
     ok(not T:IsShown(), "tour closed"); eq(cdb.tutoDone, true, "tour not shown again")
     -- rerun: previous choices back, no tour, Keep keeps lists
     NS.Setup.Show()
-    eq(checks[2]:GetChecked(), true, "rerun: previous specs ticked"); eq(checks[3]:GetChecked(), true, "rerun: prot ticked")
+    eq(NS.Setup.Choices().groups.g2, "fury", "rerun: previous specs back")
     ok(F.keep:IsShown(), "rerun: keep button")
-    local before = #M.GetList(cdb.specList.s72).entries
+    local before = #M.GetList(cdb.specList.g2).entries
     F.speedrun:SetChecked(true)
     NS.Setup.Keep()
-    eq(#M.GetList(cdb.specList.s72).entries, before, "keep: lists untouched")
+    eq(#M.GetList(cdb.specList.g2).entries, before, "keep: lists untouched")
     eq(cdb.setup.opts.speedrun, true, "keep: choice saved for later lists")
+    -- lists of 1.8 and before sat under "i1": they become the primary group's
+    local c2 = { specList = { i1 = "c9" } }
+    sado_ConsoCharDB, c2 = c2, sado_ConsoCharDB
+    fire("ADDON_LOADED", "sado_Conso")
+    eq(sado_ConsoCharDB.specList.g1, "c9", "i1 migrated to g1"); eq(sado_ConsoCharDB.specList.i1, nil, "i1 removed")
+    sado_ConsoCharDB = c2
+    fire("ADDON_LOADED", "sado_Conso")
     for _, k in ipairs({ "SETUP_TITLE", "SETUP_ENG_TIP", "BAR_MODE_ALL", "TUTO_1", "TUTO_5", "ED_SETUP_BTN" }) do
         ok(NS.L_FR[k] ~= nil, "French text: " .. k)
     end
     M.SetBarMode("active")
-    W.spec = savedSpec
-    GetNumSpecializations, GetProfessions, GetProfessionInfo = nil, nil, nil
-    GetSpecializationInfo = function() return W.spec.id, W.spec.name, "", 1, W.spec.role end
+    W.spec, W.group = savedSpec, savedGroup
+    GetProfessions, GetProfessionInfo = nil, nil
 end
 
 -- AH panel: icons never greyed (author, 2026-12-08)

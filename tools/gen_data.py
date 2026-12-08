@@ -13,7 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from catalog_spec import CATALOG, SLOTS, DEFAULT_SLOT, SLOT_BY_ID, ALSO_SLOTS, TEXT_FR  # noqa: E402
-from presets_spec import PRESETS, SPEC_PRESET, CLASS_ROLE_PRESET, BOOM, SPEEDRUN, LEGACY_BOOM  # noqa: E402
+from presets_spec import PRESETS, SPEC_PRESET, CLASS_ROLE_PRESET, BOOM, SPEEDRUN, LEGACY_BOOM, CLASS_SPECS  # noqa: E402
 
 PROFS = ["Alchemy", "Cooking", "FirstAid", "Engineering", "Blacksmithing", "Enchanting",
          "Leatherworking", "Tailoring", "Mining"]
@@ -151,6 +151,20 @@ def main():
         for iid, _, _ in BOOM["safe"][k]:
             if catalog.get(iid, {}).get("eng"):
                 errors.append(f"boom safe {k}: item {iid} needs Engineering")
+    for cls, specs in CLASS_SPECS.items():
+        if cls not in CLASS_ROLE_PRESET:
+            errors.append(f"CLASS_SPECS {cls}: unknown class")
+        if not 1 <= len(specs) <= 4:
+            errors.append(f"CLASS_SPECS {cls}: 1 to 4 specs (wizard slots)")
+        keys = [sp[0] for sp in specs]
+        if len(set(keys)) != len(keys):
+            errors.append(f"CLASS_SPECS {cls}: duplicate key")
+        for sp in specs:
+            if sp[4] not in PRESETS:
+                errors.append(f"CLASS_SPECS {cls}/{sp[0]}: unknown preset {sp[4]}")
+    for cls in CLASS_ROLE_PRESET:
+        if cls not in CLASS_SPECS:
+            errors.append(f"CLASS_SPECS: no specs for {cls}")
     for sid, key in SPEC_PRESET.items():
         if key not in PRESETS:
             errors.append(f"spec {sid}: unknown preset {key}")
@@ -262,6 +276,14 @@ def main():
     legacy = ", ".join(f"{r} = {{ " + ", ".join(f"{{ {i}, {q} }}" for i, q in LEGACY_BOOM[r]) + " }"
                        for r in ("melee", "ranged"))
     w(f"  legacyBoom = {{ {legacy} }},")
+    w("}")
+    w("D.ClassSpecs = {")
+    for cls in sorted(CLASS_SPECS):
+        rows = ", ".join(
+            f"{{ key = {lua_str(k)}, en = {lua_str(en)}, fr = {lua_str(fr)}, "
+            f"icon = {lua_str('Interface/Icons/' + ic)}, preset = {lua_str(pr)} }}"
+            for k, en, fr, ic, pr in CLASS_SPECS[cls])
+        w(f"  {cls} = {{ {rows} }},")
     w("}")
     w("D.SpecPreset = {")
     for sid in sorted(SPEC_PRESET):

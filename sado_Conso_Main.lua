@@ -13,7 +13,7 @@ local ADDON, NS = ...
 local Core, L = NS.Core, NS.L
 local M = {}
 NS.Main = M
-M.VERSION = "1.8.4"
+M.VERSION = "1.9.0"
 M.CALLER = "sado_Conso"
 
 local DB, CDB
@@ -140,7 +140,7 @@ local CHAR_DEFAULTS = {
     bar = { show = "always", size = 36, perRow = 10, locked = false, point = nil, mode = "active" },
     -- setup wizard (author, 2026-12-08): done, specs = { spec key, ... } ticked, opts =
     -- { speedrun, eng } used for every list made from a preset on this character
-    setup = { done = false, specs = {}, opts = { speedrun = false, eng = false } },
+    setup = { done = false, specs = {}, groupSpec = {}, opts = { speedrun = false, eng = false } },
 }
 
 local function Fill(t, defaults)
@@ -225,9 +225,69 @@ function M.CurrentSpec()
     return specID, idx, name, role
 end
 
+-- Talent group (dual spec): 1 = primary, 2 = secondary, nil when the client does not say.
+-- On WoW Forever this is the only thing that tells two specs apart: GetSpecialization answers
+-- 1 in both talent groups and the global spec functions are absent (sado_Rota, 2026-11-28).
+function M.ActiveGroup()
+    local C = rawget(_G, "C_SpecializationInfo")
+    if C and C.GetActiveSpecGroup then
+        local ok, g = pcall(C.GetActiveSpecGroup)
+        if ok and tonumber(g) then return tonumber(g) end
+    end
+    local f = rawget(_G, "GetActiveTalentGroup")
+    if f then
+        local ok, g = pcall(f)
+        if ok and tonumber(g) then return tonumber(g) end
+    end
+    return nil
+end
+
+-- Number of talent groups (1 or 2); 2 when the client does not say, so both can be prepared.
+function M.NumGroups()
+    local f = rawget(_G, "GetNumSpecGroups") or rawget(_G, "GetNumTalentGroups")
+    if f then
+        local ok, n = pcall(f)
+        if ok and tonumber(n) and tonumber(n) >= 1 then return math.min(2, tonumber(n)) end
+    end
+    return 2
+end
+
+function M.GroupKey(g) return "g" .. tostring(g) end
+
 function M.CurrentSpecKey()
+    local g = M.ActiveGroup()
+    if g then return M.GroupKey(g) end
     local specID, idx = M.CurrentSpec()
     return Core.SpecKey(specID, idx)
+end
+
+-- Specs the wizard offers for this class: { {key, name, icon, preset}, ... } (Data.ClassSpecs).
+function M.ClassSpecs()
+    local _, classFile = UnitClass("player")
+    local out = {}
+    for _, sp in ipairs((NS.Data.ClassSpecs or {})[classFile or ""] or {}) do
+        out[#out + 1] = { key = sp.key, name = (NS.LOCALE == "frFR" and sp.fr) or sp.en,
+            icon = sp.icon, preset = sp.preset }
+    end
+    return out
+end
+
+function M.ClassSpec(key)
+    for _, sp in ipairs(M.ClassSpecs()) do if sp.key == key then return sp end end
+    return nil
+end
+
+-- Preset key and list name for a spec key: the spec picked in the wizard for that talent
+-- group, else the class + role fallback (the client gives no spec on Forever).
+function M.PresetFor(sk)
+    local _, classFile = UnitClass("player")
+    local sp = CDB.setup.groupSpec and M.ClassSpec(CDB.setup.groupSpec[sk])
+    local char = UnitName("player") or ""
+    if sp then return sp.preset, sp.name .. " - " .. char end
+    local specID, _, specName, role = M.CurrentSpec()
+    local pkey = Core.PresetKeyFor(classFile, specID, role)
+    local name = (specName and specName ~= "" and (specName .. " - ") or "") .. char
+    return pkey, name
 end
 
 -- Key of the list used by the current spec. Creates it from the preset the first time.
@@ -235,11 +295,8 @@ function M.ActiveKey()
     local sk = M.CurrentSpecKey()
     local key = CDB.specList[sk]
     if key and DB.lists[key] then return key end
-    local _, classFile = UnitClass("player")
-    local specID, _, specName, role = M.CurrentSpec()
-    local pkey = Core.PresetKeyFor(classFile, specID, role)
+    local pkey, name = M.PresetFor(sk)
     local preset = NS.Data.Presets and NS.Data.Presets[pkey] or NS.Data.Presets.generic
-    local name = (specName and specName ~= "" and (specName .. " - ") or "") .. (UnitName("player") or "")
     local list = Core.ListFromPreset(pkey, preset, name, M.SetupOpts())
     key = M.NewKey()
     DB.lists[key] = list
@@ -287,49 +344,37 @@ function M.HasEngineering()
     })
 end
 
--- Specs of the class: { {key, id, index, name, icon, role}, ... }, at least the current one.
-function M.ClassSpecs()
-    local out = {}
-    local n = 0
-    if GetNumSpecializations then
-        local ok, v = pcall(GetNumSpecializations)
-        if ok then n = tonumber(v) or 0 end
-    end
-    for i = 1, n do
-        local ok, id, name, _, icon, role = pcall(GetSpecializationInfo, i)
-        if ok and name then
-            out[#out + 1] = { key = Core.SpecKey(id, i), id = id, index = i, name = name, icon = icon, role = role }
+-- Applies the wizard: choices = { groups = { g1 = spec key, g2 = spec key | nil }, speedrun,
+-- eng, mode }. Each talent group with a spec gets its list rebuilt from the spec's preset (the
+-- list already used by that group is overwritten in place, so no orphan list is left).
+local function SaveChoices(choices)
+    CDB.setup.opts = Core.CopyOpts(choices)
+    CDB.bar.mode = choices.mode or CDB.bar.mode or "active"
+    CDB.setup.specs, CDB.setup.groupSpec = {}, {}
+    for g = 1, 2 do
+        local gk = M.GroupKey(g)
+        local spk = choices.groups and choices.groups[gk]
+        if spk and M.ClassSpec(spk) then
+            CDB.setup.specs[#CDB.setup.specs + 1] = gk
+            CDB.setup.groupSpec[gk] = spk
         end
     end
-    if #out == 0 then
-        local id, idx, name, role = M.CurrentSpec()
-        out[1] = { key = Core.SpecKey(id, idx), id = id, index = idx or 1, name = name or "", role = role }
-    end
-    return out
 end
 
--- Applies the wizard: choices = { specs = { spec, ... } (from ClassSpecs), speedrun, eng, mode }.
--- Each ticked spec gets its list rebuilt from its preset with the choices (the list already
--- used by that spec is overwritten in place, so no orphan list is left; a new one otherwise).
 function M.ApplySetup(choices)
-    CDB.setup.opts = Core.CopyOpts(choices)
-    CDB.setup.specs = {}
-    CDB.bar.mode = choices.mode or "active"
-    local _, classFile = UnitClass("player")
-    for _, sp in ipairs(choices.specs or {}) do
-        CDB.setup.specs[#CDB.setup.specs + 1] = sp.key
-        local pkey = Core.PresetKeyFor(classFile, sp.id, sp.role)
+    SaveChoices(choices)
+    for _, gk in ipairs(CDB.setup.specs) do
+        local pkey, name = M.PresetFor(gk)
         local preset = NS.Data.Presets and NS.Data.Presets[pkey] or NS.Data.Presets.generic
-        local name = ((sp.name and sp.name ~= "") and (sp.name .. " - ") or "") .. (UnitName("player") or "")
         local fresh = Core.ListFromPreset(pkey, preset, name, CDB.setup.opts)
-        local key = CDB.specList[sp.key]
+        local key = CDB.specList[gk]
         if key and DB.lists[key] then
             local l = DB.lists[key]
-            l.entries, l.preset, l.opts, l.qtyAuto = fresh.entries, pkey, fresh.opts, true
+            l.entries, l.preset, l.opts, l.qtyAuto, l.name = fresh.entries, pkey, fresh.opts, true, name
         else
             key = M.NewKey()
             DB.lists[key] = fresh
-            CDB.specList[sp.key] = key
+            CDB.specList[gk] = key
         end
         CDB.mirror[key] = DB.lists[key]
         DB.lists[key].stamp = Now()
@@ -340,12 +385,7 @@ end
 
 -- "Keep my lists": the wizard is not shown again; the choices still apply to lists made later.
 function M.SkipSetup(choices)
-    if choices then
-        CDB.setup.opts = Core.CopyOpts(choices)
-        CDB.bar.mode = choices.mode or CDB.bar.mode
-        CDB.setup.specs = {}
-        for _, sp in ipairs(choices.specs or {}) do CDB.setup.specs[#CDB.setup.specs + 1] = sp.key end
-    end
+    if choices then SaveChoices(choices) end
     CDB.setup.done = true
     M.Refresh()
 end
@@ -451,6 +491,11 @@ f:SetScript("OnEvent", function(_, event, arg1)
         Fill(DB, ACCOUNT_DEFAULTS)
         Fill(CDB, CHAR_DEFAULTS)
         MergeMirror()
+        -- before 1.9.0 every list sat under "i1" (no spec from the Forever client): it becomes
+        -- the primary talent group's list
+        if CDB.specList.i1 and not CDB.specList.g1 then
+            CDB.specList.g1, CDB.specList.i1 = CDB.specList.i1, nil
+        end
         -- lists from an earlier version: the wizard offers "Keep my lists"
         M.hadLists = next(CDB.specList) ~= nil
         for _, l in pairs(DB.lists) do Core.MigrateStackQty(l) end

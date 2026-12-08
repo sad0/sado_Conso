@@ -153,3 +153,38 @@ CLASS_ROLE_PRESET = {
     "WARLOCK": {"DAMAGER": "warlock"},
     "DRUID": {"TANK": "tank_druid", "HEALER": "healer", "DAMAGER": "druid_cat"},
 }
+
+# Specs offered by the setup wizard, per class (author, 2026-12-08). On WoW Forever the client
+# does not tell the spec (C_SpecializationInfo.GetSpecialization answers 1 in both talent
+# groups, measured 2026-11-28 by sado_Rota): the player picks the spec of each talent group.
+# (key, English name, French name, icon file, preset)
+CLASS_SPECS = {
+    "WARRIOR": [("arms", "Arms", "Armes", "Ability_Warrior_SavageBlow", "warrior_dps"),
+                ("fury", "Fury", "Fureur", "Ability_Warrior_InnerRage", "warrior_dps"),
+                ("prot", "Protection", "Protection", "Ability_Warrior_DefensiveStance", "tank_warrior")],
+    "PALADIN": [("holy", "Holy", "Sacré", "Spell_Holy_HolyBolt", "healer"),
+                ("prot", "Protection", "Protection", "Spell_Holy_DevotionAura", "tank_paladin"),
+                ("ret", "Retribution", "Vindicte", "Spell_Holy_AuraOfLight", "paladin_ret")],
+    "HUNTER": [("bm", "Beast Mastery", "Maîtrise des bêtes", "Ability_Hunter_BeastTaming", "hunter"),
+               ("mm", "Marksmanship", "Précision", "Ability_Marksmanship", "hunter"),
+               ("surv", "Survival", "Survie", "Ability_Hunter_SwiftStrike", "hunter")],
+    "ROGUE": [("assa", "Assassination", "Assassinat", "Ability_Rogue_Eviscerate", "rogue"),
+              ("combat", "Combat", "Combat", "Ability_BackStab", "rogue"),
+              ("sub", "Subtlety", "Finesse", "Ability_Stealth", "rogue")],
+    "PRIEST": [("disc", "Discipline", "Discipline", "Spell_Holy_WordFortitude", "healer"),
+               ("holy", "Holy", "Sacré", "Spell_Holy_Renew", "healer"),
+               ("shadow", "Shadow", "Ombre", "Spell_Shadow_ShadowWordPain", "priest_shadow")],
+    "SHAMAN": [("ele", "Elemental", "Élémentaire", "Spell_Nature_Lightning", "shaman_ele"),
+               ("enh", "Enhancement", "Amélioration", "Spell_Nature_LightningShield", "shaman_enh"),
+               ("resto", "Restoration", "Restauration", "Spell_Nature_MagicImmunity", "healer")],
+    "MAGE": [("arcane", "Arcane", "Arcanes", "Spell_Holy_MagicalSentry", "mage"),
+             ("fire", "Fire", "Feu", "Spell_Fire_FireBolt02", "mage"),
+             ("frost", "Frost", "Givre", "Spell_Frost_FrostBolt02", "mage")],
+    "WARLOCK": [("aff", "Affliction", "Affliction", "Spell_Shadow_DeathCoil", "warlock"),
+                ("demo", "Demonology", "Démonologie", "Spell_Shadow_Metamorphosis", "warlock"),
+                ("destro", "Destruction", "Destruction", "Spell_Shadow_RainOfFire", "warlock")],
+    "DRUID": [("balance", "Balance", "Équilibre", "Spell_Nature_StarFall", "druid_balance"),
+              ("cat", "Feral (cat)", "Farouche (félin)", "Ability_Druid_CatForm", "druid_cat"),
+              ("bear", "Feral (bear)", "Farouche (ours)", "Ability_Racial_BearForm", "tank_druid"),
+              ("resto", "Restoration", "Restauration", "Spell_Nature_HealingTouch", "healer")],
+}
