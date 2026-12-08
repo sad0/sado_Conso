@@ -15,7 +15,7 @@ local Core, L = NS.Core, NS.L
 local Ed = {}
 NS.Editor = Ed
 
-local W, H = 760, 546
+local W, H = 760, 572
 local LEFT_W = 210
 local ROW_H = 26
 local frame, listButtons, entryRows = nil, {}, {}
@@ -553,6 +553,105 @@ local function NumberBox(parent, w, get, set)
     return e
 end
 
+-------------------------------------------------------------------------------
+-- Bar transparency submenu (author, 2026-12-08): default opacity plus one per zone context,
+-- applied while the mouse is not over the bar. An empty context box = same as default.
+-------------------------------------------------------------------------------
+
+local alphaFrame
+local ALPHA_ROWS = { { "default", "ALPHA_DEFAULT" }, { "world", "ALPHA_WORLD" }, { "rest", "ALPHA_REST" },
+    { "dungeon", "ALPHA_DUNGEON" }, { "raid", "ALPHA_RAID" } }
+
+-- commits one opacity box: "" = nil (default: back to 100), else clamped to 0..100
+function Ed.SetAlphaValue(key, text)
+    local b = M().CharDB().bar
+    b.alpha = b.alpha or { default = 100 }
+    local v = tonumber(text)
+    if not v then
+        b.alpha[key] = (key == "default") and 100 or nil
+    else
+        b.alpha[key] = math.max(0, math.min(100, math.floor(v)))
+    end
+    if NS.Bar and NS.Bar.UpdateAlpha then NS.Bar.UpdateAlpha(true) end
+end
+
+local function PlaceAlphaFrame()
+    alphaFrame:ClearAllPoints()
+    -- left of the editor (the catalog opens on its right); on the right when no room on the left
+    local left = frame:GetLeft()
+    if left and left < alphaFrame:GetWidth() + 4 then
+        if catalogFrame then catalogFrame:Hide() end
+        alphaFrame:SetPoint("BOTTOMLEFT", frame, "BOTTOMRIGHT", 2, 0)
+    else
+        alphaFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", -2, 0)
+    end
+end
+
+local function BuildAlpha()
+    if alphaFrame then return end
+    local a = CreateFrame("Frame", "sado_ConsoAlpha", frame, "BackdropTemplate")
+    a:SetSize(250, 214)
+    a:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+    a:SetBackdropColor(0.06, 0.06, 0.08, 1)
+    a:SetBackdropBorderColor(0.6, 0.5, 0.2, 1)
+    a:EnableMouse(true)
+    a.title = a:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    a.title:SetPoint("TOPLEFT", 10, -10)
+    a.title:SetText(L.ALPHA_TITLE)
+    local close = CreateFrame("Button", nil, a, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", 0, 0)
+    a.hint = a:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    a.hint:SetPoint("TOPLEFT", 10, -30)
+    a.hint:SetWidth(230)
+    a.hint:SetJustifyH("LEFT")
+    a.hint:SetText(L.ALPHA_HINT)
+    a.boxes = {}
+    for i, r in ipairs(ALPHA_ROWS) do
+        local key = r[1]
+        local y = -70 - (i - 1) * 26
+        local lab = a:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        lab:SetPoint("TOPLEFT", 14, y - 3)
+        lab:SetText(L[r[2]])
+        local e = CreateFrame("EditBox", nil, a, "InputBoxTemplate")
+        e:SetSize(40, 18)
+        e:SetPoint("TOPLEFT", 150, y)
+        e:SetAutoFocus(false)
+        e:SetNumeric(true)
+        e:SetMaxLetters(3)
+        e.key = key
+        e.Load = function(self)
+            local al = M().CharDB().bar.alpha or {}
+            local v = al[key]
+            if key == "default" then v = v or 100 end
+            self:SetText(v and tostring(v) or "")
+        end
+        local function commit(self) Ed.SetAlphaValue(key, self:GetText()); self:Load() end
+        e:SetScript("OnEnterPressed", function(self) commit(self); self:ClearFocus() end)
+        e:SetScript("OnEditFocusLost", commit)
+        e:SetScript("OnEscapePressed", function(self) self:Load(); self:ClearFocus() end)
+        local pct = a:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        pct:SetPoint("LEFT", e, "RIGHT", 4, 0)
+        pct:SetText("%")
+        a.boxes[i] = e
+    end
+    a:Hide()
+    alphaFrame = a
+end
+
+function Ed.ToggleAlpha()
+    BuildAlpha()
+    if alphaFrame:IsShown() then alphaFrame:Hide(); return end
+    PlaceAlphaFrame()
+    for _, e in ipairs(alphaFrame.boxes) do e:Load() end
+    alphaFrame:Show()
+end
+
+-- test hooks
+function Ed.AlphaFrame() return alphaFrame end
+function Ed.AlphaButton() return frame and frame.alphaBtn end
+
 local SHOW_MODES = { "always", "instance", "nocombat", "never" }
 local SHOW_LABEL = { always = "ED_SHOW_ALWAYS", instance = "ED_SHOW_INSTANCE", nocombat = "ED_SHOW_NOCOMBAT", never = "ED_SHOW_NEVER" }
 
@@ -688,6 +787,8 @@ local function Build()
         Ed.Refresh()
     end)
     frame.modeBtn:SetPoint("TOPLEFT", 12, oy - 102)
+    frame.alphaBtn = Button(frame, L.ED_ALPHA_BTN, 192, function() Ed.ToggleAlpha() end)
+    frame.alphaBtn:SetPoint("TOPLEFT", 12, oy - 126)
 
     -- lock/unlock toggle for the bar (author, 2026-12-07); label shows the action it performs
     frame.lockBtn = Button(frame, "", 150, function()

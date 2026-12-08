@@ -59,6 +59,7 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 - Pierres, huiles et poisons : un clic affiche tes armes **MH / OH**, clique celle à enchanter.
 - Les gadgets (Nifty Stopwatch, Rocket Boots, Dragonling...) vont sur une deuxième ligne, bordure verte si équipés.
 - Affichée toujours, seulement en instance, hors combat, ou jamais. Verrouillage depuis `/sconso`.
+- **Transparence** (bouton dans `/sconso`) : opacité des icônes tant que la souris n'est pas sur la barre, avec une valeur différente possible dans le monde, en zone de repos, en donjon et en raid.
 - Sur Forever, la durée des buffs n'est pas lisible en combat : la barre continue le décompte depuis la dernière lecture hors combat.
 
 ![La barre de conso](screenshots/bar.png)
@@ -131,6 +132,7 @@ When the AH opens, a panel appears on its right (you can drag it; it comes back 
 - Stones, oils and poisons: a click shows your **MH / OH** weapons, then click the one to enchant.
 - Gadgets (Nifty Stopwatch, Rocket Boots, Dragonling...) go on a second row, with a green border when equipped.
 - Shown always, in instances only, out of combat, or never. Lock / unlock it from `/sconso`.
+- **Transparency** (button in `/sconso`): icon opacity while the mouse is not over the bar, with an optional different value in the world, in rested areas, in dungeons and in raids.
 - Buff times cannot be read in combat on Forever: the bar keeps counting down from the last reading taken out of combat.
 
 ![The consumable bar](screenshots/bar.png)

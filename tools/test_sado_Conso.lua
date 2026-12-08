@@ -1091,6 +1091,78 @@ do
     ok(has("warrior_dps", 12404), "Dense Sharpening Stone instead")
 end
 
+-- bar transparency (author, 2026-12-08)
+do
+    local BA = NS.Core.BarAlpha
+    local st = { default = 60, rest = 20, raid = 0 }
+    eq(BA(st, "world", false, false), 0.6, "world uses default when unset")
+    eq(BA(st, "rest", false, false), 0.2, "rested area value")
+    eq(BA(st, "raid", false, false), 0, "raid 0 % allowed")
+    eq(BA(st, "raid", true, false), 1, "mouse over: opaque")
+    eq(BA(st, "rest", false, true), 1, "unlocked: opaque")
+    eq(BA(nil, "world", false, false), 1, "no settings: opaque")
+    eq(BA({ default = 250 }, "world", false, false), 1, "clamped to 100 %")
+
+    local inst, kind, rest = false, nil, false
+    local oldII, oldR = IsInInstance, rawget(_G, "IsResting")
+    IsInInstance = function() return inst, kind end
+    IsResting = function() return rest end
+    eq(NS.Main.ZoneContext(), "world", "context: world")
+    rest = true; eq(NS.Main.ZoneContext(), "rest", "context: rested area")
+    inst, kind = true, "party"; eq(NS.Main.ZoneContext(), "dungeon", "context: dungeon (resting ignored)")
+    kind = "raid"; eq(NS.Main.ZoneContext(), "raid", "context: raid")
+    kind = "pvp"; rest = false; eq(NS.Main.ZoneContext(), "world", "battleground counts as world")
+
+    local bar = _G.sado_ConsoBar
+    local hover, setCount = false, 0
+    bar.IsMouseOver = function() return hover end
+    bar.SetAlpha = function(self, a) self._alpha = a; setCount = setCount + 1 end
+    local b = NS.Main.CharDB().bar
+    local wasLocked = b.locked
+    b.locked = true
+    inst, kind = true, "raid"
+    b.alpha = { default = 50 }
+    NS.Bar.UpdateAlpha(true)
+    eq(bar._alpha, 0.5, "bar faded to default in raid")
+    NS.Editor.Show()
+    ok(NS.Editor.AlphaButton() ~= nil, "Transparency button in the editor")
+    NS.Editor.ToggleAlpha()
+    ok(NS.Editor.AlphaFrame():IsShown(), "Transparency submenu opens")
+    eq(#NS.Editor.AlphaFrame().boxes, 5, "default + 4 contexts")
+    NS.Editor.SetAlphaValue("raid", "30")
+    eq(b.alpha.raid, 30, "raid value saved")
+    eq(bar._alpha, 0.3, "applied at once")
+    NS.Editor.SetAlphaValue("raid", "")
+    eq(b.alpha.raid, nil, "empty = same as default")
+    eq(bar._alpha, 0.5, "back to default")
+    NS.Editor.SetAlphaValue("default", "")
+    eq(b.alpha.default, 100, "empty default = 100 %")
+    NS.Editor.SetAlphaValue("dungeon", "0")
+    eq(b.alpha.dungeon, 0, "0 % kept")
+    NS.Editor.AlphaFrame().boxes[4]:Load()
+    eq(NS.Editor.AlphaFrame().boxes[4]:GetText(), "0", "box shows 0")
+    NS.Editor.AlphaFrame().boxes[2]:Load()
+    eq(NS.Editor.AlphaFrame().boxes[2]:GetText(), "", "unset context box is empty")
+    NS.Editor.SetAlphaValue("default", "40")
+    local n = setCount
+    bar:GetScript("OnUpdate")(bar, 0.01)
+    eq(setCount, n, "no SetAlpha when nothing changed")
+    hover = true
+    bar:GetScript("OnUpdate")(bar, 0.01)
+    eq(bar._alpha, 1, "mouse over the bar: opaque")
+    hover = false
+    bar:GetScript("OnUpdate")(bar, 0.01)
+    eq(bar._alpha, 0.4, "mouse leaves: faded again")
+    b.locked = false
+    bar:GetScript("OnUpdate")(bar, 0.01)
+    eq(bar._alpha, 1, "unlocked bar stays opaque")
+    NS.Editor.ToggleAlpha()
+    ok(not NS.Editor.AlphaFrame():IsShown(), "submenu closes")
+    b.locked = wasLocked; b.alpha = { default = 100 }
+    IsInInstance, IsResting = oldII, oldR
+    NS.Bar.UpdateAlpha(true)
+end
+
 -- every English key has a French text (author: everything in EN + FR)
 for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " .. k) end
 

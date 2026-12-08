@@ -720,6 +720,19 @@ end
 --   "all":    one block of rows per list, in order.
 -- Gadgets are gathered once, without duplicates, under the blocks. Empty blocks are dropped.
 -- Returns blocks = { {entry, ...}, ... }, gadgets = {entry, ...}
+-- Bar opacity (author, 2026-12-08): full while the mouse is over the bar (or the bar is unlocked
+-- for moving), else the value set for the zone context ("world", "rest", "dungeon", "raid"),
+-- else the default. Values are opacity in percent (0..100); nil = same as default.
+Core.BAR_ALPHA_CONTEXTS = { "world", "rest", "dungeon", "raid" }
+
+function Core.BarAlpha(settings, ctx, hover, unlocked)
+    if hover or unlocked then return 1 end
+    local v = settings and ((ctx and settings[ctx]) or settings.default) or 100
+    v = tonumber(v) or 100
+    if v < 0 then v = 0 elseif v > 100 then v = 100 end
+    return v / 100
+end
+
 function Core.BarBlocks(lists, mode)
     local blocks, gadgets, seenG, merged, seenM = {}, {}, {}, {}, {}
     for i, list in ipairs(lists or {}) do

@@ -24,6 +24,7 @@ local Bar = {}
 NS.Bar = Bar
 
 local bar, handle
+local zoneCtx, lastAlpha
 local buttons = {}
 local pendingRebuild = false
 local IsSecret = function(v) return NS.IsSecret(v) end
@@ -662,6 +663,21 @@ function Bar.Rebuild()
     Bar.ApplyLock()
 end
 
+-- Opacity (author, 2026-12-08): checked every frame for the mouse, zone context every 0.5 s.
+-- SetAlpha is not protected, so it also works in combat. Only called when the value changes.
+function Bar.UpdateAlpha(force)
+    if not bar then return end
+    if force or not zoneCtx then zoneCtx = NS.Main.ZoneContext() end
+    local b = NS.Main.CharDB().bar
+    local hover = bar:IsMouseOver() or (picker and picker:IsShown()) or false
+    local a = Core.BarAlpha(b.alpha, zoneCtx, hover, not b.locked)
+    if force or a ~= lastAlpha then
+        lastAlpha = a
+        bar:SetAlpha(a)
+    end
+    return a
+end
+
 function Bar.UpdateAll()
     for _, b in ipairs(buttons) do
         if b:IsShown() and b.itemID then UpdateButton(b) end
@@ -732,8 +748,10 @@ function Bar.Init()
     local acc = 0
     bar:SetScript("OnUpdate", function(_, el)
         acc = acc + el
+        Bar.UpdateAlpha(false)
         if acc >= 0.5 then
             acc = 0
+            zoneCtx = NS.Main.ZoneContext()
             if pending then TryLearn() end
             Bar.UpdateAll()
             if picker and picker:IsShown() then UpdatePickIcons() end

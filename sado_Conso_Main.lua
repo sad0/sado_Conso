@@ -13,7 +13,7 @@ local ADDON, NS = ...
 local Core, L = NS.Core, NS.L
 local M = {}
 NS.Main = M
-M.VERSION = "1.10.2"
+M.VERSION = "1.11.0"
 M.CALLER = "sado_Conso"
 
 local DB, CDB
@@ -137,7 +137,8 @@ local ACCOUNT_DEFAULTS = {
 local CHAR_DEFAULTS = {
     v = 1, specList = {}, mirror = {},
     -- first load: unlocked in the middle of the screen, ready to be placed (author, 2026-12-07)
-    bar = { show = "always", size = 36, perRow = 10, locked = false, point = nil, mode = "active" },
+    bar = { show = "always", size = 36, perRow = 10, locked = false, point = nil, mode = "active",
+        alpha = { default = 100 } },
     -- setup wizard (author, 2026-12-08): done, specs = { spec key, ... } ticked, opts =
     -- { speedrun, eng } used for every list made from a preset on this character
     setup = { done = false, specs = {}, groupSpec = {}, opts = { speedrun = false, eng = false } },
@@ -406,6 +407,18 @@ function M.BarLists()
         end
     end
     return out
+end
+
+-- Zone context for the bar opacity (author, 2026-12-08): raid / dungeon (party or scenario
+-- instance) / rested area (inn, city) / world (everything else, battlegrounds included).
+function M.ZoneContext()
+    local inInstance, kind = IsInInstance()
+    if inInstance then
+        if kind == "raid" then return "raid" end
+        if kind == "party" or kind == "scenario" then return "dungeon" end
+    end
+    if IsResting and IsResting() then return "rest" end
+    return "world"
 end
 
 function M.SetBarMode(mode)
