@@ -655,6 +655,7 @@ local function Build()
     frame.rowBox:SetPoint("TOPLEFT", 160, oy - 37)
     -- reagents are bought unless crafting them saves at least this % of the finished cost (author, 2026-12-07)
     local o4 = Label(frame, L.ED_REAGENT_PCT); o4:SetPoint("TOPLEFT", 14, oy - 60)
+    o4:SetWidth(142); o4:SetJustifyH("LEFT"); o4:SetWordWrap(false)
     frame.pctBox = NumberBox(frame, 34, function() return M().Options().reagentCraftPct or Core.REAGENT_CRAFT_PCT end,
         function(v) M().Options().reagentCraftPct = math.min(100, v); if NS.AH then NS.AH.Refresh() end
             if NS.Plan then NS.Plan.Refresh() end end)

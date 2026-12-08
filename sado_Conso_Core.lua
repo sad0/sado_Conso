@@ -334,7 +334,7 @@ end
 -- Catalog picker lines grouped by section then slot, in NS.Data.Slots order.
 -- filter(id, ce) -> name or nil (nil hides the item). Returns { {section=key}, {slot=key,
 -- count=n}, {id=, name=, also={...}}, ... }; a slot header only when the section has items
--- in more than one slot or the slot has more than one item.
+-- in more than one slot.
 function Core.CatalogLines(filter)
     local D = Data()
     local bySlot = {}
@@ -362,7 +362,8 @@ function Core.CatalogLines(filter)
         for _, sl in ipairs(slots) do
             local items = bySlot[sl]
             table.sort(items, function(a, b) return a.name < b.name end)
-            if #slots > 1 or #items > 1 then lines[#lines + 1] = { slot = sl, count = #items } end
+            -- a lone slot repeats its section title: no sub-header then
+            if #slots > 1 then lines[#lines + 1] = { slot = sl, count = #items } end
             for _, it in ipairs(items) do lines[#lines + 1] = it end
         end
     end
