@@ -184,8 +184,8 @@ CATALOG = [
 # the same slot do not add up (the player may still tick several, e.g. one per situation).
 # Forever rules (doc/sado_Conso.md, section 4; conquestcapped raid consumables guide):
 #   one flask; elixirs stack except two on the same stat; one Well Fed food, stat drinks and
-#   Dragonbreath Chili on top; one potion every 2 min (healing, mana, protection and combat
-#   potions share it), runes on their own timer; weapon stones stack with rogue poisons.
+#   Dragonbreath Chili on top; one alcohol; one potion every 2 min (healing, mana, protection and
+#   combat potions share it), runes and healthstones on their own shared 2-min timer; weapon stones stack with rogue poisons.
 # Items carrying two stats sit in the slot of their main stat; their note names the other.
 # SLOTS: ordered (slot key, picker section). Locale: SLOT_<key>, SEC_<section>.
 SLOTS = [
@@ -196,7 +196,7 @@ SLOTS = [
     ("healing", "elixir"), ("health", "elixir"), ("armor", "elixir"), ("hp5", "elixir"),
     ("arthas", "elixir"), ("fireres", "elixir"),
     ("potion", "potion"), ("rune", "potion"),
-    ("wellfed", "food"), ("chili", "food"), ("drink_stam", "food"), ("drink_spi", "food"),
+    ("wellfed", "food"), ("chili", "food"), ("alcohol", "food"),
     ("weapon", "weapon"), ("poison", "weapon"),
     ("explosive", "explosive"), ("ammo", "ammo"), ("gadget", "gadget"), ("misc", "misc"),
 ]
@@ -223,7 +223,12 @@ SLOT_BY_ID = {
     250335: "health", 250329: "health", 13445: "armor", 20004: "hp5", 9088: "arthas",
     12455: "fireres",
     # Food on top of Well Fed, drinks
-    12217: "chili", 21151: "drink_stam", 18269: "drink_stam", 18284: "drink_spi",
+    12217: "chili",
+    # Alcohol: one buff at a time, whatever the stat (wowhead.com/forever/news/how-consumables-
+    # stack-in-wow-forever-384115, 2026-12-07); it stacks with Well Fed, elixirs and raid buffs
+    21151: "alcohol", 18269: "alcohol", 18284: "alcohol",
+    # Healthstones share the 2-minute cooldown of runes, mana gems and Thistle Tea (same article)
+    9421: "rune",
     # Rogue poisons (stack with stones / oils)
     8928: "poison", 20844: "poison", 10922: "poison", 3776: "poison", 9186: "poison",
     # Warlock imbues (on top of a weapon oil, like rogue poisons: both simmed together)

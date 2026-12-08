@@ -3,7 +3,7 @@
 ## Notes: BiS consumables: a panel at the auction house (Auctionator search of each consumable and all its reagents, buy vs craft price) and a clickable consumable bar with buff timers. Lists per spec, fully editable, shareable.
 ## Notes-frFR: Consommables BiS : panneau à l'hôtel des ventes (recherche Auctionator de chaque consommable et de tous ses composants, prix acheter vs crafter) et barre de consommables cliquable avec la durée des buffs. Listes par spé, modifiables, partageables.
 ## Author: sado
-## Version: 1.11.0
+## Version: 1.11.1
 ## OptionalDeps: Auctionator
 ## SavedVariables: sado_ConsoDB
 ## SavedVariablesPerCharacter: sado_ConsoCharDB

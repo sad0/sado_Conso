@@ -1091,6 +1091,17 @@ do
     ok(has("warrior_dps", 12404), "Dense Sharpening Stone instead")
 end
 
+-- stacking rules from wowhead "How consumables stack in WoW Forever" (2026-12-08)
+do
+    eq(NS.Data.Catalog[18284].slot, "alcohol", "Kreeg's: alcohol slot")
+    eq(NS.Data.Catalog[21151].slot, "alcohol", "Rumsey: alcohol slot")
+    local l = { entries = { { id = 21151 }, { id = 18284 }, { id = 250071 } } }
+    local c = NS.Core.SlotConflicts(l, 18284)
+    eq(#c, 1, "one alcohol at a time: Kreeg's vs Rumsey")
+    eq(c[1], 21151, "the conflict is Rumsey (not the Well Fed food)")
+    eq(NS.Data.Catalog[9421].slot, "rune", "healthstone shares the rune cooldown")
+end
+
 -- bar transparency (author, 2026-12-08)
 do
     local BA = NS.Core.BarAlpha
