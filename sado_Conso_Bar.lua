@@ -59,19 +59,28 @@ local function PlayerAura(spellID)
     return nil
 end
 
--- Weapon enchant remaining (seconds) for an oil / stone, or nil.
-local function WeaponRemaining(itemID)
-    if not GetWeaponEnchantInfo then return nil end
+-- Weapon enchant of an oil / stone / poison on each hand: mh, oh = remaining seconds, or false
+-- when that hand does not carry it; nil, nil when the client cannot tell. Without a learned
+-- enchant ID, only the main hand is read (any enchant there).
+function Bar.WeaponTimes(itemID)
+    if not GetWeaponEnchantInfo then return nil, nil end
     local ok, hasMH, mhExp, _, mhID, hasOH, ohExp, _, ohID = pcall(GetWeaponEnchantInfo)
-    if not ok then return nil end
+    if not ok then return nil, nil end
     local want = NS.Main.DB().learnedEnchant[itemID]
     if want then
-        if hasMH and mhID == want then return (mhExp or 0) / 1000 end
-        if hasOH and ohID == want then return (ohExp or 0) / 1000 end
-        return false
+        return (hasMH and mhID == want) and (mhExp or 0) / 1000 or false,
+               (hasOH and ohID == want) and (ohExp or 0) / 1000 or false
     end
-    if hasMH then return (mhExp or 0) / 1000 end
-    return false
+    return hasMH and (mhExp or 0) / 1000 or false, false
+end
+
+-- Weapon enchant remaining (seconds) for an oil / stone, or nil: the shorter hand when both
+-- carry it (the border warns for the first one to run out).
+local function WeaponRemaining(itemID)
+    local mh, oh = Bar.WeaponTimes(itemID)
+    if mh == nil then return nil end
+    if mh and oh then return math.min(mh, oh) end
+    return mh or oh or false
 end
 
 -- Returns state, value:
@@ -384,6 +393,9 @@ local function MakeButton(i)
     b.textFrame:SetFrameLevel(b:GetFrameLevel() + 5)
     b.time = b.textFrame:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
     b.time:SetPoint("CENTER", 0, 0)   -- centred on the icon (author, 2026-12-08)
+    -- off-hand time when the same stone / oil / poison is on both hands (author, 2026-12-08)
+    b.time2 = b.textFrame:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    b.time2:SetPoint("BOTTOMLEFT", 2, 2)
     b.count = b.textFrame:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     b.count:SetPoint("BOTTOMRIGHT", -1, 2)
 
@@ -525,14 +537,28 @@ end
 -- Timers sit in the centre of the icon (author, 2026-12-08). The cooldown's own countdown is
 -- centred too: when an item shows both (a potion with a buff on cooldown), the buff time
 -- moves to the top so they do not overlap.
+-- Same stone / oil / poison on both hands: main-hand time on top, off-hand time bottom left
+-- (author, 2026-12-08), each red under the warning time.
 local function UpdateButton(b)
     b.onCd = false
     UpdateButtonInner(b)
-    local both = b.onCd and (b.time:GetText() or "") ~= ""
-    if b.timeTop ~= both then
-        b.timeTop = both
+    local top = b.onCd and (b.time:GetText() or "") ~= ""
+    local mh, oh
+    if b.weapon and b.itemID and not b.gadget then mh, oh = Bar.WeaponTimes(b.itemID) end
+    if mh and oh and mh > 0 and oh > 0 then
+        local warn = Core.WarnOf(b.entry, NS.Main.Options().defaultWarn)
+        b.time:SetText(Core.ShortTime(mh))
+        b.time:SetTextColor(1, mh < warn and 0.3 or 1, mh < warn and 0.3 or 1)
+        b.time2:SetText(Core.ShortTime(oh))
+        b.time2:SetTextColor(1, oh < warn and 0.3 or 1, oh < warn and 0.3 or 1)
+        top = true
+    elseif b.time2 then
+        b.time2:SetText("")
+    end
+    if b.timeTop ~= top then
+        b.timeTop = top
         b.time:ClearAllPoints()
-        if both then b.time:SetPoint("TOP", 0, -2) else b.time:SetPoint("CENTER", 0, 0) end
+        if top then b.time:SetPoint("TOP", 0, -2) else b.time:SetPoint("CENTER", 0, 0) end
     end
 end
 Bar.UpdateButton = UpdateButton

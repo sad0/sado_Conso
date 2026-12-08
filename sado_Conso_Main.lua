@@ -13,7 +13,7 @@ local ADDON, NS = ...
 local Core, L = NS.Core, NS.L
 local M = {}
 NS.Main = M
-M.VERSION = "1.8.3"
+M.VERSION = "1.8.4"
 M.CALLER = "sado_Conso"
 
 local DB, CDB

@@ -985,6 +985,27 @@ do
         C_Container.GetItemCooldown = savedCd
         NS.Bar.UpdateButton(b)
     end
+    -- same stone on both hands: two timers, not centred
+    local stone
+    for i = 1, 60 do local x = _G["sado_ConsoBarButton" .. i]; if x and x.weapon and x:IsShown() then stone = x end end
+    ok(stone ~= nil, "a weapon item on the bar")
+    if stone then
+        local savedW = W.weapon
+        NS.Main.DB().learnedEnchant[stone.itemID] = 1643
+        W.weapon = { true, 1740000, 0, 1643, true, 200000, 0, 1643 }
+        NS.Bar.UpdateButton(stone)
+        eq(stone.time:GetText(), "29m", "main-hand time"); eq(stone.time2:GetText(), "3m", "off-hand time")
+        eq(stone.time._point[1], "TOP", "main-hand time on top")
+        eq(NS.Bar.BuffState(stone.itemID), "time", "weapon state")
+        eq(select(2, NS.Bar.BuffState(stone.itemID)), 200, "border follows the shorter hand")
+        W.weapon = { true, 1740000, 0, 1643, true, 200000, 0, 9999 }
+        NS.Bar.UpdateButton(stone)
+        eq(stone.time2:GetText(), "", "one hand only: no second timer")
+        eq(stone.time._point[1], "CENTER", "one hand only: centred")
+        W.weapon = savedW
+        NS.Main.DB().learnedEnchant[stone.itemID] = nil
+        NS.Bar.UpdateButton(stone)
+    end
 end
 
 -- every English key has a French text (author: everything in EN + FR)
