@@ -26,6 +26,8 @@ That list is only a starting point. Type `/sconso` to open the editor:
 
 The catalog is sorted **by stacking slot**: items in the same slot do not stack (one flask, one Strength elixir, one Well Fed food...). An orange **!** in your list marks a consumable that does not stack with another one in the list.
 
+![The /sconso editor and the catalog](screenshots/editor.png)
+
 ### At the auction house
 
 When the AH opens, a panel appears on its right (you can drag it; it comes back docked next time). One row per consumable shows the finished price, the cost of the reagents, and the difference: **green = crafting is cheaper**, **red = buying is cheaper**.
@@ -36,6 +38,8 @@ When the AH opens, a panel appears on its right (you can drag it; it comes back 
 - Crafted reagents (for example Stonescale Oil for Flask of the Titans) are bought, unless crafting them saves at least 5% of the total cost (setting).
 - Items you cannot buy at the AH (bind-on-pickup trinkets, quest rewards...) stay on the bar but not in the AH panel ("AH" column in the editor).
 
+![AH panel, Auctionator search and Cheapest way](screenshots/ah.png)
+
 ### The consumable bar
 
 - One button per consumable ticked "Bar". Click it to use the item.
@@ -44,6 +48,8 @@ When the AH opens, a panel appears on its right (you can drag it; it comes back 
 - Gadgets (Nifty Stopwatch, Rocket Boots, Dragonling...) go on a second row, with a green border when equipped.
 - Shown always, in instances only, out of combat, or never. Lock / unlock it from `/sconso`.
 - Buff times cannot be read in combat on Forever: the bar keeps counting down from the last reading taken out of combat.
+
+![The consumable bar](screenshots/bar.png)
 
 ### Commands
 
@@ -83,6 +89,8 @@ Cette liste n'est qu'un point de départ. Tape `/sconso` pour ouvrir l'éditeur 
 
 Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se cumulent pas (un flacon, un élixir de Force, une nourriture Bien nourri...). Un **!** orange dans ta liste signale un conso qui ne se cumule pas avec un autre de la liste.
 
+![L'éditeur /sconso et le catalogue](screenshots/editor.png)
+
 ### À l'hôtel des ventes
 
 À l'ouverture de l'HV, un panneau s'affiche à droite (déplaçable ; il revient à sa place à la prochaine ouverture). Chaque ligne donne le prix du conso fini, le coût des composants et l'écart : **vert = crafter coûte moins cher**, **rouge = acheter coûte moins cher**.
@@ -93,6 +101,8 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 - Les composants craftés (par exemple Stonescale Oil pour le Flask of the Titans) sont achetés, sauf si les crafter fait gagner au moins 5 % du coût total (réglable).
 - Les objets qui ne s'achètent pas à l'HV (bijoux liés quand ramassés, récompenses de quête...) restent dans la barre mais pas dans le panneau HV (colonne « HV » de l'éditeur).
 
+![Panneau HV, recherche Auctionator et Cheapest way](screenshots/ah.png)
+
 ### La barre de conso
 
 - Un bouton par conso coché « Barre ». Clic = utiliser l'objet.
@@ -101,6 +111,8 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 - Les gadgets (Nifty Stopwatch, Rocket Boots, Dragonling...) vont sur une deuxième ligne, bordure verte si équipés.
 - Affichée toujours, seulement en instance, hors combat, ou jamais. Verrouillage depuis `/sconso`.
 - Sur Forever, la durée des buffs n'est pas lisible en combat : la barre continue le décompte depuis la dernière lecture hors combat.
+
+![La barre de conso](screenshots/bar.png)
 
 ### Commandes
 
