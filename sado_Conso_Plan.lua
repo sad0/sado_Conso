@@ -150,11 +150,11 @@ local function Build(parent)
     win = CreateFrame("Frame", "sado_ConsoPlan", parent, "BackdropTemplate")
     win:SetWidth(WIDTH)
     win:SetBackdrop({
-        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+        bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    win:SetBackdropColor(0.05, 0.05, 0.07, 0.95)
+    win:SetBackdropColor(0.06, 0.06, 0.08, 1)
     win:SetBackdropBorderColor(0.6, 0.5, 0.2, 1)
     win:EnableMouse(true)
     win:SetPoint("TOPLEFT", parent, "TOPRIGHT", 2, 0)

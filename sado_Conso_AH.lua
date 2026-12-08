@@ -238,11 +238,11 @@ local function Build()
     panel:SetWidth(WIDTH)
     panel:SetFrameStrata("HIGH")
     panel:SetBackdrop({
-        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+        bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    panel:SetBackdropColor(0.05, 0.05, 0.07, 0.95)
+    panel:SetBackdropColor(0.06, 0.06, 0.08, 1)
     panel:SetBackdropBorderColor(0.6, 0.5, 0.2, 1)
     panel:EnableMouse(true)
     -- movable by its background (rows and buttons keep their clicks); not saved: Dock()

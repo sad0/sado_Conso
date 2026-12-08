@@ -1054,6 +1054,25 @@ do
     ok(even, "same gap between every bar row")
 end
 
+-- windows opaque, and the wizard never on top of the editor (author, 2026-12-08)
+do
+    NS.Editor.Show()
+    local ed = _G.sado_ConsoEditor
+    ok(ed:IsShown(), "editor open")
+    NS.Setup.Show()
+    local wiz = NS.Setup.Frame()
+    ok(wiz:IsShown() and not ed:IsShown(), "wizard opens: editor hidden")
+    wiz:Hide(); wiz:GetScript("OnHide")(wiz)
+    ok(ed:IsShown(), "wizard closed: editor back")
+    NS.Setup.Show(); NS.Editor.Show()
+    ok(ed:IsShown() and not wiz:IsShown(), "editor opens: wizard hidden")
+    ed:Hide()
+end
+for _, f in ipairs({ "sado_Conso_Editor.lua", "sado_Conso_Setup.lua", "sado_Conso_AH.lua", "sado_Conso_Plan.lua" }) do
+    local src = io.open(ROOT .. "/" .. f):read("*a")
+    ok(not src:find("UI%-DialogBox%-Background%-Dark"), "opaque background in " .. f)
+end
+
 -- every English key has a French text (author: everything in EN + FR)
 for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " .. k) end
 

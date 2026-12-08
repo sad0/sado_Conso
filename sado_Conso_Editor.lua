@@ -37,9 +37,10 @@ local function TextPopup(title, text, multiline, onAccept)
         p:SetSize(460, 200)
         p:SetPoint("CENTER")
         p:SetFrameStrata("DIALOG")
-        p:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+        p:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8",
             edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
             insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+        p:SetBackdropColor(0.06, 0.06, 0.08, 1)   -- opaque windows (author, 2026-12-08)
         p:EnableMouse(true)
         p.title = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         p.title:SetPoint("TOPLEFT", 12, -10)
@@ -404,9 +405,10 @@ local function BuildCatalog()
     local c = CreateFrame("Frame", "sado_ConsoCatalog", frame, "BackdropTemplate")
     c:SetSize(330, H)
     c:SetPoint("TOPLEFT", frame, "TOPRIGHT", 2, 0)
-    c:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+    c:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
         insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+    c:SetBackdropColor(0.06, 0.06, 0.08, 1)
     c:EnableMouse(true)
     c.title = c:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     c.title:SetPoint("TOPLEFT", 10, -10)
@@ -566,10 +568,10 @@ local function Build()
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     frame:SetClampedToScreen(true)
-    frame:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+    frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
         insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    frame:SetBackdropColor(0.05, 0.05, 0.07, 0.97)
+    frame:SetBackdropColor(0.06, 0.06, 0.08, 1)
     frame:SetBackdropBorderColor(0.6, 0.5, 0.2, 1)
     tinsert(UISpecialFrames, "sado_ConsoEditor")
 
@@ -828,6 +830,12 @@ function Ed.ModeButton() return frame and frame.modeBtn end
 
 function Ed.Show(itemID)
     Build()
+    -- never on top of the setup wizard (author, 2026-12-08)
+    local wiz = rawget(_G, "sado_ConsoSetup")
+    if wiz and wiz:IsShown() then
+        if NS.Setup then NS.Setup.reopenEditor = false end
+        wiz:Hide()
+    end
     frame:Show()
     if itemID then
         selectedKey = M().ActiveKey()

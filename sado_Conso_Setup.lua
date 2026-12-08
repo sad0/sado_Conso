@@ -182,13 +182,22 @@ local function Build()
     frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
     if frame.SetBackdrop then
-        frame:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+        frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8",
             edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Gold-Border", edgeSize = 32,
             insets = { left = 11, right = 11, top = 11, bottom = 11 } })
+        frame:SetBackdropColor(0.06, 0.06, 0.08, 1)   -- opaque (author, 2026-12-08)
     end
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -6, -6)
     tinsert(UISpecialFrames, "sado_ConsoSetup")
+    -- the wizard never sits on top of the list editor (author, 2026-12-08): the editor is hidden
+    -- while it is open and comes back when it closes
+    frame:SetScript("OnHide", function()
+        if Setup.reopenEditor then
+            Setup.reopenEditor = false
+            if NS.Editor then NS.Editor.Show() end
+        end
+    end)
 
     -- header: addon icon, welcome, one line
     frame.logo = frame:CreateTexture(nil, "ARTWORK")
@@ -297,6 +306,11 @@ end
 -- Engineering read from the professions.
 function Setup.Show()
     if not frame then Build() end
+    local ed = rawget(_G, "sado_ConsoEditor")
+    if ed and ed:IsShown() then
+        Setup.reopenEditor = true
+        ed:Hide()
+    end
     local cdb = M().CharDB()
     specs = M().ClassSpecs()
     local active = M().ActiveGroup() or 1
@@ -405,9 +419,10 @@ function Setup.ShowTutorial()
         tuto:SetClampedToScreen(true)
         tuto:EnableMouse(true)
         if tuto.SetBackdrop then
-            tuto:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+            tuto:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8",
                 edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
                 insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+            tuto:SetBackdropColor(0.06, 0.06, 0.08, 1)
         end
         tuto.title = Text(tuto, "", "GameFontNormal")
         tuto.title:SetPoint("TOPLEFT", 10, -8)
