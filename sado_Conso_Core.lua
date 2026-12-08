@@ -733,6 +733,14 @@ function Core.BarAlpha(settings, ctx, hover, unlocked)
     return v / 100
 end
 
+-- Red border of a bar button (author, 2026-12-08): in raid, buff missing or ending soon; in a
+-- rested area, nothing left in the bags; elsewhere (world, dungeon) never.
+function Core.BarAlert(ctx, buffAlert, count)
+    if ctx == "raid" then return buffAlert and true or false end
+    if ctx == "rest" then return (count or 0) == 0 end
+    return false
+end
+
 function Core.BarBlocks(lists, mode)
     local blocks, gadgets, seenG, merged, seenM = {}, {}, {}, {}, {}
     for i, list in ipairs(lists or {}) do

@@ -55,7 +55,7 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 ### La barre de conso
 
 - Un bouton par conso coché « Barre ». Clic = utiliser l'objet.
-- Sur l'icône : durée restante du buff, nombre en sacs (rouge sous la quantité voulue), recharge, et **bordure rouge** si le buff manque ou finit bientôt (5 min par défaut, réglable par conso).
+- Sur l'icône : durée restante du buff, nombre en sacs (rouge à 0), recharge, et **bordure rouge** : en raid si le buff manque ou finit bientôt (5 min par défaut, réglable par conso), en zone de repos si la pile est vide (pour penser à racheter).
 - Pierres, huiles et poisons : un clic affiche tes armes **MH / OH**, clique celle à enchanter.
 - Les gadgets (Nifty Stopwatch, Rocket Boots, Dragonling...) vont sur une deuxième ligne, bordure verte si équipés.
 - Affichée toujours, seulement en instance, hors combat, ou jamais. Verrouillage depuis `/sconso`.
@@ -128,7 +128,7 @@ When the AH opens, a panel appears on its right (you can drag it; it comes back 
 ### The consumable bar
 
 - One button per consumable ticked "Bar". Click it to use the item.
-- On the icon: remaining buff time, count in bags (red below the wanted quantity), cooldown, and a **red border** when the buff is missing or ends soon (5 min by default, per consumable).
+- On the icon: remaining buff time, count in bags (red at 0), cooldown, and a **red border**: in raids when the buff is missing or ends soon (5 min by default, per consumable), in rested areas when the stack is empty (a reminder to restock).
 - Stones, oils and poisons: a click shows your **MH / OH** weapons, then click the one to enchant.
 - Gadgets (Nifty Stopwatch, Rocket Boots, Dragonling...) go on a second row, with a green border when equipped.
 - Shown always, in instances only, out of combat, or never. Lock / unlock it from `/sconso`.

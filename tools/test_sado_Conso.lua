@@ -1112,6 +1112,56 @@ do
     end
 end
 
+-- red border by zone, count colour (author, 2026-12-08)
+do
+    local BA = NS.Core.BarAlert
+    eq(BA("raid", true, 5), true, "raid: missing buff -> border")
+    eq(BA("raid", false, 0), false, "raid: buff up, empty stack -> no border")
+    eq(BA("rest", true, 3), false, "rest: missing buff -> no border")
+    eq(BA("rest", false, 0), true, "rest: empty stack -> border")
+    eq(BA("world", true, 0), false, "world: never")
+    eq(BA("dungeon", true, 0), false, "dungeon: never")
+
+    local btn
+    for i = 1, 60 do
+        local x = _G["sado_ConsoBarButton" .. i]
+        if x and x:IsShown() and x.itemID and not x.gadget and not x.weapon
+            and NS.Bar.BuffState(x.itemID) == "missing" then btn = x; break end
+    end
+    ok(btn ~= nil, "a bar button with a missing buff")
+    if btn then
+        local alpha, color
+        for _, t in ipairs(btn.edges) do t.SetColorTexture = function(_, r, g, b2, a) alpha = a end end
+        btn.count.SetTextColor = function(_, r, g, b2) color = { r, g, b2 } end
+        local inst, kind, rest = false, nil, false
+        local oldII, oldR = IsInInstance, rawget(_G, "IsResting")
+        IsInInstance = function() return inst, kind end
+        IsResting = function() return rest end
+        local id = btn.itemID
+        local savedN = W.bags[id]
+        W.bags[id] = 2
+        NS.Bar.UpdateButton(btn)
+        eq(alpha, 0, "world: no red border on a missing buff")
+        eq(color[2], 1, "count white when the stack is not full")
+        inst, kind = true, "raid"
+        NS.Bar.UpdateButton(btn)
+        eq(alpha, 1, "raid: red border on a missing buff")
+        inst, kind = true, "party"
+        NS.Bar.UpdateButton(btn)
+        eq(alpha, 0, "dungeon: no border")
+        inst, kind, rest = false, nil, true
+        NS.Bar.UpdateButton(btn)
+        eq(alpha, 0, "rest: stack not empty, no border")
+        W.bags[id] = 0
+        NS.Bar.UpdateButton(btn)
+        eq(alpha, 1, "rest: empty stack, red border")
+        ok(color[2] < 1, "count red at 0")
+        W.bags[id] = savedN
+        IsInInstance, IsResting = oldII, oldR
+        NS.Bar.UpdateButton(btn)
+    end
+end
+
 -- bar transparency (author, 2026-12-08)
 do
     local BA = NS.Core.BarAlpha

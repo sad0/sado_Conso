@@ -1,8 +1,9 @@
 -- sado_Conso_Bar.lua
 -- The clickable consumable bar: one secure button per entry of the active list that has
 -- "bar" ticked. Each icon shows the count in bags (red under the wanted quantity, grey icon
--- at 0), the remaining time of its buff, the item cooldown, and a red border when the buff
--- is missing or ends in less than its warning time (per consumable, default 5 min).
+-- at 0), the remaining time of its buff, the item cooldown, and a red border: in raid when the
+-- buff is missing or ends in less than its warning time (per consumable, default 5 min), in a
+-- rested area when the stack is empty (Core.BarAlert).
 --
 -- Buttons: SecureActionButtonTemplate, type "item", item "item:<id>" (the pattern of
 -- sado_QoL_Cons / sado_SpellBars, proven on this client). Attributes, positions and show /
@@ -465,8 +466,14 @@ local function UpdateButtonInner(b)
     b.icon:SetDesaturated(n == 0)
     b.icon:SetVertexColor(n == 0 and 0.6 or 1, n == 0 and 0.6 or 1, n == 0 and 0.6 or 1)
     b.count:SetText(n)
-    local want = Core.WantOf(e)
-    if want > 0 and n < want then b.count:SetTextColor(1, 0.3, 0.3) else b.count:SetTextColor(1, 1, 1) end
+    -- count: white, red only at 0 (author, 2026-12-08: no red for a stack that is not full)
+    if n == 0 then b.count:SetTextColor(1, 0.3, 0.3) else b.count:SetTextColor(1, 1, 1) end
+    -- red border by zone (author, 2026-12-08): buff missing / ending soon in raid only, empty
+    -- stack in a rested area only, nothing elsewhere
+    local ctx = NS.Main.ZoneContext()
+    local function Alert(buffAlert)
+        Border(b, 1, 0.1, 0.1, Core.BarAlert(ctx, buffAlert, n) and 1 or 0)
+    end
 
     if b.cd then
         local start, dur, enable
@@ -508,30 +515,30 @@ local function UpdateButtonInner(b)
         end
         local exp = sid and expCache[sid]
         local low = exp and (exp - GetTime()) < warn
-        Border(b, 1, 0.1, 0.1, low and 1 or 0)
+        Alert(low)
         return
     end
     if binding then pcall(binding.SetEnabled, binding, false) end
     if state == "time" then
         if v == math.huge then
             b.time:SetText("")
-            Border(b, 0, 0, 0, 0)
+            Alert(false)
         else
             b.time:SetText(Core.ShortTime(v))
             if v < warn then
                 b.time:SetTextColor(1, 0.3, 0.3)
-                Border(b, 1, 0.1, 0.1, 1)
+                Alert(true)
             else
                 b.time:SetTextColor(1, 1, 1)
-                Border(b, 0, 0, 0, 0)
+                Alert(false)
             end
         end
     elseif state == "missing" or state == "missing_unknown" then
         b.time:SetText("")
-        Border(b, 1, 0.1, 0.1, 1)
+        Alert(true)
     else
         b.time:SetText("")
-        Border(b, 0, 0, 0, 0)
+        Alert(false)
     end
 end
 
