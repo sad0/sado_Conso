@@ -157,6 +157,8 @@ AuctionHouseFrame = CreateFrame("Frame", "AuctionHouseFrame")
 -------------------------------------------------------------------------------
 -- Load the addon in .toc order
 -------------------------------------------------------------------------------
+local G_BEFORE = {}
+for k, v in pairs(_G) do G_BEFORE[k] = v end
 local NS = {}
 local toc = {}
 for line in io.lines(ROOT .. "/sado_Conso.toc") do
@@ -1282,6 +1284,18 @@ for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " ..
 
 -- French locale has every key the English one has
 for k in pairs(NS.L_FR) do ok(NS.L_EN[k] ~= nil, "FR key exists in EN: " .. k) end
+
+-- no global leaks (author, 2026-12-09: a write to a global Blizzard reads taints its code)
+do
+    local allowed = { SLASH_SADOCONSO1 = true, SLASH_SADOCONSO2 = true,
+        GetInventoryItemID = true, GetInventoryItemTexture = true }  -- slash names; mocks set by this file
+    for k, v in pairs(_G) do
+        if type(k) == "string" and not k:match("^sado_Conso") and not allowed[k] then
+            if G_BEFORE[k] == nil then ok(false, "new global: " .. k)
+            elseif G_BEFORE[k] ~= v and type(v) ~= "table" then io.stdout:write("changed global (check): " .. k .. "\n") end
+        end
+    end
+end
 
 print(string.format("%d passed, %d failed", passed, failed))
 io.stdout:write(string.format("%d passed, %d failed\n", passed, failed))
