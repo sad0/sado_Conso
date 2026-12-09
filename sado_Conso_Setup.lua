@@ -189,7 +189,7 @@ local function Build()
     end
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -6, -6)
-    tinsert(UISpecialFrames, "sado_ConsoSetup")
+    NS.CloseOnEscape(frame)
     -- the wizard never sits on top of the list editor (author, 2026-12-08): the editor is hidden
     -- while it is open and comes back when it closes
     frame:SetScript("OnHide", function()

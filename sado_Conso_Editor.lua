@@ -66,7 +66,7 @@ local function TextPopup(title, text, multiline, onAccept)
         p.cancel:SetPoint("RIGHT", p.ok, "LEFT", -6, 0)
         p.cancel:SetText(CANCEL or "Cancel")
         p.cancel:SetScript("OnClick", function() p:Hide() end)
-        tinsert(UISpecialFrames, "sado_ConsoTextPopup")
+        NS.CloseOnEscape(p)
         textPopup = p
     end
     local p = textPopup
@@ -89,17 +89,14 @@ local function TextPopup(title, text, multiline, onAccept)
     p.edit:HighlightText()
 end
 
-StaticPopupDialogs = StaticPopupDialogs or {}
-StaticPopupDialogs["SADO_CONSO_DELETE"] = {
-    text = "%s", button1 = YES or "Yes", button2 = NO or "No",
-    OnAccept = function(_, data)
-        local ok, err = M().DeleteList(data)
-        if not ok then NS.Print(err) end
-        selectedKey = nil
-        Ed.Refresh()
-    end,
-    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-}
+-- Delete asks for a second click (author, 2026-12-09): no StaticPopupDialogs entry, since writing
+-- to that Blizzard table taints the popup code that reads it.
+local deleteArmed, deleteTimer
+local function DisarmDelete(btn)
+    deleteArmed = nil
+    if deleteTimer then deleteTimer:Cancel(); deleteTimer = nil end
+    if btn then btn:SetText(L.ED_DELETE) end
+end
 
 -------------------------------------------------------------------------------
 -- Adding items
@@ -672,7 +669,7 @@ local function Build()
         insets = { left = 3, right = 3, top = 3, bottom = 3 } })
     frame:SetBackdropColor(0.06, 0.06, 0.08, 1)
     frame:SetBackdropBorderColor(0.6, 0.5, 0.2, 1)
-    tinsert(UISpecialFrames, "sado_ConsoEditor")
+    NS.CloseOnEscape(frame)
 
     local title = Label(frame, L.ED_TITLE, "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 12, -10)
@@ -713,9 +710,22 @@ local function Build()
     local bDelete = Button(frame, L.ED_DELETE, 94, function()
         local l = SelectedList()
         if not l then return end
-        local dlg = StaticPopup_Show("SADO_CONSO_DELETE", string.format(L.ED_CONFIRM_DELETE, l.name), nil, selectedKey)
-        if dlg then dlg.data = selectedKey end
+        if deleteArmed ~= selectedKey then
+            -- first click: the button asks to confirm for 4 s
+            DisarmDelete()
+            deleteArmed = selectedKey
+            frame.deleteBtn:SetText(L.ED_DELETE_CONFIRM)
+            NS.Print(string.format(L.ED_CONFIRM_DELETE, l.name))
+            deleteTimer = C_Timer.NewTimer(4, function() deleteTimer = nil; DisarmDelete(frame.deleteBtn) end)
+            return
+        end
+        DisarmDelete(frame.deleteBtn)
+        local ok, err = M().DeleteList(selectedKey)
+        if not ok then NS.Print(err) end
+        selectedKey = nil
+        Ed.Refresh()
     end)
+    frame.deleteBtn = bDelete
     place(bDelete, 1, 1)
     local bExport = Button(frame, L.ED_EXPORT, 94, function()
         local l = SelectedList()
@@ -926,6 +936,9 @@ function Ed.CatalogTexts()
 end
 
 -- test hook: the lock/unlock toggle button (nil before the editor is built)
+-- test hook: select a list
+function Ed.Select(key) selectedKey = key; Ed.Refresh() end
+
 function Ed.LockButton() return frame and frame.lockBtn end
 function Ed.ModeButton() return frame and frame.modeBtn end
 

@@ -13,7 +13,7 @@ local ADDON, NS = ...
 local Core, L = NS.Core, NS.L
 local M = {}
 NS.Main = M
-M.VERSION = "1.12.0"
+M.VERSION = "1.12.1"
 M.CALLER = "sado_Conso"
 
 local DB, CDB
@@ -26,6 +26,35 @@ function NS.IsSecret(v)
     if not issecretvalue then return false end
     local ok, r = pcall(issecretvalue, v)
     return (not ok) or (r and true or false)
+end
+
+-- ESC closes our windows without UISpecialFrames (author, 2026-12-09). Blizzard's CloseWindows
+-- reads the global of every frame name in that table; reading a global an addon created taints
+-- the rest of that Blizzard code (Esc menu: SpellStopCasting blocked; PLAYER_ENTERING_WORLD:
+-- secret-value errors in action bars and unit frames for the whole session). The frame takes
+-- ESC itself, out of combat only (SetPropagateKeyboardInput is restricted in combat); every
+-- other key goes through to the game.
+function NS.CloseOnEscape(f)
+    if not f.EnableKeyboard or not f.SetPropagateKeyboardInput then return end
+    local function arm(self)
+        if InCombatLockdown() then
+            self:EnableKeyboard(false)
+        else
+            self:EnableKeyboard(true)
+            self:SetPropagateKeyboardInput(true)
+        end
+    end
+    f:HookScript("OnShow", arm)
+    f:SetScript("OnKeyDown", function(self, key)
+        if InCombatLockdown() then return end
+        if key == "ESCAPE" then
+            self:SetPropagateKeyboardInput(false)
+            self:Hide()
+        else
+            self:SetPropagateKeyboardInput(true)
+        end
+    end)
+    if f:IsShown() then arm(f) end
 end
 
 function NS.Print(msg)

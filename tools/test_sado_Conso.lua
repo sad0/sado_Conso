@@ -157,6 +157,13 @@ AuctionHouseFrame = CreateFrame("Frame", "AuctionHouseFrame")
 -------------------------------------------------------------------------------
 -- Load the addon in .toc order
 -------------------------------------------------------------------------------
+-- every global the addon assigns, even to the value it already had: such a write taints the
+-- variable for Blizzard's code (author, 2026-12-09: StaticPopupDialogs = StaticPopupDialogs or {})
+local GLOBAL_WRITES = {}
+ADDON_ENV = setmetatable({}, { __index = _G, __newindex = function(_, k, v)
+    GLOBAL_WRITES[k] = true
+    rawset(_G, k, v)
+end })
 local G_BEFORE = {}
 for k, v in pairs(_G) do G_BEFORE[k] = v end
 local NS = {}
@@ -167,6 +174,7 @@ end
 for _, file in ipairs(toc) do
     local chunk, err = loadfile(ROOT .. "/" .. file)
     if not chunk then error(err) end
+    setfenv(chunk, ADDON_ENV)
     chunk("sado_Conso", NS)
 end
 local Core, D = NS.Core, NS.Data
@@ -1284,6 +1292,46 @@ for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " ..
 
 -- French locale has every key the English one has
 for k in pairs(NS.L_FR) do ok(NS.L_EN[k] ~= nil, "FR key exists in EN: " .. k) end
+
+for k in pairs(GLOBAL_WRITES) do
+    ok(k == "SLASH_SADOCONSO1" or k == "SLASH_SADOCONSO2" or k == "sado_ConsoDB" or k == "sado_ConsoCharDB", "addon writes no global: " .. tostring(k))
+end
+-- ESC without UISpecialFrames, delete without StaticPopup
+do
+    for _, f in ipairs({ "sado_Conso_Main.lua", "sado_Conso_Editor.lua", "sado_Conso_Setup.lua", "sado_Conso_AH.lua", "sado_Conso_Plan.lua", "sado_Conso_Bar.lua" }) do
+        local src = io.open(ROOT .. "/" .. f):read("*a")
+        ok(not src:find("tinsert%(UISpecialFrames") and not src:find("StaticPopup_Show"), "no UISpecialFrames / StaticPopup in " .. f)
+    end
+    local ed = _G.sado_ConsoEditor
+    NS.Editor.Show()
+    local kd = ed:GetScript("OnKeyDown")
+    ok(kd ~= nil, "editor handles ESC itself")
+    local prop
+    ed.SetPropagateKeyboardInput = function(_, v) prop = v end
+    kd(ed, "W"); eq(prop, true, "other keys go through")
+    kd(ed, "ESCAPE"); eq(prop, false, "ESC is taken"); ok(not ed:IsShown(), "ESC closes the editor")
+    NS.Editor.Show()
+    W.combat = true; prop = nil
+    kd(ed, "ESCAPE"); eq(prop, nil, "in combat: no keyboard call"); ok(ed:IsShown(), "in combat ESC is left to the game")
+    W.combat = false
+    -- delete needs a second click
+    local M = NS.Main
+    local key = M.AddList(NS.Core.NewList("to delete"))
+    NS.Editor.Select(key)
+    local btn = ed.deleteBtn
+    local savedNT, pendingFn = C_Timer.NewTimer, nil
+    C_Timer.NewTimer = function(_, fn) pendingFn = fn; return { Cancel = function() pendingFn = nil end } end
+    btn:GetScript("OnClick")(btn)
+    ok(M.DB().lists[key] ~= nil, "first click keeps the list")
+    eq(btn:GetText(), NS.L.ED_DELETE_CONFIRM, "button asks to confirm")
+    pendingFn()  -- 4 s later
+    eq(btn:GetText(), NS.L.ED_DELETE, "confirmation expires")
+    btn:GetScript("OnClick")(btn)
+    btn:GetScript("OnClick")(btn)
+    ok(M.DB().lists[key] == nil, "second click deletes it")
+    C_Timer.NewTimer = savedNT
+    ed:Hide()
+end
 
 -- no global leaks (author, 2026-12-09: a write to a global Blizzard reads taints its code)
 do
