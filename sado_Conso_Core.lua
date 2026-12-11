@@ -747,6 +747,16 @@ end
 
 -- Red border of a bar button (author, 2026-12-08): in raid, buff missing or ending soon; in a
 -- rested area, nothing left in the bags; elsewhere (world, dungeon) never.
+-- Learning the buff of a food or drink (author, 2026-12-11: the eating "Food" aura was learned
+-- instead of Well Fed). The eating / drinking aura lasts 30 s at most; Well Fed and alcohol
+-- buffs last 15 min or more. aura = { spellId, duration } (duration nil or secret: unknown).
+-- Unknown duration: the item's own use spell is taken for the eating aura.
+Core.WELL_FED_MIN = 60
+function Core.IsFoodBuff(spellId, duration, useSpell)
+    if type(duration) == "number" and duration > 0 then return duration >= Core.WELL_FED_MIN end
+    return spellId ~= useSpell
+end
+
 function Core.BarAlert(ctx, buffAlert, count)
     if ctx == "raid" then return buffAlert and true or false end
     if ctx == "rest" then return (count or 0) == 0 end

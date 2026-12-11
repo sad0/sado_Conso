@@ -13,7 +13,7 @@ local ADDON, NS = ...
 local Core, L = NS.Core, NS.L
 local M = {}
 NS.Main = M
-M.VERSION = "1.12.1"
+M.VERSION = "1.12.2"
 M.CALLER = "sado_Conso"
 
 local DB, CDB
@@ -540,6 +540,15 @@ f:SetScript("OnEvent", function(_, event, arg1)
         end
         -- lists from an earlier version: the wizard offers "Keep my lists"
         M.hadLists = next(CDB.specList) ~= nil
+        -- before 1.12.2 a food could have learned its eating aura instead of Well Fed: forget
+        -- the learned food / drink buffs once, the next meal learns them again
+        if not DB.wellFedFix then
+            for id in pairs(DB.learnedAura) do
+                local ce = Core.CatalogEntry(id)
+                if ce and (ce.cat == "food" or ce.cat == "drink") then DB.learnedAura[id] = nil end
+            end
+            DB.wellFedFix = true
+        end
         for _, l in pairs(DB.lists) do Core.MigrateStackQty(l) end
         for _, l in pairs(CDB.mirror) do Core.MigrateStackQty(l) end
     elseif event == "PLAYER_LOGIN" then

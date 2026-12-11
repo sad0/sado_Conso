@@ -517,6 +517,42 @@ eq(sado_ConsoDB.learnedAura[250071], nil, "eating buff ignored")
 W.auras = { { spellId = 1000000 + 250071 }, { spellId = 24799 } }
 fire("UNIT_AURA", "player")
 eq(sado_ConsoDB.learnedAura[250071], 24799, "well fed learned")
+-- Forever: the eating aura is not the item's spell; told apart by its 30 s duration (2026-12-11)
+sado_ConsoDB.learnedAura[13934] = nil
+W.auras = {}
+Bar.BeginLearn(13934)
+W.auras = { { spellId = 433, duration = 30, expirationTime = W.time + 30 } }
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[13934], nil, "30 s eating aura (other ID) ignored")
+W.auras = { { spellId = 433, duration = 30, expirationTime = W.time + 20 }, { spellId = 18192, duration = 900, expirationTime = W.time + 900 } }
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[13934], 18192, "Well Fed (15 min) learned")
+-- Well Fed already up: the new meal refreshes it
+sado_ConsoDB.learnedAura[13934] = nil
+W.auras = { { spellId = 18192, duration = 900, expirationTime = W.time + 100 } }
+Bar.BeginLearn(13934)
+W.auras = { { spellId = 433, duration = 30, expirationTime = W.time + 30 }, { spellId = 18192, duration = 900, expirationTime = W.time + 900 } }
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[13934], 18192, "refreshed Well Fed learned")
+-- alcohol: the buff is the item's own spell, long: learned
+sado_ConsoDB.learnedAura[21151] = nil
+W.auras = {}
+Bar.BeginLearn(21151)
+W.auras = { { spellId = 1000000 + 21151, duration = 900, expirationTime = W.time + 900 } }
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[21151], 1000000 + 21151, "alcohol buff learned")
+ok(not Core.IsFoodBuff(5, 25, 9), "short aura is eating")
+ok(Core.IsFoodBuff(5, nil, 9), "unknown duration, not the item spell: buff")
+ok(not Core.IsFoodBuff(9, nil, 9), "unknown duration, item spell: eating")
+-- old wrong learnings are forgotten once (1.12.2)
+sado_ConsoDB.wellFedFix = nil
+sado_ConsoDB.learnedAura[13934] = 433
+sado_ConsoDB.learnedAura[13510] = 17626
+fire("ADDON_LOADED", "sado_Conso")
+eq(sado_ConsoDB.learnedAura[13934], nil, "food learning reset")
+eq(sado_ConsoDB.learnedAura[13510], 17626, "flask learning kept")
+eq(sado_ConsoDB.wellFedFix, true, "reset done once")
+W.auras = {}
 -- weapon enchant learning
 W.weapon = { false, 0, 0, nil, false, 0, 0, nil }
 Bar.BeginLearn(18262)

@@ -143,7 +143,12 @@ local function CurrentAuraSet()
     for i = 1, 60 do
         local ok, a = pcall(U.GetAuraDataByIndex, "player", i, "HELPFUL")
         if not ok or not a then break end
-        if not IsSecret(a.spellId) and a.spellId then set[a.spellId] = true end
+        if not IsSecret(a.spellId) and a.spellId then
+            local dur, exp = a.duration, a.expirationTime
+            if IsSecret(dur) then dur = nil end
+            if IsSecret(exp) then exp = nil end
+            set[a.spellId] = { dur = dur, exp = exp }
+        end
     end
     return set
 end
@@ -171,7 +176,9 @@ end
 local function TryLearn()
     local p = pending
     if not p then return end
-    if GetTime() - p.t > 25 then pending = nil; return end
+    -- food: up to 30 s of eating before Well Fed shows
+    local window = (p.cat == "food" or p.cat == "drink") and 60 or 25
+    if GetTime() - p.t > window then pending = nil; return end
     local DB = NS.Main.DB()
     if p.cat == "weapon" then
         if not GetWeaponEnchantInfo then pending = nil; return end
@@ -182,11 +189,14 @@ local function TryLearn()
         return
     end
     local now = CurrentAuraSet()
-    for sid in pairs(now) do
-        if not p.before[sid] then
-            -- food: the eating buff (the item's own spell) comes first; wait for Well Fed
-            local isEating = (p.cat == "food" or p.cat == "drink") and sid == p.use
-            if not isEating then
+    local food = p.cat == "food" or p.cat == "drink"
+    for sid, a in pairs(now) do
+        local b = p.before[sid]
+        -- a new aura, or (food) a Well Fed already up and refreshed by this meal
+        local refreshed = food and b and a.exp and b.exp and a.exp - b.exp > Core.WELL_FED_MIN
+        if not b or refreshed then
+            -- food: the eating aura comes first and is skipped; wait for Well Fed
+            if not food or Core.IsFoodBuff(sid, a.dur, p.use) then
                 DB.learnedAura[p.id] = sid
                 pending = nil
                 return
