@@ -147,7 +147,17 @@ local function CurrentAuraSet()
             local dur, exp = a.duration, a.expirationTime
             if IsSecret(dur) then dur = nil end
             if IsSecret(exp) then exp = nil end
-            set[a.spellId] = { dur = dur, exp = exp }
+            -- who cast it (author, 2026-12-13: a priest's Prayer of Fortitude landing during
+            -- the meal was learned as Well Fed): false = someone else, nil = unknown
+            local mine = a.isFromPlayerOrPlayerPet
+            if IsSecret(mine) or type(mine) ~= "boolean" then
+                mine = nil
+                local src = a.sourceUnit
+                if type(src) == "string" and not IsSecret(src) then
+                    mine = src == "player" or src == "pet" or src == "vehicle"
+                end
+            end
+            set[a.spellId] = { dur = dur, exp = exp, mine = mine }
         end
     end
     return set
@@ -194,7 +204,8 @@ local function TryLearn()
         local b = p.before[sid]
         -- a new aura, or (food) a Well Fed already up and refreshed by this meal
         local refreshed = food and b and a.exp and b.exp and a.exp - b.exp > Core.WELL_FED_MIN
-        if not b or refreshed then
+        -- a consumable's buff is always cast by the player: buffs from others are skipped
+        if (not b or refreshed) and a.mine ~= false then
             -- food: the eating aura comes first and is skipped; wait for Well Fed
             if not food or Core.IsFoodBuff(sid, a.dur, p.use) then
                 DB.learnedAura[p.id] = sid

@@ -680,6 +680,24 @@ Bar.BeginLearn(13934)
 W.auras = { { spellId = 433, duration = 30, expirationTime = W.time + 30 }, { spellId = 18192, duration = 900, expirationTime = W.time + 900 } }
 fire("UNIT_AURA", "player")
 eq(sado_ConsoDB.learnedAura[13934], 18192, "refreshed Well Fed learned")
+-- a priest's buff landing during the meal is not the food's buff (2026-12-13, Prayer of Fortitude)
+sado_ConsoDB.learnedAura[20452] = nil
+W.auras = {}
+Bar.BeginLearn(20452)
+W.auras = { { spellId = 433, duration = 30, expirationTime = W.time + 30, sourceUnit = "player" },
+    { spellId = 21564, duration = 7200, expirationTime = W.time + 7200, sourceUnit = "party1", isFromPlayerOrPlayerPet = false } }
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[20452], nil, "buff cast by someone else not learned")
+W.auras[3] = { spellId = 24799, duration = 900, expirationTime = W.time + 900, sourceUnit = "player", isFromPlayerOrPlayerPet = true }
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[20452], 24799, "own Well Fed learned after it")
+sado_ConsoDB.learnedAura[20452] = nil
+W.auras = {}
+Bar.BeginLearn(20452)
+W.auras = { { spellId = 21564, duration = 7200, expirationTime = W.time + 7200, sourceUnit = "raid3" } }
+fire("UNIT_AURA", "player")
+eq(sado_ConsoDB.learnedAura[20452], nil, "other caster told by sourceUnit too")
+W.auras = {}
 -- alcohol: the buff is the item's own spell, long: learned
 sado_ConsoDB.learnedAura[21151] = nil
 W.auras = {}
@@ -698,6 +716,13 @@ fire("ADDON_LOADED", "sado_Conso")
 eq(sado_ConsoDB.learnedAura[13934], nil, "food learning reset")
 eq(sado_ConsoDB.learnedAura[13510], 17626, "flask learning kept")
 eq(sado_ConsoDB.wellFedFix, true, "reset done once")
+sado_ConsoDB.wellFedFix2 = nil
+sado_ConsoDB.learnedAura[20452] = 21564
+sado_ConsoDB.learnedAura[13510] = 17626
+fire("ADDON_LOADED", "sado_Conso")
+eq(sado_ConsoDB.learnedAura[20452], nil, "1.13.1: food learning reset again")
+eq(sado_ConsoDB.learnedAura[13510], 17626, "1.13.1: flask learning kept")
+eq(sado_ConsoDB.wellFedFix2, true, "1.13.1: reset done once")
 W.auras = {}
 -- weapon enchant learning
 W.weapon = { false, 0, 0, nil, false, 0, 0, nil }

@@ -13,7 +13,7 @@ local ADDON, NS = ...
 local Core, L = NS.Core, NS.L
 local M = {}
 NS.Main = M
-M.VERSION = "1.13.0"
+M.VERSION = "1.13.1"
 M.CALLER = "sado_Conso"
 
 local DB, CDB
@@ -548,6 +548,15 @@ f:SetScript("OnEvent", function(_, event, arg1)
                 if ce and (ce.cat == "food" or ce.cat == "drink") then DB.learnedAura[id] = nil end
             end
             DB.wellFedFix = true
+        end
+        -- before 1.13.1 a buff cast by someone else during the meal (Prayer of Fortitude)
+        -- could be learned as the food's buff: forget the food / drink buffs once more
+        if not DB.wellFedFix2 then
+            for id in pairs(DB.learnedAura) do
+                local ce = Core.CatalogEntry(id)
+                if ce and (ce.cat == "food" or ce.cat == "drink") then DB.learnedAura[id] = nil end
+            end
+            DB.wellFedFix2 = true
         end
         for _, l in pairs(DB.lists) do Core.MigrateStackQty(l) end
         for _, l in pairs(CDB.mirror) do Core.MigrateStackQty(l) end
