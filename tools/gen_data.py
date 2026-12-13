@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from catalog_spec import CATALOG, SLOTS, DEFAULT_SLOT, SLOT_BY_ID, ALSO_SLOTS, TEXT_FR, QUEST_RECIPES  # noqa: E402
+from catalog_spec import CATALOG, SLOTS, DEFAULT_SLOT, SLOT_BY_ID, ALSO_SLOTS, TEXT_FR, QUEST_RECIPES, RECIPE_HOTFIXES, HOTFIX_SOURCE  # noqa: E402
 from presets_spec import PRESETS, SPEC_PRESET, CLASS_ROLE_PRESET, BOOM, SPEEDRUN, LEGACY_BOOM, CLASS_SPECS  # noqa: E402
 
 PROFS = ["Alchemy", "Cooking", "FirstAid", "Engineering", "Blacksmithing", "Enchanting",
@@ -133,6 +133,32 @@ def main():
             if rid not in recipes and rid in byout:
                 todo.append(rid)
 
+    # recipe hotfixes on top of the client data (see catalog_spec.RECIPE_HOTFIXES)
+    hotfixed = 0
+    for iid, changes in RECIPE_HOTFIXES.items():
+        if iid not in recipes:
+            errors.append(f"hotfix {iid}: no recipe in the client data")
+            continue
+        r = recipes[iid]
+        qty = {a: b for a, b in r["r"]}
+        order = [a for a, _ in r["r"]]
+        done = all(qty.get(re, 0) == new for re, _, new in changes)
+        if done:
+            continue
+        for re, old_q, new_q in changes:
+            if qty.get(re, 0) != old_q:
+                errors.append(f"hotfix {iid}: reagent {re} is {qty.get(re, 0)} in the client data, "
+                              f"expected {old_q} (or {new_q} everywhere)")
+                break
+            if new_q == 0:
+                qty.pop(re, None)
+            else:
+                if re not in qty:
+                    order.append(re)
+                qty[re] = new_q
+        recipes[iid] = dict(r, r=[(a, qty[a]) for a in order if a in qty])
+        hotfixed += 1
+
     for key, p in PRESETS.items():
         seen = set()
         for iid, _, _ in p["items"]:
@@ -240,6 +266,7 @@ def main():
     for key, sec in SLOTS:
         w(f"  {{ {lua_str(key)}, {lua_str(sec)} }},")
     w("}")
+    w(f"-- {hotfixed} recipes patched with {HOTFIX_SOURCE} (catalog_spec.RECIPE_HOTFIXES).")
     w("D.Recipes = {")
     for iid in sorted(recipes):
         r = recipes[iid]

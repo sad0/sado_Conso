@@ -1158,6 +1158,16 @@ do
     end
 end
 
+-- recipes patched with the hotfixes of December 11, 2026 (author, 2026-12-13)
+do
+    local function q(item, re) for _, r in ipairs(NS.Data.Recipes[item].r) do if r[1] == re then return r[2] end end return 0 end
+    eq(q(13510, 8846), 20, "Titans: 20 Gromsblood"); eq(q(13510, 13423), 6, "Titans: 6 Stonescale Oil")
+    eq(q(13512, 13463), 20, "Supreme Power: 20 Dreamfoil")
+    eq(q(250338, 18256), 0, "Sages: no Imbued Vial"); eq(q(250338, 8925), 1, "Sages: Crystal Vial")
+    eq(q(13444, 13467), 1, "Major Mana: 1 Icecap")
+    eq(q(250329, 8838), 2, "Phalanx: 2 Sungrass")
+end
+
 -- Blasted Lands buffs: quest turn-ins at the AH (author, 2026-12-08)
 do
     local Core = NS.Core

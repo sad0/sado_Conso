@@ -255,6 +255,44 @@ QUEST_RECIPES = {
     8424: dict(quest=2603, npc="Bloodmage Lynnore", r=[(8396, 10), (8391, 2)]),           # Gizzard Gum
 }
 
+# Recipe hotfixes not yet in the CraftersJournal data (author, 2026-12-13). Applied by gen_data
+# on top of the client data: each change gives the reagent, the old and the new quantity
+# (0 = removed). gen_data checks the client data still has the old quantity (or already the new
+# one: then nothing to do), so a later data refresh can never be silently undone.
+# Source: WoW: Forever Hotfixes - December 11, 2026 (news.blizzard.com/en-us/article/24315281),
+# cross-checked with warcrafttavern.com/forever/news/alchemy-supply-crate-changes-wow-forever-
+# hotfixes-for-december-11. Reagents: 8846 Gromsblood, 13423 Stonescale Oil, 13463 Dreamfoil,
+# 13467 Icecap, 13465 Mountain Silversage, 8839 Blindweed, 8836 Arthas' Tears, 8838 Sungrass,
+# 8845 Ghost Mushroom, 13464 Golden Sansam, 13466 Plaguebloom, 18256 Imbued Vial, 8925 Crystal Vial.
+HOTFIX_SOURCE = "WoW: Forever Hotfixes - December 11, 2026"
+RECIPE_HOTFIXES = {
+    13510: [(8846, 30, 20), (13423, 10, 6)],            # Flask of the Titans
+    13511: [(13463, 30, 20), (13467, 10, 6)],           # Flask of Distilled Wisdom
+    13512: [(13463, 30, 20), (13465, 10, 6)],           # Flask of Supreme Power
+    13513: [(13467, 30, 20), (13465, 10, 6)],           # Flask of Chromatic Resistance
+    250341: [(8839, 3, 2), (8836, 2, 1)],               # Greater Mageblood Elixir
+    250329: [(8838, 4, 2)],                             # Elixir of the Phalanx
+    250350: [(8846, 3, 2)],                             # Elixir of Ferocity
+    250328: [(8846, 2, 1)],                             # Elixir of Cunning
+    250351: [(8846, 3, 2)],                             # Elixir of the Grizzly
+    250348: [(13463, 3, 2)],                            # Elixir of the Whale
+    250338: [(13463, 4, 3), (18256, 1, 0), (8925, 0, 1)],  # Elixir of Sages
+    250337: [(13463, 4, 3), (18256, 1, 0), (8925, 0, 1)],  # Elixir of the Owl
+    9264: [(8845, 3, 2)],                               # Elixir of Shadow Power
+    13454: [(13463, 3, 2)],                             # Greater Arcane Elixir
+    250343: [(13464, 4, 3), (8838, 2, 1)],              # Elixir of Nature Power
+    250336: [(13463, 2, 1)],                            # Elixir of Wicked Regeneration
+    250333: [(8836, 3, 2)],                             # Greater Cleric's Elixir
+    250335: [(8838, 4, 3)],                             # Elixir of Greater Fortitude
+    246948: [(8846, 2, 1)],                             # Distilled Firewater
+    13444: [(13463, 3, 2), (13467, 2, 1)],              # Major Mana Potion
+    13443: [(8838, 2, 1), (8839, 2, 1)],                # Superior Mana Potion
+    13442: [(8846, 3, 2)],                              # Mighty Rage Potion
+    250949: [(13463, 3, 2), (18256, 1, 0), (8925, 0, 1)],  # Major Mender's Potion
+    250943: [(13466, 3, 2), (18256, 1, 0), (8925, 0, 1)],  # Major Frenzy Potion
+    250937: [(18256, 1, 0), (8925, 0, 1)],              # Major Spellblasting Potion
+}
+
 # Second stat of two-stat items: also conflicts with that slot (shown "also: ...").
 ALSO_SLOTS = {
     250350: ["str"],      # Ferocity: 18 Str + 18 Agi

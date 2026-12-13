@@ -175,6 +175,7 @@ D.Slots = {
   { "gadget", "gadget" },
   { "misc", "misc" },
 }
+-- 25 recipes patched with WoW: Forever Hotfixes - December 11, 2026 (catalog_spec.RECIPE_HOTFIXES).
 D.Recipes = {
   [2318] = { s = 2881, p = "Leatherworking", n = 1, r = { { 2934, 3 } } }, -- Light Leather
   [2319] = { s = 20648, p = "Leatherworking", n = 1, r = { { 2318, 4 } } }, -- Medium Leather
@@ -207,7 +208,7 @@ D.Recipes = {
   [9187] = { s = 11467, p = "Alchemy", n = 1, r = { { 8838, 1 }, { 3821, 1 }, { 8925, 1 } } }, -- Elixir of Greater Agility
   [9206] = { s = 11472, p = "Alchemy", n = 1, r = { { 8838, 1 }, { 8846, 1 }, { 8925, 1 } } }, -- Elixir of Greater Strength
   [9224] = { s = 11477, p = "Alchemy", n = 1, r = { { 8846, 1 }, { 8845, 1 }, { 8925, 1 } } }, -- Potion of Demon Slaying
-  [9264] = { s = 11476, p = "Alchemy", n = 1, r = { { 8845, 3 }, { 8925, 1 } } }, -- Elixir of Shadow Power
+  [9264] = { s = 11476, p = "Alchemy", n = 1, r = { { 8845, 2 }, { 8925, 1 } } }, -- Elixir of Shadow Power
   [10026] = { s = 12073, p = "Tailoring", n = 1, r = { { 4339, 3 }, { 8343, 2 }, { 4304, 2 } } }, -- Black Mageweave Boots
   [10505] = { s = 12585, p = "Engineering", n = 1, r = { { 7912, 2 } } }, -- Solid Blasting Powder
   [10558] = { s = 12584, p = "Engineering", n = 3, r = { { 3577, 1 } } }, -- Gold Power Core
@@ -227,15 +228,15 @@ D.Recipes = {
   [12655] = { s = 17180, p = "Enchanting", n = 1, r = { { 12359, 1 }, { 11176, 3 } } }, -- Enchanted Thorium Bar
   [12810] = { s = 17181, p = "Enchanting", n = 1, r = { { 8170, 1 }, { 16202, 1 } } }, -- Enchanted Leather
   [13423] = { s = 17551, p = "Alchemy", n = 2, r = { { 13422, 1 }, { 3372, 1 } } }, -- Stonescale Oil
-  [13442] = { s = 17552, p = "Alchemy", n = 1, r = { { 8846, 3 }, { 8925, 1 } } }, -- Mighty Rage Potion
-  [13443] = { s = 17553, p = "Alchemy", n = 1, r = { { 8838, 2 }, { 8839, 2 }, { 8925, 1 } } }, -- Superior Mana Potion
-  [13444] = { s = 17580, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 13467, 2 }, { 8925, 1 } } }, -- Major Mana Potion
+  [13442] = { s = 17552, p = "Alchemy", n = 1, r = { { 8846, 2 }, { 8925, 1 } } }, -- Mighty Rage Potion
+  [13443] = { s = 17553, p = "Alchemy", n = 1, r = { { 8838, 1 }, { 8839, 1 }, { 8925, 1 } } }, -- Superior Mana Potion
+  [13444] = { s = 17580, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 13467, 1 }, { 8925, 1 } } }, -- Major Mana Potion
   [13445] = { s = 17554, p = "Alchemy", n = 1, r = { { 13423, 2 }, { 8838, 1 }, { 8925, 1 } } }, -- Elixir of Greater Defense
   [13446] = { s = 1244436, p = "FirstAid", n = 1, r = { { 8925, 1 }, { 3713, 3 }, { 13464, 1 } } }, -- Major Healing Potion
   [13447] = { s = 17555, p = "Alchemy", n = 1, r = { { 13463, 1 }, { 13466, 2 }, { 8925, 1 } } }, -- Elixir of the Sages
   [13452] = { s = 17571, p = "Alchemy", n = 1, r = { { 13465, 2 }, { 13466, 2 }, { 8925, 1 } } }, -- Elixir of the Mongoose
   [13453] = { s = 17557, p = "Alchemy", n = 1, r = { { 8846, 2 }, { 13466, 2 }, { 8925, 1 } } }, -- Elixir of Brute Force
-  [13454] = { s = 17573, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 13465, 1 }, { 8925, 1 } } }, -- Greater Arcane Elixir
+  [13454] = { s = 17573, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 13465, 1 }, { 8925, 1 } } }, -- Greater Arcane Elixir
   [13455] = { s = 17570, p = "Alchemy", n = 1, r = { { 13423, 3 }, { 10620, 1 }, { 8925, 1 } } }, -- Greater Stoneshield Potion
   [13456] = { s = 17575, p = "Alchemy", n = 1, r = { { 7070, 1 }, { 13463, 1 }, { 8925, 1 } } }, -- Greater Frost Protection Potion
   [13457] = { s = 17574, p = "Alchemy", n = 1, r = { { 7068, 1 }, { 13463, 1 }, { 8925, 1 } } }, -- Greater Fire Protection Potion
@@ -244,10 +245,10 @@ D.Recipes = {
   [13460] = { s = 17579, p = "Alchemy", n = 1, r = { { 7069, 1 }, { 13463, 1 }, { 8925, 1 } } }, -- Greater Holy Protection Potion
   [13461] = { s = 17577, p = "Alchemy", n = 1, r = { { 11176, 1 }, { 13463, 1 }, { 8925, 1 } } }, -- Greater Arcane Protection Potion
   [13462] = { s = 17572, p = "Alchemy", n = 1, r = { { 13467, 2 }, { 13466, 2 }, { 8925, 1 } } }, -- Purification Potion
-  [13510] = { s = 17635, p = "Alchemy", n = 1, r = { { 8846, 30 }, { 13423, 10 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of the Titans
-  [13511] = { s = 17636, p = "Alchemy", n = 1, r = { { 13463, 30 }, { 13467, 10 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Distilled Wisdom
-  [13512] = { s = 17637, p = "Alchemy", n = 1, r = { { 13463, 30 }, { 13465, 10 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Supreme Power
-  [13513] = { s = 17638, p = "Alchemy", n = 1, r = { { 13467, 30 }, { 13465, 10 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Chromatic Resistance
+  [13510] = { s = 17635, p = "Alchemy", n = 1, r = { { 8846, 20 }, { 13423, 6 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of the Titans
+  [13511] = { s = 17636, p = "Alchemy", n = 1, r = { { 13463, 20 }, { 13467, 6 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Distilled Wisdom
+  [13512] = { s = 17637, p = "Alchemy", n = 1, r = { { 13463, 20 }, { 13465, 6 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Supreme Power
+  [13513] = { s = 17638, p = "Alchemy", n = 1, r = { { 13467, 20 }, { 13465, 6 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Chromatic Resistance
   [13928] = { s = 18240, p = "Cooking", n = 1, r = { { 13755, 1 }, { 3713, 1 } } }, -- Grilled Squid
   [13929] = { s = 18242, p = "Cooking", n = 1, r = { { 13756, 1 }, { 2692, 2 } } }, -- Hot Smoked Bass
   [13931] = { s = 18243, p = "Cooking", n = 1, r = { { 13759, 1 }, { 159, 1 } } }, -- Nightfin Soup
@@ -281,7 +282,7 @@ D.Recipes = {
   [21023] = { s = 25659, p = "Cooking", n = 5, r = { { 2692, 1 }, { 9061, 1 }, { 8150, 1 }, { 21024, 1 } } }, -- Dirge's Kickin' Chimaerok Chops
   [21546] = { s = 26277, p = "Alchemy", n = 1, r = { { 6371, 3 }, { 4625, 3 }, { 8925, 1 } } }, -- Elixir of Holy Power
   [232433] = { s = 470349, p = "FirstAid", n = 1, r = { { 14530, 2 } } }, -- Dense Runecloth Bandage
-  [246948] = { s = 1244421, p = "Alchemy", n = 1, r = { { 3819, 4 }, { 8846, 2 }, { 3372, 1 } } }, -- Distilled Firewater
+  [246948] = { s = 1244421, p = "Alchemy", n = 1, r = { { 3819, 4 }, { 8846, 1 }, { 3372, 1 } } }, -- Distilled Firewater
   [247240] = { s = 1244646, p = "Alchemy", n = 1, r = { { 3372, 1 }, { 2453, 1 }, { 730, 1 } } }, -- Discolored Healing Potion
   [247241] = { s = 1244647, p = "Alchemy", n = 1, r = { { 3372, 1 }, { 3356, 1 }, { 730, 1 } } }, -- Greater Discolored Healing Potion
   [247242] = { s = 1244648, p = "Alchemy", n = 1, r = { { 8925, 1 }, { 8838, 1 }, { 730, 1 } } }, -- Superior Discolored Healing Potion
@@ -295,22 +296,22 @@ D.Recipes = {
   [250071] = { s = 1250148, p = "Cooking", n = 1, r = { { 5471, 3 }, { 3713, 4 } } }, -- Steaming Stag Steak
   [250072] = { s = 1250149, p = "Cooking", n = 1, r = { { 12202, 3 }, { 3713, 2 } } }, -- Swiftstrike Steak
   [250075] = { s = 1250152, p = "Cooking", n = 1, r = { { 12184, 3 }, { 3713, 4 } } }, -- Prehistoric Pulled Raptor
-  [250328] = { s = 1250777, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 8846, 2 }, { 8925, 1 } } }, -- Elixir of Cunning
-  [250329] = { s = 1250778, p = "Alchemy", n = 1, r = { { 13464, 2 }, { 8838, 4 }, { 8925, 1 } } }, -- Elixir of the Phalanx
-  [250333] = { s = 1250782, p = "Alchemy", n = 1, r = { { 8836, 3 }, { 8831, 1 }, { 8925, 1 } } }, -- Greater Cleric's Elixir
-  [250335] = { s = 1250784, p = "Alchemy", n = 1, r = { { 8838, 4 }, { 8925, 1 } } }, -- Elixir of Greater Fortitude
-  [250336] = { s = 1250785, p = "Alchemy", n = 1, r = { { 13464, 3 }, { 13463, 2 }, { 8925, 1 } } }, -- Elixir of Wicked Regeneration
-  [250337] = { s = 1250786, p = "Alchemy", n = 1, r = { { 13463, 4 }, { 13465, 2 }, { 18256, 1 } } }, -- Elixir of the Owl
-  [250338] = { s = 1250787, p = "Alchemy", n = 1, r = { { 13463, 4 }, { 13464, 2 }, { 18256, 1 } } }, -- Elixir of Sages
-  [250341] = { s = 1250790, p = "Alchemy", n = 1, r = { { 8839, 3 }, { 8836, 2 }, { 8925, 1 } } }, -- Greater Mageblood Elixir
-  [250343] = { s = 1250792, p = "Alchemy", n = 1, r = { { 13464, 4 }, { 8838, 2 }, { 8925, 1 } } }, -- Elixir of Nature Power
-  [250348] = { s = 1250797, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 8846, 1 }, { 8925, 1 } } }, -- Elixir of the Whale
-  [250350] = { s = 1250799, p = "Alchemy", n = 1, r = { { 8846, 3 }, { 8845, 1 }, { 8925, 1 } } }, -- Elixir of Ferocity
-  [250351] = { s = 1250800, p = "Alchemy", n = 1, r = { { 8846, 3 }, { 8839, 1 }, { 8925, 1 } } }, -- Elixir of the Grizzly
+  [250328] = { s = 1250777, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 8846, 1 }, { 8925, 1 } } }, -- Elixir of Cunning
+  [250329] = { s = 1250778, p = "Alchemy", n = 1, r = { { 13464, 2 }, { 8838, 2 }, { 8925, 1 } } }, -- Elixir of the Phalanx
+  [250333] = { s = 1250782, p = "Alchemy", n = 1, r = { { 8836, 2 }, { 8831, 1 }, { 8925, 1 } } }, -- Greater Cleric's Elixir
+  [250335] = { s = 1250784, p = "Alchemy", n = 1, r = { { 8838, 3 }, { 8925, 1 } } }, -- Elixir of Greater Fortitude
+  [250336] = { s = 1250785, p = "Alchemy", n = 1, r = { { 13464, 3 }, { 13463, 1 }, { 8925, 1 } } }, -- Elixir of Wicked Regeneration
+  [250337] = { s = 1250786, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 13465, 2 }, { 8925, 1 } } }, -- Elixir of the Owl
+  [250338] = { s = 1250787, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 13464, 2 }, { 8925, 1 } } }, -- Elixir of Sages
+  [250341] = { s = 1250790, p = "Alchemy", n = 1, r = { { 8839, 2 }, { 8836, 1 }, { 8925, 1 } } }, -- Greater Mageblood Elixir
+  [250343] = { s = 1250792, p = "Alchemy", n = 1, r = { { 13464, 3 }, { 8838, 1 }, { 8925, 1 } } }, -- Elixir of Nature Power
+  [250348] = { s = 1250797, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 8846, 1 }, { 8925, 1 } } }, -- Elixir of the Whale
+  [250350] = { s = 1250799, p = "Alchemy", n = 1, r = { { 8846, 2 }, { 8845, 1 }, { 8925, 1 } } }, -- Elixir of Ferocity
+  [250351] = { s = 1250800, p = "Alchemy", n = 1, r = { { 8846, 2 }, { 8839, 1 }, { 8925, 1 } } }, -- Elixir of the Grizzly
   [250936] = { s = 1251733, p = "Alchemy", n = 1, r = { { 3819, 2 }, { 3358, 2 }, { 3372, 1 } } }, -- Superior Spellblasting Potion
-  [250937] = { s = 1251734, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 13465, 1 }, { 18256, 1 } } }, -- Major Spellblasting Potion
-  [250943] = { s = 1251740, p = "Alchemy", n = 1, r = { { 13466, 3 }, { 8839, 2 }, { 18256, 1 } } }, -- Major Frenzy Potion
-  [250949] = { s = 1251747, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 8838, 1 }, { 18256, 1 } } }, -- Major Mender's Potion
+  [250937] = { s = 1251734, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 13465, 1 }, { 8925, 1 } } }, -- Major Spellblasting Potion
+  [250943] = { s = 1251740, p = "Alchemy", n = 1, r = { { 13466, 2 }, { 8839, 2 }, { 8925, 1 } } }, -- Major Frenzy Potion
+  [250949] = { s = 1251747, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 8838, 1 }, { 8925, 1 } } }, -- Major Mender's Potion
   [250951] = { s = 1251749, p = "Alchemy", n = 1, r = { { 8845, 2 }, { 3369, 2 }, { 8925, 1 } } }, -- Caustic Smog Potion
   [251291] = { s = 1306126, p = "Mining", n = 1, r = { { 248815, 1 } } }, -- Heavy Thorium Bar
   [260813] = { s = 1266926, p = "Engineering", n = 1, r = { { 12359, 1 }, { 249726, 1 } } }, -- SAF-T Tube
