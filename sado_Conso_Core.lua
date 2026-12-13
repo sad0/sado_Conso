@@ -22,6 +22,7 @@ Core.EXPORT_PREFIX = "SCONSO1"
 -- NS.Env.VendorPrice(id)   -> copper the merchant SELLS it for, or nil (learned at merchants)
 -- NS.Env.ItemName(id)      -> localized name or nil (not cached yet)
 -- NS.Env.ItemCount(id)     -> count in bags
+-- NS.Env.OwnedCount(id)    -> count owned: bags + bank + mailbox + AH purchases on their way
 NS.Env = NS.Env or {}
 local function Env(name, ...)
     local fn = NS.Env[name]
@@ -206,15 +207,41 @@ end
 --   buys = { { id, qty, source = "ah"|"vendor", unit, total }, ... } (aggregated, dearest first),
 --   crafts = { { id, crafts, makes, qty }, ... } (reagents before what they make),
 --   missing = { id, ... },
+--   owned = { { id, qty }, ... } (taken from what the player owns, reagents only),
 --   buyFinished = cheapest price of qty finished items (AH or merchant, nil if none),
 --   craftAll = qty * craft cost per unit (nil if not craftable or a price is missing),
 -- }
 -- forceCraft: craft the finished item even when buying it is cheaper (quantities to buy
 -- for a craft, used by the AH search).
-function Core.CheapestPlan(itemID, qty, forceCraft)
+-- Owned items (author, 2026-12-13): every reagent and intermediate below the finished item is
+-- first taken from what the player owns (NS.Env.OwnedCount: bags, bank, mailbox, AH purchases
+-- on their way); only the rest is bought or crafted. The finished item itself is not deducted:
+-- its quantity is the one asked for. Those are listed in `owned` = { { id, qty }, ... }.
+-- pool: optional map itemID -> owned count still free, shared by several plans (a list search)
+-- so that one stack is not counted twice.
+function Core.CheapestPlan(itemID, qty, forceCraft, pool)
     qty = math.max(1, math.floor(tonumber(qty) or 1))
     local buys, buyIdx, crafts, craftIdx = {}, {}, {}, {}
     local missing, missSeen, stock = {}, {}, {}
+    local ownPool, owned, ownedIdx = pool or {}, {}, {}
+    local function fromOwned(id, n)
+        local have = ownPool[id]
+        if have == nil then
+            have = math.max(0, math.floor(tonumber(Env("OwnedCount", id)) or 0))
+            ownPool[id] = have
+        end
+        if have <= 0 then return n end
+        local used = math.min(have, n)
+        ownPool[id] = have - used
+        local o = ownedIdx[id]
+        if not o then
+            o = { id = id, qty = 0 }
+            ownedIdx[id] = o
+            owned[#owned + 1] = o
+        end
+        o.qty = o.qty + used
+        return n - used
+    end
     local function buy(id, n, source, unit)
         local b = buyIdx[id]
         if not b then
@@ -233,6 +260,10 @@ function Core.CheapestPlan(itemID, qty, forceCraft)
             stock[id] = have - used
             n = n - used
             if n == 0 then return nil end
+        end
+        if depth > 0 then
+            n = fromOwned(id, n)
+            if n == 0 then return "owned" end
         end
         local cost, source = Core.UnitCost(id, depth, visiting, depth > 0, { mult = mult, minSave = minSave })
         local r = Core.Recipe(id)
@@ -272,7 +303,7 @@ function Core.CheapestPlan(itemID, qty, forceCraft)
     if vendor and (finished == nil or vendor < finished) then finished = vendor end
     local craft = Core.CraftCost(itemID)
     return { id = itemID, qty = qty, method = method, total = total, partial = partial,
-        buys = buys, crafts = crafts, missing = missing,
+        buys = buys, crafts = crafts, missing = missing, owned = owned,
         buyFinished = finished and finished * qty or nil, craftAll = craft and craft * qty or nil }
 end
 
@@ -303,6 +334,18 @@ function Core.SearchIDs(itemID, withReagents)
     if Core.QuestRecipe(itemID) then walk(itemID, 0); return out end
     add(itemID)
     if withReagents ~= false then walk(itemID, 0) end
+    return out
+end
+
+-- Search IDs minus the reagents the player already owns in full (author, 2026-12-13): an ID
+-- with no quantity in qtyMap that is not a finished item searched for itself is covered by
+-- owned items (or is a reagent of an owned intermediate), so there is nothing to buy.
+function Core.DropOwned(ids, qtyMap)
+    if not qtyMap then return ids end
+    local out = {}
+    for _, id in ipairs(ids) do
+        if qtyMap[id] then out[#out + 1] = id end
+    end
     return out
 end
 
@@ -434,11 +477,11 @@ function Core.SearchTerms(ids)
     return terms, missing
 end
 
--- Quantity wanted for a list entry: what is missing in bags for its wanted quantity, else the
--- wanted quantity, else 1.
+-- Quantity wanted for a list entry: what is missing (bags, bank, mailbox) for its wanted
+-- quantity, else the wanted quantity, else 1.
 function Core.DefaultQty(entry)
     local want = Core.WantOf(entry)
-    local missing = want - (tonumber(Env("ItemCount", entry and entry.id)) or 0)
+    local missing = want - (tonumber(Env("OwnedCount", entry and entry.id)) or 0)
     if missing > 0 then return missing end
     if want > 0 then return want end
     return 1
@@ -448,14 +491,15 @@ end
 -- results must offer to buy what the craft needs). itemID itself: qty; its reagents, when
 -- withReagents: what crafting qty needs (Core.CheapestPlan with the finished item crafted;
 -- bought items at their total, crafted intermediates at the quantity crafted). Items left out
--- get no quantity. into: optional map to add to (list searches).
-function Core.SearchQuantities(itemID, qty, withReagents, into)
+-- get no quantity. into: optional map to add to (list searches). pool: owned counts shared
+-- by the plans of one search (see Core.CheapestPlan); owned reagents are not searched for.
+function Core.SearchQuantities(itemID, qty, withReagents, into, pool)
     local out = into or {}
     qty = math.max(1, math.floor(tonumber(qty) or 1))
     local quest = Core.QuestRecipe(itemID) ~= nil
     if not quest then out[itemID] = (out[itemID] or 0) + qty end
     if (withReagents ~= false or quest) and Core.Recipe(itemID) then
-        local p = Core.CheapestPlan(itemID, qty, true)
+        local p = Core.CheapestPlan(itemID, qty, true, pool)
         for _, b in ipairs(p.buys) do
             if b.id ~= itemID then out[b.id] = (out[b.id] or 0) + b.qty end
         end
@@ -468,9 +512,9 @@ end
 
 -- each: quantity per entry (1 for the AH panel's "Search all"); nil = what is missing in bags
 function Core.SearchQuantitiesForList(list, withReagents, each)
-    local out = {}
+    local out, pool = {}, {}
     for _, e in ipairs(Core.AHEntries(list)) do
-        Core.SearchQuantities(e.id, each or Core.DefaultQty(e), withReagents, out)
+        Core.SearchQuantities(e.id, each or Core.DefaultQty(e), withReagents, out, pool)
     end
     return out
 end

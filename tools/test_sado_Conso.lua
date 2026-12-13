@@ -95,10 +95,13 @@ ChatFontNormal = {}
 StaticPopupDialogs = {}
 function StaticPopup_Show() return {} end
 function tinsert(t, v) table.insert(t, v) end
-function hooksecurefunc() end
+HOOKS = {}
+function hooksecurefunc(t, name, fn) if type(t) == "table" then HOOKS[name] = fn end end
 function print(...) local t = {} for i = 1, select("#", ...) do t[#t + 1] = tostring(select(i, ...)) end W.prints[#W.prints + 1] = table.concat(t, " ") end
 function GetLocale() return "enUS" end
 function GetTime() return W.time end
+function GetInboxNumItems() return 0 end
+function GetInboxItem() return nil end
 function time() return W.time end
 function date() return "2026-12-07" end
 function InCombatLockdown() return W.combat end
@@ -128,7 +131,7 @@ C_Timer = {
 C_Item = {
     GetItemNameByID = function(id) return "Item" .. id end,
     RequestLoadItemDataByID = function() end,
-    GetItemCount = function(id) return W.bags[id] or 0 end,
+    GetItemCount = function(id, bank) return (W.bags[id] or 0) + (bank and W.bank and W.bank[id] or 0) end,
     GetItemIconByID = function() return 134400 end,
     GetItemQualityByID = function() return 1 end,
     GetItemSpell = function(id) return "Use", 1000000 + id end,
@@ -311,6 +314,124 @@ eq(pl.method, "craft", "plan: unknown prices still show the recipe")
 pl = Core.CheapestPlan(700, 1)
 ok(pl ~= nil and #pl.missing == 1, "plan: cycle guarded")
 eq(Core.CheapestPlan(100, 0).qty, 1, "plan: qty at least 1")
+
+-- owned items: bags + bank + mailbox + AH purchases on their way (author, 2026-12-13)
+do
+    local St = NS.Stock
+    -- character DB not loaded yet at this point of the tests: a stand-in
+    local savedCharDB = NS.Main.CharDB
+    local cdb = { stock = { mail = {}, pending = {} } }
+    NS.Main.CharDB = function() return cdb end
+    W.bank = {}
+    W.ahPrices = { [100] = 5000, [200] = 1000 }
+    W.bags[200] = 4
+    pl = Core.CheapestPlan(100, 2)
+    eq(pl.buys[1].id, 200, "owned: herbs still bought"); eq(pl.buys[1].qty, 2, "owned: 6 needed - 4 in bags = 2")
+    eq(#pl.owned, 1, "owned: listed"); eq(pl.owned[1].id, 200, "owned: herb"); eq(pl.owned[1].qty, 4, "owned: 4 used")
+    eq(pl.total, 2 * 1000 + 2 * 500, "owned: total only counts what is bought")
+    W.bags[200], W.bank[200], cdb.stock.mail[200] = 1, 2, 1
+    cdb.stock.pending = { { id = 200, n = 1, t = W.time } }
+    local c = St.Count(200)
+    eq(c.bags, 1, "count: bags"); eq(c.bank, 2, "count: bank"); eq(c.mail, 1, "count: mail")
+    eq(c.pending, 1, "count: AH purchase on its way"); eq(c.total, 5, "count: total")
+    eq(NS.Env.OwnedCount(200), 5, "env owned count")
+    pl = Core.CheapestPlan(100, 2)
+    eq(pl.buys[1].qty, 1, "owned: bags + bank + mail + purchase deducted")
+    W.bags[200], W.bank[200], cdb.stock.mail[200], cdb.stock.pending = 9, nil, nil, {}
+    pl = Core.CheapestPlan(100, 2)
+    eq(#pl.buys, 1, "owned: herbs all owned, only the vial left"); eq(pl.buys[1].id, 300, "owned: vial")
+    eq(pl.owned[1].qty, 6, "owned: only what is needed is taken")
+    W.bags[200] = nil
+    -- the finished item itself is not deducted
+    W.bags[100] = 5
+    pl = Core.CheapestPlan(100, 2)
+    eq(pl.crafts[1].crafts, 2, "owned: finished item not deducted"); eq(#pl.owned, 0, "owned: nothing listed")
+    W.bags[100] = nil
+    -- owned intermediate: no craft and none of its reagents
+    W.ahPrices = { [500] = 900, [600] = 100 }
+    W.bags[500] = 4
+    pl = Core.CheapestPlan(400, 3)
+    eq(#pl.crafts, 1, "owned intermediate: only the finished item is crafted")
+    for _, b in ipairs(pl.buys) do ok(b.id ~= 600 and b.id ~= 500, "owned intermediate: nothing bought for it") end
+    eq(pl.owned[1].id, 500, "owned intermediate listed"); eq(pl.owned[1].qty, 4, "owned intermediate: 4")
+    W.bags[500] = nil
+    -- a pool shared by several plans counts one stack once
+    W.ahPrices = { [100] = 5000, [200] = 1000 }
+    W.bags[200] = 4
+    local pool = {}
+    pl = Core.CheapestPlan(100, 1, false, pool)
+    eq(pl.owned[1].qty, 3, "pool: first plan takes 3")
+    pl = Core.CheapestPlan(100, 1, false, pool)
+    eq(pl.owned[1].qty, 1, "pool: second plan takes the last one"); eq(pl.buys[1].qty, 2, "pool: buys the rest")
+    -- AH search: owned reagents get no quantity and are left out
+    W.bags[200] = 6
+    local q = Core.SearchQuantities(100, 2, true)
+    eq(q[200], nil, "search: owned herbs not searched for"); eq(q[100], 2, "search: finished item kept")
+    eq(table.concat(Core.DropOwned({ 100, 200 }, q), ","), "100", "search: owned reagent dropped")
+    eq(table.concat(Core.DropOwned({ 100, 200 }, nil), ","), "100,200", "search: no quantities, nothing dropped")
+    W.bags[200] = 2
+    q = Core.SearchQuantities(100, 2, true)
+    eq(q[200], 4, "search: quantity minus owned")
+    W.bags[200] = nil
+    -- default quantity of a list entry: bank and mail count too
+    W.bank[100] = 3
+    eq(Core.DefaultQty({ id = 100, qty = 5 }), 2, "default qty: bank deducted")
+    W.bank[100] = nil
+    -- pure helpers
+    local inbox = { { { 200, 3 }, { 300, 1 } }, { { 200, 2 } } }
+    local mc = St.MailCounts(2, function(i, a)
+        local it = inbox[i][a]
+        if it then return "x", it[1], 1, it[2] end
+    end, 16)
+    eq(mc[200], 5, "mail counts: summed"); eq(mc[300], 1, "mail counts: second item")
+    eq(#St.PruneAfterSnapshot({ { id = 1, n = 1, t = 100 }, { id = 2, n = 1, t = 198 } }, 200), 1, "snapshot keeps recent purchases")
+    eq(#St.PruneOld({ { id = 1, n = 1, t = 0 }, { id = 2, n = 1, t = 40 * 86400 } }, 40 * 86400 + 1), 1, "old purchases dropped")
+    eq(St.PendingCount({ { id = 1, n = 2 }, { id = 1, n = 3 }, { id = 2, n = 9 } }, 1), 5, "pending count")
+    -- mailbox snapshot from events
+    local savedNum, savedItem = GetInboxNumItems, GetInboxItem
+    GetInboxNumItems = function() return 2 end
+    GetInboxItem = function(i, a) local it = inbox[i][a]; if it then return "x", it[1], 1, it[2] end end
+    fire("MAIL_INBOX_UPDATE")
+    eq(cdb.stock.mail[200], nil, "mail: not read while the mailbox is closed")
+    fire("MAIL_SHOW"); fire("MAIL_INBOX_UPDATE")
+    eq(cdb.stock.mail[200], 5, "mail: snapshot taken")
+    fire("MAIL_CLOSED")
+    inbox = { {}, {} }; fire("MAIL_INBOX_UPDATE")
+    eq(cdb.stock.mail[200], 5, "mail: snapshot kept once closed")
+    -- AH purchases
+    local itemResults = { { auctionID = 77, quantity = 2 } }
+    C_AuctionHouse = {
+        ConfirmCommoditiesPurchase = function() end, PlaceBid = function() end,
+        GetNumItemSearchResults = function() return #itemResults end,
+        GetItemSearchResultInfo = function(_, i) return itemResults[i] end,
+    }
+    St.Hook()
+    ok(HOOKS.ConfirmCommoditiesPurchase ~= nil and HOOKS.PlaceBid ~= nil, "AH purchase hooks")
+    cdb.stock.pending = {}
+    HOOKS.ConfirmCommoditiesPurchase(200, 3)
+    fire("COMMODITY_PURCHASE_FAILED"); fire("COMMODITY_PURCHASE_SUCCEEDED")
+    eq(St.Count(200).pending, 0, "commodity: failed purchase not counted")
+    HOOKS.ConfirmCommoditiesPurchase(200, 3); fire("COMMODITY_PURCHASE_SUCCEEDED")
+    eq(St.Count(200).pending, 3, "commodity: purchase counted until the mailbox is read")
+    fire("ITEM_SEARCH_RESULTS_UPDATED", { itemID = 300 })
+    HOOKS.PlaceBid(78, 100); fire("AUCTION_HOUSE_PURCHASE_COMPLETED", 78)
+    eq(St.Count(300).pending, 0, "item: unknown auction not counted")
+    HOOKS.PlaceBid(77, 100); fire("AUCTION_HOUSE_PURCHASE_COMPLETED", 77)
+    eq(St.Count(300).pending, 2, "item: buyout counted")
+    W.time = W.time + 10
+    fire("MAIL_SHOW"); fire("MAIL_INBOX_UPDATE"); fire("MAIL_CLOSED")
+    eq(#cdb.stock.pending, 0, "purchases in the mailbox snapshot are not counted twice")
+    -- tooltip line only when something is outside the bags
+    local tt = { lines = {}, AddLine = function(self, t) self.lines[#self.lines + 1] = t end }
+    W.bags[200] = 2; cdb.stock.mail = {}
+    St.AddTooltip(tt, 200); eq(#tt.lines, 0, "tooltip: bags only, no line")
+    W.bank[200] = 3
+    St.AddTooltip(tt, 200); eq(tt.lines[1], "Owned: 5 (bags 2, bank 3)", "tooltip: owned line")
+    W.bags[200], W.bank, C_AuctionHouse = nil, nil, nil
+    NS.Main.CharDB = savedCharDB
+    GetInboxNumItems, GetInboxItem = savedNum, savedItem
+    ok(io.open(ROOT .. "/sado_Conso_Camelot.toc"):read("*a"):find("sado_Conso_Stock.lua", 1, true), "Camelot toc loads the stock file")
+end
 NS.Data = realData
 NS.Env.VendorPrice = function(id) return NS.Main.DB() and NS.Main.DB().vendor[id] or nil end
 

@@ -6,7 +6,8 @@
 -- Core.CheapestPlan. Prices come from Auctionator's last scan, so the window refreshes when
 -- Auctionator's database changes (the search that was just started updates it).
 -- Quantity: 1 by default, editable in the window (clicking a line then searches the
--- quantities for that many).
+-- quantities for that many). Reagents the player owns (bags, bank, mailbox, AH purchases on
+-- their way) are taken first and listed under "Already owned".
 
 local _, NS = ...
 local Core, L = NS.Core, NS.L
@@ -53,6 +54,7 @@ local function Line(i)
         if not self.itemID then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetItemByID(self.itemID)
+        if NS.Stock then NS.Stock.AddTooltip(GameTooltip, self.itemID) end
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine(L.PLAN_CLICK, 0.5, 0.5, 0.5, true)
         GameTooltip:Show()
@@ -128,6 +130,14 @@ function Plan.Refresh()
             local right = b.total and (Core.Money(b.total, true) .. " " .. src)
                 or ("|cffff5555" .. L.TIP_NOPRICE .. "|r")
             add("item", b.qty .. "x " .. NS.ItemLabel(b.id), right, b.id, b.qty)
+        end
+    end
+    -- reagents taken from what the player owns (author, 2026-12-13)
+    if #p.owned > 0 then
+        add("text", " ", "")
+        add("head", L.PLAN_OWNED, "")
+        for _, o in ipairs(p.owned) do
+            add("item", o.qty .. "x " .. NS.ItemLabel(o.id), "|cff33ff33" .. L.PLAN_OWNED_SRC .. "|r", o.id, o.qty)
         end
     end
     -- crafts, reagents first

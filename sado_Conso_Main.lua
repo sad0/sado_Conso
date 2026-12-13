@@ -13,7 +13,7 @@ local ADDON, NS = ...
 local Core, L = NS.Core, NS.L
 local M = {}
 NS.Main = M
-M.VERSION = "1.12.3"
+M.VERSION = "1.13.0"
 M.CALLER = "sado_Conso"
 
 local DB, CDB
@@ -617,6 +617,10 @@ SlashCmdList.SADOCONSO = function(msg)
     elseif msg == "reset" then
         CDB.bar.point = nil
         if NS.Bar then NS.Bar.Rebuild() end
+    elseif msg:match("^stock") then
+        -- /sconso stock <itemID or item link>: bags, bank, mailbox, AH purchases on their way
+        local id = tonumber(msg:match("item:(%d+)") or msg:match("^stock%s+(%d+)"))
+        if id and NS.Stock then NS.Stock.Report(id) else NS.Print(L.STOCK_USAGE) end
     elseif msg == "debug" then
         local l = M.ActiveList()
         NS.Print(string.format("v%s list=%s entries=%d spec=%s vendorPrices=%d",

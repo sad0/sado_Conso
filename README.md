@@ -49,6 +49,7 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 - La fenêtre **Cheapest way** à côté montre la façon la moins chère de l'obtenir : quoi acheter, où (HV ou marchand), quoi crafter. La quantité se change dedans.
 - Les composants craftés (par exemple Stonescale Oil pour le Flask of the Titans) sont achetés, sauf si les crafter fait gagner au moins 5 % du coût total (réglable).
 - Les buffs des Blasted Lands (R.O.I.D.S., Ground Scorpok Assay, Cerebral Cortex Compound, Lung Juice Cocktail, Gizzard Gum) sont dans le panneau : un clic cherche les objets à rapporter pour la quête (Snickerfang Jowl, Scorpok Pincer...), avec les quantités, et Cheapest way donne le coût de la quête.
+- Ce que tu as déjà est déduit : les composants dans tes sacs, ta banque et ton courrier (le dernier relevé de ta boîte aux lettres, plus ce que tu viens d'acheter à l'HV et qui t'y attend) ne sont plus à acheter. Cheapest way les liste sous « Déjà possédé », et la recherche ne demande que le reste.
 - Les objets qui ne s'achètent pas à l'HV (bijoux liés quand ramassés, récompenses de quête...) restent dans la barre mais pas dans le panneau HV (colonne « HV » de l'éditeur).
 
 ![Panneau HV, recherche Auctionator et Cheapest way](screenshots/ah.png)
@@ -67,7 +68,7 @@ Le catalogue est rangé **par slot de cumul** : les objets d'un même slot ne se
 
 ### Commandes
 
-`/sconso` éditeur · `/sconso setup` assistant · `/sconso bar` afficher/cacher la barre · `/sconso lock` / `unlock` · `/sconso ah` panneau HV · `/sconso reset` replacer la barre
+`/sconso` éditeur · `/sconso setup` assistant · `/sconso bar` afficher/cacher la barre · `/sconso lock` / `unlock` · `/sconso ah` panneau HV · `/sconso reset` replacer la barre · `/sconso stock <objet>` d'où vient ton compte (sacs, banque, courrier)
 
 ## Il manque un objet ?
 
@@ -123,6 +124,7 @@ When the AH opens, a panel appears on its right (you can drag it; it comes back 
 - The **Cheapest way** window next to it shows the cheapest way to get the item: what to buy, where (AH or vendor), and what to craft. Change the quantity there.
 - Crafted reagents (for example Stonescale Oil for Flask of the Titans) are bought, unless crafting them saves at least 5% of the total cost (setting).
 - Blasted Lands buffs (R.O.I.D.S., Ground Scorpok Assay, Cerebral Cortex Compound, Lung Juice Cocktail, Gizzard Gum) are in the panel: a click searches the items the quest asks for (Snickerfang Jowl, Scorpok Pincer...), with the quantities, and Cheapest way gives the cost of the quest.
+- What you already own is deducted: reagents in your bags, bank and mailbox (the last time you opened it, plus what you just bought at the AH and is waiting there) are no longer to buy. Cheapest way lists them under "Already owned", and the search only asks for the rest.
 - Items you cannot buy at the AH (bind-on-pickup trinkets, quest rewards...) stay on the bar but not in the AH panel ("AH" column in the editor).
 
 ![AH panel, Auctionator search and Cheapest way](screenshots/ah.png)
@@ -141,7 +143,7 @@ When the AH opens, a panel appears on its right (you can drag it; it comes back 
 
 ### Commands
 
-`/sconso` editor · `/sconso setup` wizard · `/sconso bar` show/hide the bar · `/sconso lock` / `unlock` · `/sconso ah` AH panel · `/sconso reset` reset the bar position
+`/sconso` editor · `/sconso setup` wizard · `/sconso bar` show/hide the bar · `/sconso lock` / `unlock` · `/sconso ah` AH panel · `/sconso reset` reset the bar position · `/sconso stock <item>` where your count comes from (bags, bank, mail)
 
 ## Missing an item?
 

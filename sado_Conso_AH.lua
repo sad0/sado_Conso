@@ -64,13 +64,17 @@ local function RunSearch(ids, qtyMap)
 end
 
 -- qty: how many of itemID are wanted (default 1); reagents get what crafting them needs
+-- reagents the player already owns in full are left out (Core.DropOwned)
 function AH.SearchItem(itemID, withReagents, qty)
-    RunSearch(Core.SearchIDs(itemID, withReagents), Core.SearchQuantities(itemID, qty or 1, withReagents))
+    local q = Core.SearchQuantities(itemID, qty or 1, withReagents)
+    RunSearch(Core.DropOwned(Core.SearchIDs(itemID, withReagents), q), q)
 end
 
 function AH.SearchList()
     local l = NS.Main.ActiveList()
-    if l then RunSearch(Core.SearchIDsForList(l, true), Core.SearchQuantitiesForList(l, true, 1)) end
+    if not l then return end
+    local q = Core.SearchQuantitiesForList(l, true, 1)
+    RunSearch(Core.DropOwned(Core.SearchIDsForList(l, true), q), q)
 end
 
 -------------------------------------------------------------------------------
@@ -101,6 +105,7 @@ function AH.FillTooltip(tt, itemID, entry)
     if entry then
         tt:AddLine(string.format(L.TIP_IN_BAGS, NS.Env.ItemCount(itemID), Core.WantOf(entry)), 0.8, 0.8, 0.8)
     end
+    if NS.Stock then NS.Stock.AddTooltip(tt, itemID) end
     tt:AddDoubleLine(L.TIP_AH, ev.ah and Core.Money(ev.ah) or ("|cffff5555" .. L.TIP_NOPRICE .. "|r"))
     if ev.ahAge then
         tt:AddLine(ev.ahAge == 0 and L.AH_AGE_TODAY or string.format(L.AH_AGE, ev.ahAge), 0.6, 0.6, 0.6)
@@ -190,7 +195,8 @@ local function UpdateRow(r, entry)
     local id = entry.id
     r.itemID, r.entry = id, entry
     r.icon:SetTexture(NS.ItemIcon(id) or 134400)
-    local have, want = NS.Env.ItemCount(id), Core.WantOf(entry)
+    -- owned: bags + bank + mailbox + AH purchases on their way (author, 2026-12-13)
+    local have, want = NS.Env.OwnedCount(id), Core.WantOf(entry)
     r.count:SetText(want > 0 and string.format(L.AH_HAVE, have, want) or (have > 0 and have or ""))
     if want > 0 and have < want then r.count:SetTextColor(1, 0.35, 0.35) else r.count:SetTextColor(1, 1, 1) end
     -- icons always in colour at the AH, even with none in the bags (author, 2026-12-08)
