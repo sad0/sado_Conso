@@ -131,7 +131,7 @@ C_Timer = {
 C_Item = {
     GetItemNameByID = function(id) return "Item" .. id end,
     RequestLoadItemDataByID = function() end,
-    GetItemCount = function(id, bank) return (W.bags[id] or 0) + (bank and W.bank and W.bank[id] or 0) end,
+    GetItemCount = function(id) return W.bags[id] or 0 end,
     GetItemIconByID = function() return 134400 end,
     GetItemQualityByID = function() return 1 end,
     GetItemSpell = function(id) return "Use", 1000000 + id end,
@@ -320,16 +320,15 @@ do
     local St = NS.Stock
     -- character DB not loaded yet at this point of the tests: a stand-in
     local savedCharDB = NS.Main.CharDB
-    local cdb = { stock = { mail = {}, pending = {} } }
+    local cdb = { stock = { mail = {}, bank = {}, pending = {} } }
     NS.Main.CharDB = function() return cdb end
-    W.bank = {}
     W.ahPrices = { [100] = 5000, [200] = 1000 }
     W.bags[200] = 4
     pl = Core.CheapestPlan(100, 2)
     eq(pl.buys[1].id, 200, "owned: herbs still bought"); eq(pl.buys[1].qty, 2, "owned: 6 needed - 4 in bags = 2")
     eq(#pl.owned, 1, "owned: listed"); eq(pl.owned[1].id, 200, "owned: herb"); eq(pl.owned[1].qty, 4, "owned: 4 used")
     eq(pl.total, 2 * 1000 + 2 * 500, "owned: total only counts what is bought")
-    W.bags[200], W.bank[200], cdb.stock.mail[200] = 1, 2, 1
+    W.bags[200], cdb.stock.bank[200], cdb.stock.mail[200] = 1, 2, 1
     cdb.stock.pending = { { id = 200, n = 1, t = W.time } }
     local c = St.Count(200)
     eq(c.bags, 1, "count: bags"); eq(c.bank, 2, "count: bank"); eq(c.mail, 1, "count: mail")
@@ -337,7 +336,7 @@ do
     eq(NS.Env.OwnedCount(200), 5, "env owned count")
     pl = Core.CheapestPlan(100, 2)
     eq(pl.buys[1].qty, 1, "owned: bags + bank + mail + purchase deducted")
-    W.bags[200], W.bank[200], cdb.stock.mail[200], cdb.stock.pending = 9, nil, nil, {}
+    W.bags[200], cdb.stock.bank[200], cdb.stock.mail[200], cdb.stock.pending = 9, nil, nil, {}
     pl = Core.CheapestPlan(100, 2)
     eq(#pl.buys, 1, "owned: herbs all owned, only the vial left"); eq(pl.buys[1].id, 300, "owned: vial")
     eq(pl.owned[1].qty, 6, "owned: only what is needed is taken")
@@ -374,9 +373,35 @@ do
     eq(q[200], 4, "search: quantity minus owned")
     W.bags[200] = nil
     -- default quantity of a list entry: bank and mail count too
-    W.bank[100] = 3
+    cdb.stock.bank[100] = 3
     eq(Core.DefaultQty({ id = 100, qty = 5 }), 2, "default qty: bank deducted")
-    W.bank[100] = nil
+    cdb.stock.bank[100] = nil
+    -- bank cache: containers from Enum.BagIndex, snapshot while the bank is open
+    local bc = St.BankContainers({ Backpack = 0, Bag_1 = 1, ReagentBag = 5, Bank = -1, Reagentbank = -3,
+        CharacterBankTab_1 = 6, AccountBankTab_1 = 12 })
+    eq(table.concat(bc, ","), "-3,-1,6,12", "bank containers from the enum")
+    eq(table.concat(St.BankContainers(nil), ","), "-3,-1,6,7,8,9,10,11,12", "bank containers without the enum")
+    local bankBags = { [-1] = { { itemID = 200, stackCount = 5 }, false, { itemID = 300 } }, [6] = { { itemID = 200, stackCount = 2 } } }
+    local savedC = C_Container
+    C_Container = {
+        GetContainerNumSlots = function(b) return bankBags[b] and #bankBags[b] or 0 end,
+        GetContainerItemInfo = function(b, i) local x = bankBags[b][i]; return x or nil end,
+    }
+    local cc = St.ContainerCounts({ -1, 6, 7 }, C_Container.GetContainerNumSlots, C_Container.GetContainerItemInfo)
+    eq(cc[200], 7, "container counts summed"); eq(cc[300], 1, "stack count defaults to 1")
+    local savedEnum = Enum
+    Enum = { BagIndex = { Bank = -1, CharacterBankTab_1 = 6 } }
+    fire("PLAYERBANKSLOTS_CHANGED")
+    eq(cdb.stock.bank[200], nil, "bank: not read while closed")
+    fire("BANKFRAME_OPENED")
+    eq(cdb.stock.bank[200], 7, "bank: snapshot at opening")
+    bankBags[6] = {}; fire("BAG_UPDATE_DELAYED")
+    eq(cdb.stock.bank[200], 5, "bank: follows moves while open")
+    fire("BANKFRAME_CLOSED"); bankBags[-1] = {}; fire("BAG_UPDATE_DELAYED")
+    eq(cdb.stock.bank[200], 5, "bank: snapshot kept once closed")
+    eq(St.Count(200).bank, 5, "count: bank from the cache")
+    C_Container, Enum = savedC, savedEnum
+    cdb.stock.bank = {}
     -- pure helpers
     local inbox = { { { 200, 3 }, { 300, 1 } }, { { 200, 2 } } }
     local mc = St.MailCounts(2, function(i, a)
@@ -425,9 +450,9 @@ do
     local tt = { lines = {}, AddLine = function(self, t) self.lines[#self.lines + 1] = t end }
     W.bags[200] = 2; cdb.stock.mail = {}
     St.AddTooltip(tt, 200); eq(#tt.lines, 0, "tooltip: bags only, no line")
-    W.bank[200] = 3
+    cdb.stock.bank[200] = 3
     St.AddTooltip(tt, 200); eq(tt.lines[1], "Owned: 5 (bags 2, bank 3)", "tooltip: owned line")
-    W.bags[200], W.bank, C_AuctionHouse = nil, nil, nil
+    W.bags[200], C_AuctionHouse = nil, nil
     NS.Main.CharDB = savedCharDB
     GetInboxNumItems, GetInboxItem = savedNum, savedItem
     ok(io.open(ROOT .. "/sado_Conso_Camelot.toc"):read("*a"):find("sado_Conso_Stock.lua", 1, true), "Camelot toc loads the stock file")

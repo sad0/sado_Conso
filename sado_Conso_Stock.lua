@@ -2,12 +2,12 @@
 -- What the player owns (author, 2026-12-13, asked by a guild member): bags + bank + mailbox +
 -- AH purchases on their way to the mailbox. The "Cheapest way" window and the AH searches take
 -- the reagents from it before buying anything (Core.CheapestPlan).
--- Bags and bank: C_Item.GetItemCount (bank included). Mailbox: the client only knows it while
--- the mailbox is open, so the last snapshot is kept per character (no date shown, author's
--- choice). AH purchases: an item bought at the AH goes to the mailbox; until the next mailbox
+-- Bags: C_Item.GetItemCount. Bank and mailbox (author, 2026-12-13): cached per character,
+-- read every time the bank / mailbox is open (the client only knows them then); the last
+-- snapshot is used, no date shown. AH purchases: an item bought at the AH goes to the mailbox; until the next mailbox
 -- snapshot it is counted from the purchase itself (commodity: ConfirmCommoditiesPurchase then
 -- COMMODITY_PURCHASE_SUCCEEDED; item: PlaceBid then AUCTION_HOUSE_PURCHASE_COMPLETED).
--- Per character data: sado_ConsoCharDB.stock = { mail = { [itemID] = n },
+-- Per character data: sado_ConsoCharDB.stock = { mail = { [itemID] = n }, bank = { [itemID] = n },
 --   pending = { { id = itemID, n = count, t = time() }, ... } }
 
 local _, NS = ...
@@ -26,6 +26,7 @@ local function DB()
     if not c then return nil end
     c.stock = c.stock or {}
     c.stock.mail = c.stock.mail or {}
+    c.stock.bank = c.stock.bank or {}
     c.stock.pending = c.stock.pending or {}
     return c.stock
 end
@@ -74,24 +75,56 @@ function Stock.PendingCount(pending, id)
     return n
 end
 
+-- Bank container IDs: every Enum.BagIndex entry naming a bank (bank, bank bags, reagent bank,
+-- character / account bank tabs, whatever this client has); without the enum, the classic
+-- layout: main bank -1, reagent bank -3, bank bags after the bags and the reagent bag.
+function Stock.BankContainers(bagIndex)
+    local out, seen = {}, {}
+    local function add(v) if type(v) == "number" and not seen[v] then seen[v] = true; out[#out + 1] = v end end
+    if type(bagIndex) == "table" then
+        for k, v in pairs(bagIndex) do
+            if type(k) == "string" and k:lower():find("bank") then add(v) end
+        end
+    end
+    if #out == 0 then
+        add(-1); add(-3)
+        for b = 6, 12 do add(b) end
+    end
+    table.sort(out)
+    return out
+end
+
+-- Counts in containers: numSlots(bag) -> n, slotInfo(bag, slot) -> { itemID, stackCount }
+function Stock.ContainerCounts(bags, numSlots, slotInfo)
+    local out = {}
+    for _, bag in ipairs(bags) do
+        local okN, n = pcall(numSlots, bag)
+        for slot = 1, (okN and tonumber(n)) or 0 do
+            local ok, info = pcall(slotInfo, bag, slot)
+            if ok and type(info) == "table" and info.itemID then
+                local c = tonumber(info.stackCount) or 1
+                out[info.itemID] = (out[info.itemID] or 0) + c
+            end
+        end
+    end
+    return out
+end
+
 -------------------------------------------------------------------------------
 -- Counts
 -------------------------------------------------------------------------------
-local function ItemCount(id, bank)
+local function ItemCount(id)
     local fn = (C_Item and C_Item.GetItemCount) or rawget(_G, "GetItemCount")
     if not fn then return 0 end
-    -- includeBank, includeUses, includeReagentBank, includeAccountBank (extra ones ignored by
-    -- clients that do not have them)
-    local ok, n
-    if bank then ok, n = pcall(fn, id, true, false, true, true) else ok, n = pcall(fn, id, false, false) end
+    local ok, n = pcall(fn, id, false, false)
     return ok and tonumber(n) or 0
 end
 
 -- { bags, bank, mail, pending, total }
 function Stock.Count(id)
     local db = DB()
-    local bags = ItemCount(id, false)
-    local bank = math.max(0, ItemCount(id, true) - bags)
+    local bags = ItemCount(id)
+    local bank = db and tonumber(db.bank[id]) or 0
     local mail = db and tonumber(db.mail[id]) or 0
     local pending = db and Stock.PendingCount(db.pending, id) or 0
     return { bags = bags, bank = bank, mail = mail, pending = pending,
@@ -128,7 +161,15 @@ local function Changed()
 end
 Stock.Changed = Changed
 
-local mailOpen = false
+local mailOpen, bankOpen = false, false
+
+function Stock.ScanBank()
+    local db = DB()
+    if not db or not C_Container or not C_Container.GetContainerNumSlots then return end
+    db.bank = Stock.ContainerCounts(Stock.BankContainers(Enum and Enum.BagIndex),
+        C_Container.GetContainerNumSlots, C_Container.GetContainerItemInfo)
+    Changed()
+end
 
 function Stock.ScanMail()
     local db = DB()
@@ -189,7 +230,8 @@ local f = CreateFrame("Frame")
 -- some events may be missing on a client: registering one it does not know raises an error
 for _, e in ipairs({ "PLAYER_LOGIN", "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED",
     "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED",
-    "AUCTION_HOUSE_PURCHASE_COMPLETED", "ITEM_SEARCH_RESULTS_UPDATED", "BAG_UPDATE_DELAYED" }) do
+    "AUCTION_HOUSE_PURCHASE_COMPLETED", "ITEM_SEARCH_RESULTS_UPDATED", "BAG_UPDATE_DELAYED",
+    "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "PLAYERREAGENTBANKSLOTS_CHANGED" }) do
     pcall(f.RegisterEvent, f, e)
 end
 f:SetScript("OnEvent", function(_, event, arg1)
@@ -214,8 +256,18 @@ f:SetScript("OnEvent", function(_, event, arg1)
         if b then bids[arg1] = nil; Stock.AddPending(b.id, b.n) end
     elseif event == "ITEM_SEARCH_RESULTS_UPDATED" then
         if type(arg1) == "table" and arg1.itemID then lastItemKey = arg1 end
+    elseif event == "BANKFRAME_OPENED" then
+        bankOpen = true
+        Stock.ScanBank()
+    elseif event == "BANKFRAME_CLOSED" then
+        -- no scan here: the bank may read as empty once closed
+        bankOpen = false
+    elseif event == "PLAYERBANKSLOTS_CHANGED" or event == "PLAYERREAGENTBANKSLOTS_CHANGED" then
+        if bankOpen then Stock.ScanBank() end
     elseif event == "BAG_UPDATE_DELAYED" then
-        -- items taken from the mailbox or the bank: the plan follows
+        -- items moved to / from the bank while it is open
+        if bankOpen then Stock.ScanBank(); return end
+        -- items taken from the mailbox: the plan follows
         if NS.Plan and NS.Plan.IsShown and NS.Plan.IsShown() then Changed() end
     end
 end)
