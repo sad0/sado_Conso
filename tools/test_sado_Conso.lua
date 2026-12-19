@@ -1508,6 +1508,29 @@ end
 for k in pairs(NS.L_EN) do ok(NS.L_FR[k] ~= nil, "EN key has a French text: " .. k) end
 
 -- French locale has every key the English one has
+-- lower ranks in the catalog (author, 2026-12-19: "Iron Grenade and the other cheaper versions")
+do
+    local function ce(id) return Core.CatalogEntry(id) end
+    ok(ce(4390) ~= nil and ce(4390).cat == "explosive", "Iron Grenade in the catalog")
+    local r = Core.Recipe(4390)
+    ok(r ~= nil and (r.n or 1) == 3, "Iron Grenade: crafted, 3 per craft")
+    ok(ce(260803) ~= nil and ce(6714) ~= nil, "EZ-Thro versions in the catalog")
+    eq(ce(8949) and ce(8949).slot, "agi", "Elixir of Agility in the Agility slot")
+    eq(ce(3826) and ce(3826).slot, "hp5", "Troll's Blood Elixir in the regen slot")
+    eq(ce(2454) and ce(2454).slot, "str", "Elixir of Minor Strength in the Strength slot")
+    eq(ce(2871) and ce(2871).cat, "weapon", "Heavy Sharpening Stone")
+    eq(ce(12212) and ce(12212).slot, "wellfed", "Jungle Stew is Well Fed")
+    eq(ce(250947), nil, "recipe without a known source left out (Greater Mender's Potion)")
+    eq(ce(238637), nil, "Prowler Steak left out")
+    eq(ce(4593), nil, "fishing food left out")
+    eq(ce(285275), nil, "bomb satchels (equipment) left out")
+    eq(ce(1710) and ce(1710).src, "drop", "Greater Healing Potion: not crafted, from drops")
+    -- presets unchanged: no lower rank in them
+    local lower = { [4390] = true, [8949] = true, [2871] = true, [12212] = true, [3826] = true }
+    for key, pr in pairs(NS.Data.Presets) do
+        for _, it in ipairs(pr.items) do ok(not lower[it[1]], "preset " .. key .. " has no lower rank " .. it[1]) end
+    end
+end
 for k in pairs(NS.L_FR) do ok(NS.L_EN[k] ~= nil, "FR key exists in EN: " .. k) end
 
 for k in pairs(GLOBAL_WRITES) do

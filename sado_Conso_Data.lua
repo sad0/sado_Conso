@@ -5,25 +5,120 @@ local _, NS = ...
 NS.Data = NS.Data or {}
 local D = NS.Data
 D.Catalog = {
+  [118] = { cat = "potion", en = "Minor Healing Potion", src = "drop", src_fr = "butin", slot = "potion" },
+  [724] = { cat = "food", en = "Goretusk Liver Pie", slot = "wellfed" },
+  [787] = { cat = "food", en = "Slitherskin Mackerel", slot = "wellfed" },
+  [858] = { cat = "potion", en = "Lesser Healing Potion", src = "drop", src_fr = "butin", slot = "potion" },
+  [929] = { cat = "potion", en = "Healing Potion", src = "drop", src_fr = "butin", slot = "potion" },
+  [1017] = { cat = "food", en = "Seasoned Wolf Kabob", slot = "wellfed" },
+  [1082] = { cat = "food", en = "Redridge Goulash", slot = "wellfed" },
+  [1710] = { cat = "potion", en = "Greater Healing Potion", src = "drop", src_fr = "butin", slot = "potion" },
+  [2454] = { cat = "elixir", en = "Elixir of Minor Strength", slot = "str" },
+  [2455] = { cat = "potion", en = "Minor Mana Potion", slot = "potion" },
+  [2456] = { cat = "potion", en = "Minor Rejuvenation Potion", slot = "potion" },
+  [2457] = { cat = "elixir", en = "Elixir of Minor Agility", slot = "agi" },
+  [2458] = { cat = "elixir", en = "Elixir of Minor Fortitude", slot = "health" },
   [2459] = { cat = "potion", en = "Swiftness Potion", slot = "potion" },
+  [2680] = { cat = "food", en = "Spiced Wolf Meat", slot = "wellfed" },
+  [2681] = { cat = "food", en = "Roasted Boar Meat", slot = "wellfed" },
+  [2682] = { cat = "food", en = "Cooked Crab Claw", slot = "wellfed" },
+  [2683] = { cat = "food", en = "Crab Cake", slot = "wellfed" },
+  [2684] = { cat = "food", en = "Coyote Steak", slot = "wellfed" },
+  [2685] = { cat = "food", en = "Succulent Pork Ribs", slot = "wellfed" },
+  [2687] = { cat = "food", en = "Dry Pork Ribs", slot = "wellfed" },
   [2820] = { cat = "gadget", en = "Nifty Stopwatch", src = "quest This Is Going to Be Hard (Badlands, 45)", src_fr = "quête « This Is Going to Be Hard » (Terres ingrates, 45)", note = "+40% run speed 10 s, 6 min cooldown on Forever.", note_fr = "+40 % de vitesse de course pendant 10 s, recharge de 6 min sur Forever.", slot = "gadget", noAH = true },
+  [2862] = { cat = "weapon", en = "Rough Sharpening Stone", slot = "weapon" },
+  [2863] = { cat = "weapon", en = "Coarse Sharpening Stone", slot = "weapon" },
+  [2871] = { cat = "weapon", en = "Heavy Sharpening Stone", slot = "weapon" },
+  [2888] = { cat = "food", en = "Beer Basted Boar Ribs", slot = "wellfed" },
+  [3220] = { cat = "food", en = "Blood Sausage", slot = "wellfed" },
+  [3239] = { cat = "weapon", en = "Rough Weightstone", slot = "weapon" },
+  [3240] = { cat = "weapon", en = "Coarse Weightstone", slot = "weapon" },
+  [3241] = { cat = "weapon", en = "Heavy Weightstone", slot = "weapon" },
+  [3382] = { cat = "elixir", en = "Minor Troll's Blood Elixir", slot = "hp5" },
+  [3383] = { cat = "elixir", en = "Elixir of Wisdom", slot = "int" },
+  [3384] = { cat = "potion", en = "Minor Magic Resistance Potion", slot = "potion" },
+  [3385] = { cat = "potion", en = "Lesser Mana Potion", slot = "potion" },
   [3387] = { cat = "potion", en = "Limited Invulnerability Potion", slot = "potion" },
+  [3388] = { cat = "elixir", en = "Lesser Troll's Blood Elixir", slot = "hp5" },
+  [3389] = { cat = "elixir", en = "Elixir of Lesser Defense", slot = "armor" },
+  [3390] = { cat = "elixir", en = "Elixir of Lesser Agility", slot = "agi" },
+  [3391] = { cat = "elixir", en = "Elixir of Ogre Strength", slot = "str" },
+  [3662] = { cat = "food", en = "Crocolisk Steak", slot = "wellfed" },
+  [3663] = { cat = "food", en = "Murloc Fin Soup", slot = "wellfed" },
+  [3664] = { cat = "food", en = "Crocolisk Gumbo", slot = "wellfed" },
+  [3665] = { cat = "food", en = "Curiously Tasty Omelet", slot = "wellfed" },
+  [3666] = { cat = "food", en = "Gooey Spider Cake", slot = "wellfed" },
+  [3726] = { cat = "food", en = "Big Bear Steak", slot = "wellfed" },
+  [3727] = { cat = "food", en = "Hot Lion Chops", slot = "wellfed" },
+  [3728] = { cat = "food", en = "Tasty Lion Steak", slot = "wellfed" },
+  [3729] = { cat = "food", en = "Soothing Turtle Bisque", slot = "wellfed" },
   [3776] = { cat = "weapon", en = "Crippling Poison II", src = "Rogue (Poisons skill)", src_fr = "Voleur (compétence Poisons)", note = "Rogue only. Classic rank ID, to confirm on Forever.", note_fr = "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.", slot = "poison" },
   [3824] = { cat = "weapon", en = "Shadow Oil", slot = "weapon" },
+  [3825] = { cat = "elixir", en = "Elixir of Lesser Fortitude", slot = "health" },
+  [3826] = { cat = "elixir", en = "Troll's Blood Elixir", slot = "hp5" },
+  [3827] = { cat = "potion", en = "Mana Potion", slot = "potion" },
   [3829] = { cat = "weapon", en = "Frost Oil", slot = "weapon" },
+  [3928] = { cat = "potion", en = "Superior Healing Potion", src = "drop", src_fr = "butin", slot = "potion" },
+  [4358] = { cat = "explosive", en = "Rough Dynamite", slot = "explosive", eng = true },
+  [4360] = { cat = "explosive", en = "Rough Copper Bomb", slot = "explosive", eng = true },
+  [4365] = { cat = "explosive", en = "Coarse Dynamite", slot = "explosive", eng = true },
+  [4366] = { cat = "explosive", en = "Target Dummy", slot = "explosive" },
+  [4370] = { cat = "explosive", en = "Large Copper Bomb", slot = "explosive", eng = true },
+  [4374] = { cat = "explosive", en = "Small Bronze Bomb", slot = "explosive", eng = true },
+  [4378] = { cat = "explosive", en = "Heavy Dynamite", slot = "explosive", eng = true },
+  [4380] = { cat = "explosive", en = "Big Bronze Bomb", slot = "explosive", eng = true },
+  [4384] = { cat = "explosive", en = "Explosive Sheep", slot = "explosive", eng = true },
+  [4390] = { cat = "explosive", en = "Iron Grenade", slot = "explosive", eng = true },
+  [4392] = { cat = "explosive", en = "Advanced Target Dummy", slot = "explosive" },
+  [4394] = { cat = "explosive", en = "Big Iron Bomb", slot = "explosive", eng = true },
+  [4395] = { cat = "explosive", en = "Goblin Land Mine", slot = "explosive", eng = true },
   [4397] = { cat = "gadget", en = "Gnomish Cloaking Device", slot = "gadget" },
+  [4457] = { cat = "food", en = "Barbecued Buzzard Wing", slot = "wellfed" },
+  [4592] = { cat = "food", en = "Longjaw Mud Snapper", slot = "wellfed" },
+  [4596] = { cat = "potion", en = "Minor Discolored Healing Potion", slot = "potion" },
   [4984] = { cat = "gadget", en = "Skull of Impending Doom", src = "drop", src_fr = "butin", slot = "gadget" },
+  [5095] = { cat = "food", en = "Rainbow Fin Albacore", slot = "wellfed" },
+  [5472] = { cat = "food", en = "Kaldorei Spider Kabob", slot = "wellfed" },
+  [5474] = { cat = "food", en = "Roasted Kodo Meat", slot = "wellfed" },
+  [5477] = { cat = "food", en = "Strider Stew", slot = "wellfed" },
+  [5479] = { cat = "food", en = "Crispy Lizard Tail", slot = "wellfed" },
+  [5480] = { cat = "food", en = "Lean Venison", slot = "wellfed" },
+  [5525] = { cat = "food", en = "Boiled Clams", slot = "wellfed" },
+  [5526] = { cat = "food", en = "Clam Chowder", slot = "wellfed" },
+  [5527] = { cat = "food", en = "Goblin Deviled Clams", slot = "wellfed" },
+  [5631] = { cat = "potion", en = "Rage Potion", slot = "potion" },
+  [5633] = { cat = "potion", en = "Great Rage Potion", slot = "potion" },
   [5634] = { cat = "potion", en = "Free Action Potion", slot = "potion" },
+  [5997] = { cat = "elixir", en = "Elixir of Minor Defense", slot = "armor" },
+  [6038] = { cat = "food", en = "Giant Clam Scorcho", slot = "wellfed" },
+  [6048] = { cat = "prot", en = "Shadow Protection Potion", slot = "potion" },
+  [6049] = { cat = "prot", en = "Fire Protection Potion", slot = "potion" },
+  [6050] = { cat = "prot", en = "Frost Protection Potion", slot = "potion" },
+  [6051] = { cat = "prot", en = "Holy Protection Potion", slot = "potion" },
+  [6052] = { cat = "prot", en = "Nature Protection Potion", slot = "potion" },
+  [6149] = { cat = "potion", en = "Greater Mana Potion", slot = "potion" },
+  [6290] = { cat = "food", en = "Brilliant Smallfish", slot = "wellfed" },
   [6373] = { cat = "elixir", en = "Elixir of Fire Power", slot = "fire" },
+  [6714] = { cat = "explosive", en = "Ez-Thro Dynamite", slot = "explosive" },
+  [6887] = { cat = "food", en = "Spotted Yellowtail", slot = "wellfed" },
+  [6888] = { cat = "food", en = "Herb Baked Egg", slot = "wellfed" },
+  [6890] = { cat = "food", en = "Smoked Bear Meat", slot = "wellfed" },
   [7189] = { cat = "gadget", en = "Goblin Rocket Boots", slot = "gadget" },
+  [7964] = { cat = "weapon", en = "Solid Sharpening Stone", slot = "weapon" },
+  [7965] = { cat = "weapon", en = "Solid Weightstone", slot = "weapon" },
+  [8364] = { cat = "food", en = "Mithril Head Trout", slot = "wellfed" },
   [8410] = { cat = "juju", en = "R.O.I.D.S.", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
   [8411] = { cat = "juju", en = "Lung Juice Cocktail", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
   [8412] = { cat = "juju", en = "Ground Scorpok Assay", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
   [8423] = { cat = "juju", en = "Cerebral Cortex Compound", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
   [8424] = { cat = "juju", en = "Gizzard Gum", src = "Blasted Lands quest", src_fr = "Quête des Terres foudroyées", slot = "blasted" },
   [8928] = { cat = "weapon", en = "Instant Poison VI", src = "Rogue (Poisons skill)", src_fr = "Voleur (compétence Poisons)", note = "Rogue only. Classic rank ID, to confirm on Forever.", note_fr = "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.", slot = "poison" },
+  [8949] = { cat = "elixir", en = "Elixir of Agility", slot = "agi" },
+  [8951] = { cat = "elixir", en = "Elixir of Defense", slot = "armor" },
   [9036] = { cat = "potion", en = "Magic Resistance Potion", slot = "potion" },
   [9088] = { cat = "elixir", en = "Gift of Arthas", slot = "arthas" },
+  [9155] = { cat = "elixir", en = "Arcane Elixir", slot = "spell" },
   [9172] = { cat = "potion", en = "Invisibility Potion", slot = "potion" },
   [9179] = { cat = "elixir", en = "Elixir of Greater Intellect", slot = "int" },
   [9186] = { cat = "weapon", en = "Mind-numbing Poison III", src = "Rogue (Poisons skill)", src_fr = "Voleur (compétence Poisons)", note = "Rogue only. Classic rank ID, to confirm on Forever.", note_fr = "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.", slot = "poison" },
@@ -32,11 +127,23 @@ D.Catalog = {
   [9224] = { cat = "potion", en = "Potion of Demon Slaying", slot = "potion" },
   [9264] = { cat = "elixir", en = "Elixir of Shadow Power", slot = "shadow" },
   [9421] = { cat = "misc", en = "Major Healthstone", src = "Warlock (Create Healthstone)", src_fr = "Démoniste (Création de pierre de soins)", slot = "rune", noAH = true },
+  [10507] = { cat = "explosive", en = "Solid Dynamite", slot = "explosive", eng = true },
+  [10514] = { cat = "explosive", en = "Mithril Frag Bomb", slot = "explosive", eng = true },
+  [10562] = { cat = "explosive", en = "Hi-Explosive Bomb", slot = "explosive", eng = true },
   [10646] = { cat = "explosive", en = "Goblin Sapper Charge", slot = "explosive", eng = true },
   [10724] = { cat = "gadget", en = "Gnomish Rocket Boots", slot = "gadget" },
   [10725] = { cat = "gadget", en = "Gnomish Battle Chicken", slot = "gadget" },
   [10922] = { cat = "weapon", en = "Wound Poison IV", src = "Rogue (Poisons skill)", src_fr = "Voleur (compétence Poisons)", note = "Rogue only. Classic rank ID, to confirm on Forever.", note_fr = "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.", slot = "poison" },
+  [12209] = { cat = "food", en = "Lean Wolf Steak", slot = "wellfed" },
+  [12210] = { cat = "food", en = "Roast Raptor", slot = "wellfed" },
+  [12212] = { cat = "food", en = "Jungle Stew", slot = "wellfed" },
+  [12213] = { cat = "food", en = "Carrion Surprise", slot = "wellfed" },
+  [12214] = { cat = "food", en = "Mystery Stew", slot = "wellfed" },
+  [12215] = { cat = "food", en = "Heavy Kodo Stew", slot = "wellfed" },
+  [12216] = { cat = "food", en = "Spiced Chili Crab", slot = "wellfed" },
   [12217] = { cat = "food", en = "Dragonbreath Chili", slot = "chili" },
+  [12218] = { cat = "food", en = "Monster Omelet", slot = "wellfed" },
+  [12224] = { cat = "food", en = "Crispy Bat Wing", slot = "wellfed" },
   [12404] = { cat = "weapon", en = "Dense Sharpening Stone", slot = "weapon" },
   [12451] = { cat = "juju", en = "Juju Power", src = "Winterspring", src_fr = "Berceau-de-l'Hiver", slot = "str", noAH = true },
   [12455] = { cat = "juju", en = "Juju Ember", src = "Winterspring", src_fr = "Berceau-de-l'Hiver", slot = "fireres", noAH = true },
@@ -67,6 +174,8 @@ D.Catalog = {
   [13513] = { cat = "flask", en = "Flask of Chromatic Resistance", slot = "flask" },
   [13603] = { cat = "misc", en = "Major Spellstone", src = "Warlock (Create Spellstone)", src_fr = "Démoniste (Création de pierre de sort)", note = "Warlock class imbue (simmed on the main hand). How it is applied on Forever is not confirmed.", note_fr = "Imprégnation de classe du démoniste (simulée sur la main droite). La façon de l'appliquer sur Forever n'est pas confirmée.", slot = "poison", noAH = true },
   [13701] = { cat = "misc", en = "Major Firestone", src = "Warlock (Create Firestone)", src_fr = "Démoniste (Création de pierre de feu)", note = "Warlock class imbue (simmed on the main hand). How it is applied on Forever is not confirmed.", note_fr = "Imprégnation de classe du démoniste (simulée sur la main droite). La façon de l'appliquer sur Forever n'est pas confirmée.", slot = "poison", noAH = true },
+  [13851] = { cat = "food", en = "Hot Wolf Ribs", slot = "wellfed" },
+  [13927] = { cat = "food", en = "Cooked Glossy Mightfish", slot = "wellfed" },
   [13928] = { cat = "food", en = "Grilled Squid", slot = "wellfed" },
   [13929] = { cat = "food", en = "Hot Smoked Bass", slot = "wellfed" },
   [13931] = { cat = "food", en = "Nightfin Soup", slot = "wellfed" },
@@ -77,70 +186,148 @@ D.Catalog = {
   [14530] = { cat = "misc", en = "Heavy Runecloth Bandage", slot = "misc", qty = 10 },
   [15993] = { cat = "explosive", en = "Thorium Grenade", slot = "explosive", eng = true },
   [15997] = { cat = "ammo", en = "Thorium Shells", slot = "ammo", qty = 1000 },
+  [16005] = { cat = "explosive", en = "Dark Iron Bomb", slot = "explosive", eng = true },
   [16022] = { cat = "gadget", en = "Arcanite Dragonling", slot = "gadget" },
   [16023] = { cat = "explosive", en = "Masterwork Target Dummy", slot = "explosive" },
+  [16040] = { cat = "explosive", en = "Arcane Bomb", slot = "explosive", eng = true },
+  [16766] = { cat = "food", en = "Undermine Clam Chowder", slot = "wellfed" },
+  [17197] = { cat = "food", en = "Gingerbread Cookie", slot = "wellfed" },
+  [17198] = { cat = "food", en = "Egg Nog", slot = "wellfed" },
+  [17222] = { cat = "food", en = "Spider Sausage", slot = "wellfed" },
   [17708] = { cat = "elixir", en = "Elixir of Frost Power", slot = "frost" },
+  [18045] = { cat = "food", en = "Tender Wolf Steak", slot = "wellfed" },
   [18253] = { cat = "potion", en = "Major Rejuvenation Potion", slot = "potion" },
   [18254] = { cat = "food", en = "Runn Tum Tuber Surprise", slot = "wellfed" },
   [18262] = { cat = "weapon", en = "Elemental Sharpening Stone", note = "Not obtainable on Forever yet: its plans drop in Molten Core in Classic; never seen at the AH (scans of 2026-12-08).", note_fr = "Pas encore obtenable sur Forever : ses plans tombent dans le Cœur du Magma sur Classic ; jamais vue à l'HV (scans du 08/12/2026).", slot = "weapon" },
   [18269] = { cat = "drink", en = "Gordok Green Grog", src = "Dire Maul tribute", src_fr = "Tribut de Hache-tripes", slot = "alcohol", noAH = true },
   [18284] = { cat = "drink", en = "Kreeg's Stout Beatdown", src = "Dire Maul tribute", src_fr = "Tribut de Hache-tripes", slot = "alcohol", noAH = true },
+  [18588] = { cat = "explosive", en = "Ez-Thro Dynamite II", slot = "explosive" },
   [18641] = { cat = "explosive", en = "Dense Dynamite", slot = "explosive", eng = true },
   [18841] = { cat = "potion", en = "Combat Mana Potion", src = "bind on pickup (source to confirm)", src_fr = "lié quand ramassé (source à confirmer)", slot = "potion", noAH = true },
   [20004] = { cat = "elixir", en = "Major Troll's Blood Elixir", slot = "hp5" },
   [20007] = { cat = "elixir", en = "Mageblood Elixir", slot = "mp5" },
   [20008] = { cat = "potion", en = "Living Action Potion", slot = "potion" },
+  [20074] = { cat = "food", en = "Heavy Crocolisk Stew", slot = "wellfed" },
   [20452] = { cat = "food", en = "Smoked Desert Dumplings", slot = "wellfed" },
   [20520] = { cat = "rune", en = "Dark Rune", src = "drop (Scholomance, Stratholme)", src_fr = "butin (Scholomance, Stratholme)", slot = "rune" },
+  [20744] = { cat = "weapon", en = "Minor Wizard Oil", slot = "weapon" },
+  [20745] = { cat = "weapon", en = "Minor Mana Oil", slot = "weapon" },
+  [20746] = { cat = "weapon", en = "Lesser Wizard Oil", slot = "weapon" },
+  [20747] = { cat = "weapon", en = "Lesser Mana Oil", slot = "weapon" },
   [20748] = { cat = "weapon", en = "Brilliant Mana Oil", slot = "weapon" },
   [20749] = { cat = "weapon", en = "Brilliant Wizard Oil", slot = "weapon" },
   [20750] = { cat = "weapon", en = "Wizard Oil", slot = "weapon" },
   [20844] = { cat = "weapon", en = "Deadly Poison V", src = "Rogue (Poisons skill)", src_fr = "Voleur (compétence Poisons)", note = "Rogue only. Classic rank ID, to confirm on Forever.", note_fr = "Voleur uniquement. ID du rang de Classic, à confirmer sur Forever.", slot = "poison" },
   [21023] = { cat = "food", en = "Dirge's Kickin' Chimaerok Chops", slot = "wellfed" },
+  [21072] = { cat = "food", en = "Smoked Sagefish", slot = "wellfed" },
   [21151] = { cat = "drink", en = "Rumsey Rum Black Label", src = "vendor / drop", src_fr = "marchand / butin", slot = "alcohol" },
+  [21217] = { cat = "food", en = "Sagefish Delight", slot = "wellfed" },
   [21546] = { cat = "elixir", en = "Elixir of Holy Power", slot = "holy" },
   [23122] = { cat = "weapon", en = "Consecrated Sharpening Stone", src = "Argent Dawn", src_fr = "Aube d'argent", slot = "weapon" },
   [23123] = { cat = "weapon", en = "Blessed Wizard Oil", src = "Argent Dawn", src_fr = "Aube d'argent", slot = "weapon" },
   [232433] = { cat = "misc", en = "Dense Runecloth Bandage", slot = "misc", qty = 10 },
+  [241650] = { cat = "potion", en = "Major Discolored Healing Potion", slot = "potion" },
   [246948] = { cat = "elixir", en = "Distilled Firewater", slot = "ap" },
+  [247239] = { cat = "potion", en = "Lesser Discolored Healing Potion", slot = "potion" },
   [247240] = { cat = "potion", en = "Discolored Healing Potion", slot = "potion" },
   [247241] = { cat = "potion", en = "Greater Discolored Healing Potion", slot = "potion" },
   [247242] = { cat = "potion", en = "Superior Discolored Healing Potion", slot = "potion" },
+  [247754] = { cat = "elixir", en = "Minor Arcane Elixir", slot = "spell" },
+  [247755] = { cat = "elixir", en = "Elixir of Minor Force", slot = "ap" },
+  [249865] = { cat = "food", en = "Peace Tea", slot = "wellfed" },
+  [249866] = { cat = "food", en = "Royal Tea", slot = "wellfed" },
+  [249867] = { cat = "food", en = "Root Tea", slot = "wellfed" },
+  [249868] = { cat = "food", en = "Triage Tea", slot = "wellfed" },
   [249869] = { cat = "food", en = "Sunny Tea", slot = "wellfed" },
   [249870] = { cat = "food", en = "Sage's Tea", slot = "wellfed" },
+  [249871] = { cat = "food", en = "Venomous Smoothie", slot = "wellfed" },
+  [249872] = { cat = "food", en = "Slimy Smoothie", slot = "wellfed" },
+  [249873] = { cat = "food", en = "Mrrggl Smrrthle", slot = "wellfed" },
+  [249874] = { cat = "food", en = "Calcified Smoothie", slot = "wellfed" },
+  [249875] = { cat = "food", en = "Spicy Smoothie", slot = "wellfed" },
   [249876] = { cat = "food", en = "Wicked Smoothie", slot = "wellfed" },
+  [250067] = { cat = "food", en = "Bat Hachee", slot = "wellfed" },
   [250068] = { cat = "food", en = "Savory Turtle Stew", slot = "wellfed" },
   [250069] = { cat = "food", en = "Flank au Poivre", slot = "wellfed" },
   [250070] = { cat = "food", en = "Bear Bruscitti", slot = "wellfed" },
   [250071] = { cat = "food", en = "Steaming Stag Steak", slot = "wellfed" },
   [250072] = { cat = "food", en = "Swiftstrike Steak", slot = "wellfed" },
+  [250073] = { cat = "food", en = "Raging Raptor Ribs", slot = "wellfed" },
+  [250074] = { cat = "food", en = "Bear Brisket", slot = "wellfed" },
   [250075] = { cat = "food", en = "Prehistoric Pulled Raptor", slot = "wellfed" },
+  [250076] = { cat = "food", en = "Raptor Rouladen", slot = "wellfed" },
+  [250077] = { cat = "food", en = "Twice-Spiced Raptor Slice", slot = "wellfed" },
+  [250078] = { cat = "food", en = "Giant Scrambled Eggs", slot = "wellfed" },
+  [250079] = { cat = "food", en = "Tasty Raptor Bites", slot = "wellfed" },
+  [250080] = { cat = "food", en = "Breakfast Omelette", slot = "wellfed" },
+  [250081] = { cat = "food", en = "Clam Linguine", slot = "wellfed" },
   [250328] = { cat = "elixir", en = "Elixir of Cunning", slot = "agi", also = { "int" } },
   [250329] = { cat = "elixir", en = "Elixir of the Phalanx", slot = "health", also = { "armor" } },
+  [250330] = { cat = "elixir", en = "Minor Cleric's Elixir", slot = "healing" },
+  [250331] = { cat = "elixir", en = "Lesser Cleric's Elixir", slot = "healing" },
+  [250332] = { cat = "elixir", en = "Cleric's Elixir", slot = "healing" },
   [250333] = { cat = "elixir", en = "Greater Cleric's Elixir", slot = "healing" },
+  [250334] = { cat = "elixir", en = "Elixir of Fortitude", slot = "health" },
   [250335] = { cat = "elixir", en = "Elixir of Greater Fortitude", slot = "health" },
   [250336] = { cat = "elixir", en = "Elixir of Wicked Regeneration", slot = "mp5", also = { "hp5" } },
   [250337] = { cat = "elixir", en = "Elixir of the Owl", note = "+2% crit: counts only once among Mongoose, Grizzly, Owl, Sages and Whale (their other stat still stacks).", note_fr = "+2 % crit : compté une seule fois entre Mongoose, Grizzly, Owl, Sages et Whale (leur autre stat se cumule).", slot = "int" },
   [250338] = { cat = "elixir", en = "Elixir of Sages", note = "+2% crit: counts only once among Mongoose, Grizzly, Owl, Sages and Whale (their other stat still stacks).", note_fr = "+2 % crit : compté une seule fois entre Mongoose, Grizzly, Owl, Sages et Whale (leur autre stat se cumule).", slot = "spirit" },
+  [250339] = { cat = "elixir", en = "Minor Mageblood Elixir", slot = "mp5" },
+  [250340] = { cat = "elixir", en = "Lesser Mageblood Elixir", slot = "mp5" },
   [250341] = { cat = "elixir", en = "Greater Mageblood Elixir", slot = "mp5" },
+  [250342] = { cat = "elixir", en = "Lesser Arcane Elixir", slot = "spell" },
   [250343] = { cat = "elixir", en = "Elixir of Nature Power", slot = "nature" },
+  [250344] = { cat = "elixir", en = "Elixir of Minor Spirit", slot = "spirit" },
+  [250345] = { cat = "elixir", en = "Elixir of Lesser Spirit", slot = "spirit" },
+  [250346] = { cat = "elixir", en = "Elixir of Spirit", slot = "spirit" },
+  [250347] = { cat = "elixir", en = "Elixir of Greater Spirit", slot = "spirit" },
   [250348] = { cat = "elixir", en = "Elixir of the Whale", note = "+2% crit: counts only once among Mongoose, Grizzly, Owl, Sages and Whale (their other stat still stacks).", note_fr = "+2 % crit : compté une seule fois entre Mongoose, Grizzly, Owl, Sages et Whale (leur autre stat se cumule).", slot = "spirit" },
+  [250349] = { cat = "elixir", en = "Elixir of Strength", slot = "str" },
   [250350] = { cat = "elixir", en = "Elixir of Ferocity", slot = "agi", also = { "str" } },
   [250351] = { cat = "elixir", en = "Elixir of the Grizzly", note = "+2% crit: counts only once among Mongoose, Grizzly, Owl, Sages and Whale (their other stat still stacks).", note_fr = "+2 % crit : compté une seule fois entre Mongoose, Grizzly, Owl, Sages et Whale (leur autre stat se cumule).", slot = "str" },
+  [250353] = { cat = "elixir", en = "Elixir of Lesser Intellect", slot = "int" },
+  [250354] = { cat = "elixir", en = "Elixir of Intellect", slot = "int" },
+  [250932] = { cat = "potion", en = "Minor Spellblasting Potion", slot = "potion" },
+  [250933] = { cat = "potion", en = "Lesser Spellblasting Potion", slot = "potion" },
+  [250934] = { cat = "potion", en = "Spellblasting Potion", slot = "potion" },
+  [250935] = { cat = "potion", en = "Greater Spellblasting Potion", slot = "potion" },
   [250936] = { cat = "potion", en = "Superior Spellblasting Potion", slot = "potion" },
   [250937] = { cat = "potion", en = "Major Spellblasting Potion", slot = "potion" },
+  [250938] = { cat = "potion", en = "Minor Frenzy Potion", slot = "potion" },
+  [250939] = { cat = "potion", en = "Lesser Frenzy Potion", slot = "potion" },
+  [250940] = { cat = "potion", en = "Frenzy Potion", slot = "potion" },
+  [250941] = { cat = "potion", en = "Greater Frenzy Potion", slot = "potion" },
+  [250942] = { cat = "potion", en = "Superior Frenzy Potion", slot = "potion" },
   [250943] = { cat = "potion", en = "Major Frenzy Potion", slot = "potion" },
+  [250944] = { cat = "potion", en = "Minor Mender's Potion", slot = "potion" },
+  [250945] = { cat = "potion", en = "Lesser Mender's Potion", slot = "potion" },
+  [250946] = { cat = "potion", en = "Mender's Potion", slot = "potion" },
+  [250948] = { cat = "potion", en = "Superior Mender's Potion", slot = "potion" },
   [250949] = { cat = "potion", en = "Major Mender's Potion", slot = "potion" },
   [250951] = { cat = "potion", en = "Caustic Smog Potion", slot = "potion" },
+  [260792] = { cat = "explosive", en = "SAF-T Dynamite", slot = "explosive" },
+  [260793] = { cat = "explosive", en = "SAF-T Copper Bomb", slot = "explosive" },
+  [260795] = { cat = "explosive", en = "EZ-Thro Copper Bomb XL", slot = "explosive" },
+  [260797] = { cat = "explosive", en = "SAF-T Bronze Bomb", slot = "explosive" },
+  [260798] = { cat = "explosive", en = "SAF-T Jumbo Dynamite", slot = "explosive" },
+  [260803] = { cat = "explosive", en = "EZ-Thro Grenade", slot = "explosive" },
+  [260805] = { cat = "explosive", en = "SAF-T Bomb", slot = "explosive" },
+  [260809] = { cat = "explosive", en = "Tru-Trigger Frag Bomb", slot = "explosive" },
   [260814] = { cat = "explosive", en = "SAF-T Clever Dynamite", slot = "explosive" },
   [260816] = { cat = "explosive", en = "EZ-Thro Thorium Grenade", slot = "explosive" },
   [260817] = { cat = "explosive", en = "EZ-Thro Dark Bomb", slot = "explosive" },
+  [260818] = { cat = "explosive", en = "EZ-Thro Mana Bomb", slot = "explosive" },
+  [263509] = { cat = "food", en = "Skywall Souffle", slot = "wellfed" },
+  [263512] = { cat = "food", en = "Pincer Bites", slot = "wellfed" },
   [274273] = { cat = "flask", en = "Flask of Natural Accuracy", note = "Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps.", note_fr = "Bonus seulement au mont Hyjal, au sommet d'Hyjal et dans les Barrow Deeps.", slot = "flask" },
   [274274] = { cat = "flask", en = "Flask of Natural Aggression", note = "Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps.", note_fr = "Bonus seulement au mont Hyjal, au sommet d'Hyjal et dans les Barrow Deeps.", slot = "flask" },
   [274275] = { cat = "flask", en = "Flask of Natural Precision", note = "Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps.", note_fr = "Bonus seulement au mont Hyjal, au sommet d'Hyjal et dans les Barrow Deeps.", slot = "flask" },
   [274276] = { cat = "flask", en = "Flask of Natural Swiftness", note = "Bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps.", note_fr = "Bonus seulement au mont Hyjal, au sommet d'Hyjal et dans les Barrow Deeps.", slot = "flask" },
   [274387] = { cat = "ammo", en = "Swiftfeather Arrow", slot = "ammo", qty = 1000 },
   [274388] = { cat = "ammo", en = "Swiftstrike Shot", slot = "ammo", qty = 1000 },
+  [274971] = { cat = "food", en = "Briny Seafood Stew", slot = "wellfed" },
+  [274976] = { cat = "food", en = "Plain Ol' Paletusk", slot = "wellfed" },
+  [286152] = { cat = "food", en = "Plated Armorfish", slot = "wellfed" },
 }
 D.Slots = {
   { "flask", "flask" },
@@ -177,32 +364,142 @@ D.Slots = {
 }
 -- 25 recipes patched with WoW: Forever Hotfixes - December 11, 2026 (catalog_spec.RECIPE_HOTFIXES).
 D.Recipes = {
+  [118] = { s = 1244431, p = "FirstAid", n = 1, r = { { 3371, 1 }, { 2678, 1 }, { 2447, 1 } } }, -- Minor Healing Potion
+  [724] = { s = 2542, p = "Cooking", n = 1, r = { { 723, 1 }, { 2678, 1 } } }, -- Goretusk Liver Pie
+  [787] = { s = 7752, p = "Cooking", n = 1, r = { { 6303, 1 } } }, -- Slitherskin Mackerel
+  [858] = { s = 1244432, p = "FirstAid", n = 1, r = { { 3371, 1 }, { 2678, 2 }, { 2450, 1 } } }, -- Lesser Healing Potion
+  [929] = { s = 1244433, p = "FirstAid", n = 1, r = { { 3372, 1 }, { 2692, 1 }, { 2453, 1 } } }, -- Healing Potion
+  [1017] = { s = 2549, p = "Cooking", n = 3, r = { { 1015, 2 }, { 2678, 1 } } }, -- Seasoned Wolf Kabob
+  [1082] = { s = 2547, p = "Cooking", n = 1, r = { { 1081, 1 }, { 1080, 1 } } }, -- Redridge Goulash
+  [1710] = { s = 1244434, p = "FirstAid", n = 1, r = { { 3372, 1 }, { 2692, 3 }, { 3357, 1 } } }, -- Greater Healing Potion
   [2318] = { s = 2881, p = "Leatherworking", n = 1, r = { { 2934, 3 } } }, -- Light Leather
   [2319] = { s = 20648, p = "Leatherworking", n = 1, r = { { 2318, 4 } } }, -- Medium Leather
+  [2454] = { s = 2329, p = "Alchemy", n = 1, r = { { 2449, 1 }, { 765, 1 }, { 3371, 1 } } }, -- Elixir of Minor Strength
+  [2455] = { s = 2331, p = "Alchemy", n = 1, r = { { 785, 1 }, { 2447, 1 }, { 3371, 1 } } }, -- Minor Mana Potion
+  [2456] = { s = 2332, p = "Alchemy", n = 1, r = { { 785, 2 }, { 2447, 1 }, { 3371, 1 } } }, -- Minor Rejuvenation Potion
+  [2457] = { s = 3230, p = "Alchemy", n = 1, r = { { 2452, 1 }, { 765, 1 }, { 3371, 1 } } }, -- Elixir of Minor Agility
+  [2458] = { s = 2334, p = "Alchemy", n = 1, r = { { 2449, 2 }, { 2447, 1 }, { 3371, 1 } } }, -- Elixir of Minor Fortitude
   [2459] = { s = 2335, p = "Alchemy", n = 1, r = { { 2452, 1 }, { 2450, 1 }, { 3371, 1 } } }, -- Swiftness Potion
+  [2570] = { s = 2387, p = "Tailoring", n = 1, r = { { 2996, 1 }, { 2320, 1 } } }, -- Linen Cloak
+  [2680] = { s = 2539, p = "Cooking", n = 1, r = { { 2672, 1 }, { 2678, 1 } } }, -- Spiced Wolf Meat
+  [2681] = { s = 2540, p = "Cooking", n = 1, r = { { 769, 1 } } }, -- Roasted Boar Meat
+  [2682] = { s = 2545, p = "Cooking", n = 1, r = { { 2675, 1 }, { 2678, 1 } } }, -- Cooked Crab Claw
+  [2683] = { s = 2544, p = "Cooking", n = 1, r = { { 2674, 1 }, { 2678, 1 } } }, -- Crab Cake
+  [2684] = { s = 2541, p = "Cooking", n = 1, r = { { 2673, 1 } } }, -- Coyote Steak
+  [2685] = { s = 2548, p = "Cooking", n = 1, r = { { 2677, 2 }, { 2692, 1 } } }, -- Succulent Pork Ribs
+  [2687] = { s = 2546, p = "Cooking", n = 1, r = { { 2677, 1 }, { 2678, 1 } } }, -- Dry Pork Ribs
+  [2840] = { s = 2657, p = "Mining", n = 1, r = { { 2770, 1 } } }, -- Copper Bar
+  [2841] = { s = 2659, p = "Mining", n = 2, r = { { 2840, 1 }, { 3576, 1 } } }, -- Bronze Bar
+  [2842] = { s = 2658, p = "Mining", n = 1, r = { { 2775, 1 } } }, -- Silver Bar
+  [2862] = { s = 2660, p = "Blacksmithing", n = 1, r = { { 2835, 1 } } }, -- Rough Sharpening Stone
+  [2863] = { s = 2665, p = "Blacksmithing", n = 1, r = { { 2836, 1 } } }, -- Coarse Sharpening Stone
+  [2871] = { s = 2674, p = "Blacksmithing", n = 1, r = { { 2838, 1 } } }, -- Heavy Sharpening Stone
+  [2888] = { s = 2795, p = "Cooking", n = 1, r = { { 2886, 1 }, { 2894, 1 } } }, -- Beer Basted Boar Ribs
+  [2996] = { s = 2963, p = "Tailoring", n = 1, r = { { 2589, 2 } } }, -- Bolt of Linen Cloth
+  [3220] = { s = 3371, p = "Cooking", n = 2, r = { { 3173, 1 }, { 3172, 1 }, { 3174, 1 } } }, -- Blood Sausage
+  [3239] = { s = 3115, p = "Blacksmithing", n = 1, r = { { 2835, 1 } } }, -- Rough Weightstone
+  [3240] = { s = 3116, p = "Blacksmithing", n = 1, r = { { 2836, 1 } } }, -- Coarse Weightstone
+  [3241] = { s = 3117, p = "Blacksmithing", n = 1, r = { { 2838, 1 } } }, -- Heavy Weightstone
+  [3382] = { s = 3170, p = "Alchemy", n = 1, r = { { 2447, 1 }, { 2449, 2 }, { 3371, 1 } } }, -- Minor Troll's Blood Elixir
+  [3383] = { s = 3171, p = "Alchemy", n = 1, r = { { 785, 1 }, { 2450, 2 }, { 3371, 1 } } }, -- Elixir of Wisdom
+  [3384] = { s = 3172, p = "Alchemy", n = 1, r = { { 785, 3 }, { 3355, 1 }, { 3371, 1 } } }, -- Minor Magic Resistance Potion
+  [3385] = { s = 3173, p = "Alchemy", n = 1, r = { { 785, 1 }, { 3820, 1 }, { 3371, 1 } } }, -- Lesser Mana Potion
   [3387] = { s = 3175, p = "Alchemy", n = 1, r = { { 8839, 2 }, { 8845, 1 }, { 8925, 1 } } }, -- Limited Invulnerability Potion
+  [3388] = { s = 3176, p = "Alchemy", n = 1, r = { { 2453, 2 }, { 2450, 2 }, { 3372, 1 } } }, -- Lesser Troll's Blood Elixir
+  [3389] = { s = 3177, p = "Alchemy", n = 1, r = { { 3355, 1 }, { 3820, 1 }, { 3372, 1 } } }, -- Elixir of Lesser Defense
+  [3390] = { s = 2333, p = "Alchemy", n = 1, r = { { 3355, 1 }, { 2452, 1 }, { 3372, 1 } } }, -- Elixir of Lesser Agility
+  [3391] = { s = 3188, p = "Alchemy", n = 1, r = { { 2449, 1 }, { 3356, 1 }, { 3372, 1 } } }, -- Elixir of Ogre Strength
   [3575] = { s = 3307, p = "Mining", n = 1, r = { { 2772, 1 } } }, -- Iron Bar
+  [3576] = { s = 3304, p = "Mining", n = 1, r = { { 2771, 1 } } }, -- Tin Bar
   [3577] = { s = 11479, p = "Alchemy", n = 1, r = { { 3575, 1 } } }, -- Gold Bar
+  [3662] = { s = 3370, p = "Cooking", n = 1, r = { { 2924, 1 }, { 2678, 1 } } }, -- Crocolisk Steak
+  [3663] = { s = 3372, p = "Cooking", n = 1, r = { { 1468, 2 }, { 2692, 1 } } }, -- Murloc Fin Soup
+  [3664] = { s = 3373, p = "Cooking", n = 1, r = { { 3667, 1 }, { 2692, 1 } } }, -- Crocolisk Gumbo
+  [3665] = { s = 3376, p = "Cooking", n = 1, r = { { 3685, 1 }, { 2692, 1 } } }, -- Curiously Tasty Omelet
+  [3666] = { s = 3377, p = "Cooking", n = 1, r = { { 2251, 2 }, { 2692, 1 } } }, -- Gooey Spider Cake
+  [3726] = { s = 3397, p = "Cooking", n = 1, r = { { 3730, 1 }, { 2692, 1 } } }, -- Big Bear Steak
+  [3727] = { s = 3398, p = "Cooking", n = 1, r = { { 3731, 1 }, { 2692, 1 } } }, -- Hot Lion Chops
+  [3728] = { s = 3399, p = "Cooking", n = 1, r = { { 3731, 2 }, { 3713, 1 } } }, -- Tasty Lion Steak
+  [3729] = { s = 3400, p = "Cooking", n = 1, r = { { 3712, 1 }, { 3713, 1 } } }, -- Soothing Turtle Bisque
   [3824] = { s = 3449, p = "Alchemy", n = 2, r = { { 3818, 4 }, { 3369, 4 }, { 3372, 1 } } }, -- Shadow Oil
+  [3825] = { s = 3450, p = "Alchemy", n = 1, r = { { 3355, 1 }, { 3821, 1 }, { 3372, 1 } } }, -- Elixir of Lesser Fortitude
+  [3826] = { s = 3451, p = "Alchemy", n = 1, r = { { 3357, 1 }, { 2453, 1 }, { 3372, 1 } } }, -- Troll's Blood Elixir
+  [3827] = { s = 3452, p = "Alchemy", n = 1, r = { { 3820, 1 }, { 3356, 1 }, { 3372, 1 } } }, -- Mana Potion
   [3829] = { s = 3454, p = "Alchemy", n = 2, r = { { 3358, 4 }, { 3819, 2 }, { 3372, 1 } } }, -- Frost Oil
   [3860] = { s = 10097, p = "Mining", n = 1, r = { { 3858, 1 } } }, -- Mithril Bar
+  [3928] = { s = 1244435, p = "FirstAid", n = 1, r = { { 8925, 1 }, { 3713, 1 }, { 8838, 1 } } }, -- Superior Healing Potion
   [4234] = { s = 20649, p = "Leatherworking", n = 1, r = { { 2319, 5 } } }, -- Heavy Leather
   [4304] = { s = 20650, p = "Leatherworking", n = 1, r = { { 4234, 6 } } }, -- Thick Leather
   [4339] = { s = 3865, p = "Tailoring", n = 1, r = { { 4338, 5 } } }, -- Bolt of Mageweave
+  [4357] = { s = 3918, p = "Engineering", n = 1, r = { { 2835, 1 } } }, -- Rough Blasting Powder
+  [4358] = { s = 3919, p = "Engineering", n = 2, r = { { 4357, 1 }, { 2589, 1 } } }, -- Rough Dynamite
+  [4359] = { s = 3922, p = "Engineering", n = 1, r = { { 2840, 1 } } }, -- Handful of Copper Bolts
+  [4360] = { s = 3923, p = "Engineering", n = 2, r = { { 2840, 1 }, { 4359, 1 }, { 4357, 2 }, { 2589, 1 } } }, -- Rough Copper Bomb
+  [4363] = { s = 3926, p = "Engineering", n = 1, r = { { 4359, 2 }, { 2840, 1 }, { 2589, 2 } } }, -- Copper Modulator
+  [4364] = { s = 3929, p = "Engineering", n = 1, r = { { 2836, 1 } } }, -- Coarse Blasting Powder
+  [4365] = { s = 3931, p = "Engineering", n = 2, r = { { 4364, 3 }, { 2589, 1 } } }, -- Coarse Dynamite
+  [4366] = { s = 3932, p = "Engineering", n = 1, r = { { 4363, 1 }, { 4359, 2 }, { 2841, 1 }, { 2592, 1 } } }, -- Target Dummy
+  [4370] = { s = 3937, p = "Engineering", n = 3, r = { { 2840, 3 }, { 4364, 4 }, { 4404, 1 } } }, -- Large Copper Bomb
+  [4374] = { s = 3941, p = "Engineering", n = 2, r = { { 4364, 4 }, { 2841, 2 }, { 4404, 1 }, { 2592, 1 } } }, -- Small Bronze Bomb
+  [4375] = { s = 3942, p = "Engineering", n = 1, r = { { 2841, 2 }, { 2592, 1 } } }, -- Whirring Bronze Gizmo
+  [4377] = { s = 3945, p = "Engineering", n = 1, r = { { 2838, 1 } } }, -- Heavy Blasting Powder
+  [4378] = { s = 3946, p = "Engineering", n = 3, r = { { 4377, 2 }, { 2592, 1 } } }, -- Heavy Dynamite
+  [4380] = { s = 3950, p = "Engineering", n = 3, r = { { 4377, 2 }, { 2841, 3 }, { 4404, 1 } } }, -- Big Bronze Bomb
+  [4382] = { s = 3953, p = "Engineering", n = 1, r = { { 2841, 2 }, { 2319, 1 }, { 2592, 1 } } }, -- Bronze Framework
+  [4384] = { s = 3955, p = "Engineering", n = 1, r = { { 4382, 1 }, { 4375, 1 }, { 4377, 2 }, { 2592, 2 } } }, -- Explosive Sheep
+  [4387] = { s = 3958, p = "Engineering", n = 1, r = { { 3575, 2 } } }, -- Iron Strut
   [4389] = { s = 3961, p = "Engineering", n = 1, r = { { 3575, 1 }, { 10558, 1 } } }, -- Gyrochronatom
+  [4390] = { s = 3962, p = "Engineering", n = 3, r = { { 3575, 1 }, { 4377, 1 }, { 4306, 1 } } }, -- Iron Grenade
+  [4392] = { s = 3965, p = "Engineering", n = 1, r = { { 4387, 1 }, { 4382, 1 }, { 4389, 1 }, { 4234, 4 } } }, -- Advanced Target Dummy
+  [4394] = { s = 3967, p = "Engineering", n = 2, r = { { 3575, 3 }, { 4377, 3 }, { 4404, 1 } } }, -- Big Iron Bomb
+  [4395] = { s = 3968, p = "Engineering", n = 1, r = { { 4377, 3 }, { 3575, 2 }, { 4389, 1 } } }, -- Goblin Land Mine
   [4397] = { s = 3971, p = "Engineering", n = 1, r = { { 4389, 4 }, { 1529, 2 }, { 1705, 2 }, { 3864, 2 }, { 7191, 1 } } }, -- Gnomish Cloaking Device
+  [4404] = { s = 3973, p = "Engineering", n = 5, r = { { 2842, 1 } } }, -- Silver Contact
+  [4457] = { s = 4094, p = "Cooking", n = 1, r = { { 3404, 1 }, { 2692, 1 } } }, -- Barbecued Buzzard Wing
+  [4592] = { s = 7753, p = "Cooking", n = 1, r = { { 6289, 1 } } }, -- Longjaw Mud Snapper
+  [4596] = { s = 4508, p = "Alchemy", n = 1, r = { { 3371, 1 }, { 2447, 1 }, { 730, 1 } } }, -- Minor Discolored Healing Potion
+  [5095] = { s = 7827, p = "Cooking", n = 1, r = { { 6361, 1 } } }, -- Rainbow Fin Albacore
+  [5472] = { s = 6412, p = "Cooking", n = 1, r = { { 5465, 1 } } }, -- Kaldorei Spider Kabob
+  [5474] = { s = 6414, p = "Cooking", n = 2, r = { { 5467, 1 }, { 2678, 1 } } }, -- Roasted Kodo Meat
+  [5477] = { s = 6416, p = "Cooking", n = 2, r = { { 5469, 1 }, { 4536, 1 } } }, -- Strider Stew
+  [5479] = { s = 6418, p = "Cooking", n = 2, r = { { 5470, 1 }, { 2692, 1 } } }, -- Crispy Lizard Tail
+  [5480] = { s = 6419, p = "Cooking", n = 2, r = { { 5471, 1 }, { 2678, 4 } } }, -- Lean Venison
+  [5525] = { s = 6499, p = "Cooking", n = 1, r = { { 5503, 1 }, { 159, 1 } } }, -- Boiled Clams
+  [5526] = { s = 6501, p = "Cooking", n = 1, r = { { 5503, 1 }, { 1179, 1 }, { 2678, 1 } } }, -- Clam Chowder
+  [5527] = { s = 6500, p = "Cooking", n = 1, r = { { 5504, 1 }, { 2692, 1 } } }, -- Goblin Deviled Clams
+  [5631] = { s = 6617, p = "Alchemy", n = 1, r = { { 5635, 1 }, { 2450, 1 }, { 3371, 1 } } }, -- Rage Potion
+  [5633] = { s = 6618, p = "Alchemy", n = 1, r = { { 5637, 1 }, { 3356, 1 }, { 3372, 1 } } }, -- Great Rage Potion
   [5634] = { s = 6624, p = "Alchemy", n = 1, r = { { 6370, 2 }, { 3820, 1 }, { 3372, 1 } } }, -- Free Action Potion
+  [5997] = { s = 7183, p = "Alchemy", n = 1, r = { { 765, 1 }, { 2447, 1 }, { 3371, 1 } } }, -- Elixir of Minor Defense
   [6037] = { s = 11480, p = "Alchemy", n = 1, r = { { 3860, 1 } } }, -- Truesilver Bar
+  [6038] = { s = 7213, p = "Cooking", n = 1, r = { { 4655, 1 }, { 2692, 1 } } }, -- Giant Clam Scorcho
+  [6048] = { s = 7256, p = "Alchemy", n = 1, r = { { 3369, 1 }, { 3356, 1 }, { 3372, 1 } } }, -- Shadow Protection Potion
+  [6049] = { s = 7257, p = "Alchemy", n = 1, r = { { 4402, 1 }, { 6371, 1 }, { 3372, 1 } } }, -- Fire Protection Potion
+  [6050] = { s = 7258, p = "Alchemy", n = 1, r = { { 3819, 1 }, { 3821, 1 }, { 3372, 1 } } }, -- Frost Protection Potion
+  [6051] = { s = 7255, p = "Alchemy", n = 1, r = { { 2453, 1 }, { 2452, 1 }, { 3371, 1 } } }, -- Holy Protection Potion
+  [6052] = { s = 7259, p = "Alchemy", n = 1, r = { { 3357, 1 }, { 3820, 1 }, { 3372, 1 } } }, -- Nature Protection Potion
+  [6149] = { s = 11448, p = "Alchemy", n = 1, r = { { 3358, 1 }, { 3821, 1 }, { 3372, 1 } } }, -- Greater Mana Potion
+  [6290] = { s = 7751, p = "Cooking", n = 1, r = { { 6291, 1 } } }, -- Brilliant Smallfish
   [6370] = { s = 7836, p = "Alchemy", n = 1, r = { { 6358, 2 }, { 3371, 1 } } }, -- Blackmouth Oil
   [6371] = { s = 7837, p = "Alchemy", n = 2, r = { { 6359, 2 }, { 3371, 1 } } }, -- Fire Oil
   [6373] = { s = 7845, p = "Alchemy", n = 1, r = { { 6371, 2 }, { 3356, 1 }, { 3372, 1 } } }, -- Elixir of Fire Power
+  [6714] = { s = 8339, p = "Engineering", n = 2, r = { { 4364, 3 }, { 2589, 1 }, { 260794, 1 } } }, -- Ez-Thro Dynamite
+  [6887] = { s = 18238, p = "Cooking", n = 1, r = { { 4603, 1 } } }, -- Spotted Yellowtail
+  [6888] = { s = 8604, p = "Cooking", n = 1, r = { { 6889, 1 }, { 2678, 1 } } }, -- Herb Baked Egg
+  [6890] = { s = 8607, p = "Cooking", n = 1, r = { { 3173, 1 } } }, -- Smoked Bear Meat
   [7068] = { s = 25146, p = "Alchemy", n = 3, r = { { 7077, 1 } } }, -- Elemental Fire
   [7189] = { s = 8895, p = "Engineering", n = 1, r = { { 10026, 1 }, { 10559, 2 }, { 4234, 4 }, { 9061, 2 }, { 10560, 1 } } }, -- Goblin Rocket Boots
+  [7964] = { s = 9918, p = "Blacksmithing", n = 1, r = { { 7912, 1 } } }, -- Solid Sharpening Stone
+  [7965] = { s = 9921, p = "Blacksmithing", n = 1, r = { { 7912, 1 } } }, -- Solid Weightstone
   [8170] = { s = 22331, p = "Leatherworking", n = 1, r = { { 4304, 6 } } }, -- Rugged Leather
+  [8364] = { s = 20916, p = "Cooking", n = 1, r = { { 8365, 1 } } }, -- Mithril Head Trout
+  [8949] = { s = 11449, p = "Alchemy", n = 1, r = { { 3820, 1 }, { 3821, 1 }, { 3372, 1 } } }, -- Elixir of Agility
+  [8951] = { s = 11450, p = "Alchemy", n = 1, r = { { 3355, 1 }, { 3821, 1 }, { 3372, 1 } } }, -- Elixir of Defense
   [9036] = { s = 11453, p = "Alchemy", n = 1, r = { { 3358, 1 }, { 8831, 1 }, { 8925, 1 } } }, -- Magic Resistance Potion
   [9060] = { s = 11454, p = "Blacksmithing", n = 1, r = { { 3860, 5 }, { 3577, 1 }, { 6037, 1 } } }, -- Inlaid Mithril Cylinder
   [9061] = { s = 11456, p = "Alchemy", n = 2, r = { { 4625, 1 }, { 9260, 1 }, { 3372, 1 } } }, -- Goblin Rocket Fuel
   [9088] = { s = 11466, p = "Alchemy", n = 1, r = { { 8836, 1 }, { 8839, 1 }, { 8925, 1 } } }, -- Gift of Arthas
+  [9155] = { s = 11461, p = "Alchemy", n = 1, r = { { 8839, 1 }, { 3821, 1 }, { 8925, 1 } } }, -- Arcane Elixir
   [9172] = { s = 11464, p = "Alchemy", n = 1, r = { { 8845, 1 }, { 8838, 1 }, { 8925, 1 } } }, -- Invisibility Potion
   [9179] = { s = 11465, p = "Alchemy", n = 1, r = { { 8839, 1 }, { 3358, 1 }, { 8925, 1 } } }, -- Elixir of Greater Intellect
   [9187] = { s = 11467, p = "Alchemy", n = 1, r = { { 8838, 1 }, { 3821, 1 }, { 8925, 1 } } }, -- Elixir of Greater Agility
@@ -211,16 +508,28 @@ D.Recipes = {
   [9264] = { s = 11476, p = "Alchemy", n = 1, r = { { 8845, 2 }, { 8925, 1 } } }, -- Elixir of Shadow Power
   [10026] = { s = 12073, p = "Tailoring", n = 1, r = { { 4339, 3 }, { 8343, 2 }, { 4304, 2 } } }, -- Black Mageweave Boots
   [10505] = { s = 12585, p = "Engineering", n = 1, r = { { 7912, 2 } } }, -- Solid Blasting Powder
+  [10507] = { s = 12586, p = "Engineering", n = 2, r = { { 10505, 1 }, { 4306, 1 } } }, -- Solid Dynamite
+  [10514] = { s = 12603, p = "Engineering", n = 3, r = { { 10561, 1 }, { 10560, 1 }, { 10505, 1 } } }, -- Mithril Frag Bomb
   [10558] = { s = 12584, p = "Engineering", n = 3, r = { { 3577, 1 } } }, -- Gold Power Core
   [10559] = { s = 12589, p = "Engineering", n = 1, r = { { 3860, 3 } } }, -- Mithril Tube
   [10560] = { s = 12591, p = "Engineering", n = 1, r = { { 3860, 1 }, { 4338, 1 }, { 10505, 1 } } }, -- Unstable Trigger
   [10561] = { s = 12599, p = "Engineering", n = 1, r = { { 3860, 3 } } }, -- Mithril Casing
+  [10562] = { s = 12619, p = "Engineering", n = 4, r = { { 10561, 2 }, { 10560, 1 }, { 10505, 2 } } }, -- Hi-Explosive Bomb
   [10576] = { s = 12624, p = "Engineering", n = 1, r = { { 3860, 14 }, { 7077, 4 }, { 6037, 4 }, { 9060, 2 }, { 9061, 2 }, { 7910, 2 } } }, -- Mithril Mechanical Dragonling
   [10646] = { s = 12760, p = "Engineering", n = 1, r = { { 4338, 1 }, { 10505, 3 }, { 10560, 1 } } }, -- Goblin Sapper Charge
   [10724] = { s = 12905, p = "Engineering", n = 1, r = { { 10026, 1 }, { 10559, 2 }, { 4234, 4 }, { 10505, 8 }, { 4389, 4 } } }, -- Gnomish Rocket Boots
   [10725] = { s = 12906, p = "Engineering", n = 1, r = { { 10561, 1 }, { 6037, 6 }, { 3860, 6 }, { 9060, 2 }, { 10558, 1 }, { 1529, 2 } } }, -- Gnomish Battle Chicken
   [11371] = { s = 14891, p = "Mining", n = 1, r = { { 11370, 8 } } }, -- Dark Iron Bar
+  [12209] = { s = 15853, p = "Cooking", n = 1, r = { { 1015, 1 }, { 2678, 1 } } }, -- Lean Wolf Steak
+  [12210] = { s = 15855, p = "Cooking", n = 1, r = { { 12184, 1 }, { 2692, 1 } } }, -- Roast Raptor
+  [12212] = { s = 15861, p = "Cooking", n = 2, r = { { 12202, 1 }, { 159, 1 }, { 4536, 2 } } }, -- Jungle Stew
+  [12213] = { s = 15863, p = "Cooking", n = 1, r = { { 12037, 1 }, { 2692, 1 } } }, -- Carrion Surprise
+  [12214] = { s = 15865, p = "Cooking", n = 1, r = { { 12037, 1 }, { 2596, 1 } } }, -- Mystery Stew
+  [12215] = { s = 15910, p = "Cooking", n = 2, r = { { 12204, 2 }, { 3713, 1 }, { 159, 1 } } }, -- Heavy Kodo Stew
+  [12216] = { s = 15915, p = "Cooking", n = 1, r = { { 12206, 1 }, { 2692, 2 } } }, -- Spiced Chili Crab
   [12217] = { s = 15906, p = "Cooking", n = 1, r = { { 12037, 1 }, { 4402, 1 }, { 2692, 1 } } }, -- Dragonbreath Chili
+  [12218] = { s = 15933, p = "Cooking", n = 1, r = { { 12207, 1 }, { 3713, 2 } } }, -- Monster Omelet
+  [12224] = { s = 15935, p = "Cooking", n = 1, r = { { 12223, 1 }, { 2678, 1 } } }, -- Crispy Bat Wing
   [12359] = { s = 16153, p = "Mining", n = 1, r = { { 10620, 1 } } }, -- Thorium Bar
   [12360] = { s = 17187, p = "Alchemy", n = 1, r = { { 12359, 1 }, { 12363, 1 } } }, -- Arcanite Bar
   [12404] = { s = 16641, p = "Blacksmithing", n = 1, r = { { 12365, 1 } } }, -- Dense Sharpening Stone
@@ -249,6 +558,8 @@ D.Recipes = {
   [13511] = { s = 17636, p = "Alchemy", n = 1, r = { { 13463, 20 }, { 13467, 6 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Distilled Wisdom
   [13512] = { s = 17637, p = "Alchemy", n = 1, r = { { 13463, 20 }, { 13465, 6 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Supreme Power
   [13513] = { s = 17638, p = "Alchemy", n = 1, r = { { 13467, 20 }, { 13465, 6 }, { 13468, 1 }, { 8925, 1 } } }, -- Flask of Chromatic Resistance
+  [13851] = { s = 15856, p = "Cooking", n = 1, r = { { 12203, 1 }, { 2692, 1 } } }, -- Hot Wolf Ribs
+  [13927] = { s = 18239, p = "Cooking", n = 1, r = { { 13754, 1 }, { 3713, 1 } } }, -- Cooked Glossy Mightfish
   [13928] = { s = 18240, p = "Cooking", n = 1, r = { { 13755, 1 }, { 3713, 1 } } }, -- Grilled Squid
   [13929] = { s = 18242, p = "Cooking", n = 1, r = { { 13756, 1 }, { 2692, 2 } } }, -- Hot Smoked Bass
   [13931] = { s = 18243, p = "Cooking", n = 1, r = { { 13759, 1 }, { 159, 1 } } }, -- Nightfin Soup
@@ -262,69 +573,157 @@ D.Recipes = {
   [15994] = { s = 19791, p = "Engineering", n = 1, r = { { 12359, 3 }, { 14047, 1 } } }, -- Thorium Widget
   [15997] = { s = 19800, p = "Engineering", n = 200, r = { { 12359, 2 }, { 15992, 1 } } }, -- Thorium Shells
   [16000] = { s = 19795, p = "Engineering", n = 1, r = { { 12359, 6 } } }, -- Thorium Tube
+  [16005] = { s = 19799, p = "Engineering", n = 3, r = { { 15994, 2 }, { 11371, 1 }, { 15992, 3 }, { 14047, 3 } } }, -- Dark Iron Bomb
   [16006] = { s = 19815, p = "Engineering", n = 1, r = { { 12360, 1 }, { 14227, 1 } } }, -- Delicate Arcanite Converter
   [16022] = { s = 19830, p = "Engineering", n = 1, r = { { 10576, 1 }, { 16006, 8 }, { 12655, 10 }, { 15994, 6 }, { 10558, 4 }, { 12810, 6 } } }, -- Arcanite Dragonling
   [16023] = { s = 19814, p = "Engineering", n = 1, r = { { 10561, 1 }, { 16000, 1 }, { 15994, 2 }, { 6037, 1 }, { 8170, 2 }, { 14047, 4 } } }, -- Masterwork Target Dummy
+  [16040] = { s = 19831, p = "Engineering", n = 3, r = { { 16006, 1 }, { 12359, 3 }, { 14047, 1 } } }, -- Arcane Bomb
   [16202] = { s = -10, p = "Enchanting", n = 3, r = { { 16203, 1 } } }, -- Lesser Eternal Essence
   [16203] = { s = -9, p = "Enchanting", n = 1, r = { { 16202, 3 } } }, -- Greater Eternal Essence
+  [16766] = { s = 20626, p = "Cooking", n = 2, r = { { 7974, 2 }, { 2692, 1 }, { 1179, 1 } } }, -- Undermine Clam Chowder
+  [17197] = { s = 21143, p = "Cooking", n = 1, r = { { 6889, 1 }, { 17194, 1 } } }, -- Gingerbread Cookie
+  [17198] = { s = 21144, p = "Cooking", n = 1, r = { { 6889, 1 }, { 1179, 1 }, { 17196, 1 }, { 17194, 1 } } }, -- Egg Nog
+  [17222] = { s = 21175, p = "Cooking", n = 1, r = { { 12205, 2 } } }, -- Spider Sausage
   [17708] = { s = 21923, p = "Alchemy", n = 1, r = { { 3819, 2 }, { 3358, 1 }, { 3372, 1 } } }, -- Elixir of Frost Power
+  [18045] = { s = 22480, p = "Cooking", n = 1, r = { { 12208, 1 }, { 3713, 1 } } }, -- Tender Wolf Steak
   [18253] = { s = 22732, p = "Alchemy", n = 1, r = { { 10286, 1 }, { 13464, 4 }, { 13463, 4 }, { 18256, 1 } } }, -- Major Rejuvenation Potion
   [18254] = { s = 22761, p = "Cooking", n = 1, r = { { 18255, 1 }, { 3713, 1 } } }, -- Runn Tum Tuber Surprise
   [18262] = { s = 22757, p = "Blacksmithing", n = 1, r = { { 7067, 2 }, { 12365, 3 } } }, -- Elemental Sharpening Stone
+  [18588] = { s = 23069, p = "Engineering", n = 1, r = { { 10505, 1 }, { 4306, 1 }, { 260801, 1 } } }, -- Ez-Thro Dynamite II
   [18641] = { s = 23070, p = "Engineering", n = 2, r = { { 15992, 2 }, { 14047, 3 } } }, -- Dense Dynamite
   [20004] = { s = 24368, p = "Alchemy", n = 1, r = { { 8846, 1 }, { 13466, 2 }, { 8925, 1 } } }, -- Major Troll's Blood Elixir
   [20007] = { s = 24365, p = "Alchemy", n = 1, r = { { 13463, 1 }, { 13466, 2 }, { 8925, 1 } } }, -- Mageblood Elixir
   [20008] = { s = 24367, p = "Alchemy", n = 1, r = { { 13467, 2 }, { 13465, 2 }, { 10286, 2 }, { 8925, 1 } } }, -- Living Action Potion
+  [20074] = { s = 24418, p = "Cooking", n = 1, r = { { 3667, 2 }, { 3713, 1 } } }, -- Heavy Crocolisk Stew
   [20452] = { s = 24801, p = "Cooking", n = 1, r = { { 20424, 1 }, { 3713, 1 } } }, -- Smoked Desert Dumplings
+  [20744] = { s = 25124, p = "Enchanting", n = 1, r = { { 10940, 1 }, { 17034, 1 }, { 3371, 1 } } }, -- Minor Wizard Oil
+  [20745] = { s = 25125, p = "Enchanting", n = 1, r = { { 11083, 1 }, { 17034, 2 }, { 3372, 1 } } }, -- Minor Mana Oil
+  [20746] = { s = 25126, p = "Enchanting", n = 1, r = { { 11137, 1 }, { 17035, 2 }, { 3372, 1 } } }, -- Lesser Wizard Oil
+  [20747] = { s = 25127, p = "Enchanting", n = 1, r = { { 11176, 1 }, { 8831, 1 }, { 8925, 1 } } }, -- Lesser Mana Oil
   [20748] = { s = 25130, p = "Enchanting", n = 1, r = { { 14344, 2 }, { 8831, 3 }, { 18256, 1 } } }, -- Brilliant Mana Oil
   [20749] = { s = 25129, p = "Enchanting", n = 1, r = { { 14344, 2 }, { 4625, 3 }, { 18256, 1 } } }, -- Brilliant Wizard Oil
   [20750] = { s = 25128, p = "Enchanting", n = 1, r = { { 16204, 3 }, { 4625, 2 }, { 8925, 1 } } }, -- Wizard Oil
   [21023] = { s = 25659, p = "Cooking", n = 5, r = { { 2692, 1 }, { 9061, 1 }, { 8150, 1 }, { 21024, 1 } } }, -- Dirge's Kickin' Chimaerok Chops
+  [21072] = { s = 25704, p = "Cooking", n = 1, r = { { 21071, 1 }, { 2678, 1 } } }, -- Smoked Sagefish
+  [21217] = { s = 25954, p = "Cooking", n = 1, r = { { 21153, 1 }, { 2692, 1 } } }, -- Sagefish Delight
   [21546] = { s = 26277, p = "Alchemy", n = 1, r = { { 6371, 3 }, { 4625, 3 }, { 8925, 1 } } }, -- Elixir of Holy Power
   [232433] = { s = 470349, p = "FirstAid", n = 1, r = { { 14530, 2 } } }, -- Dense Runecloth Bandage
+  [241650] = { s = 1231583, p = "Alchemy", n = 1, r = { { 8925, 1 }, { 13466, 1 }, { 730, 1 } } }, -- Major Discolored Healing Potion
   [246948] = { s = 1244421, p = "Alchemy", n = 1, r = { { 3819, 4 }, { 8846, 1 }, { 3372, 1 } } }, -- Distilled Firewater
+  [247239] = { s = 1244645, p = "Alchemy", n = 1, r = { { 3371, 1 }, { 2450, 1 }, { 730, 1 } } }, -- Lesser Discolored Healing Potion
   [247240] = { s = 1244646, p = "Alchemy", n = 1, r = { { 3372, 1 }, { 2453, 1 }, { 730, 1 } } }, -- Discolored Healing Potion
   [247241] = { s = 1244647, p = "Alchemy", n = 1, r = { { 3372, 1 }, { 3356, 1 }, { 730, 1 } } }, -- Greater Discolored Healing Potion
   [247242] = { s = 1244648, p = "Alchemy", n = 1, r = { { 8925, 1 }, { 8838, 1 }, { 730, 1 } } }, -- Superior Discolored Healing Potion
+  [247754] = { s = 1245246, p = "Alchemy", n = 1, r = { { 2447, 1 }, { 3371, 1 } } }, -- Minor Arcane Elixir
+  [247755] = { s = 1245250, p = "Alchemy", n = 1, r = { { 765, 1 }, { 3371, 1 } } }, -- Elixir of Minor Force
+  [249409] = { s = 1249630, p = "Alchemy", n = 1, r = { { 249399, 2 }, { 3371, 1 } } }, -- Cerulean Dye
+  [249410] = { s = 1249633, p = "Alchemy", n = 1, r = { { 249391, 2 }, { 3371, 1 } } }, -- Sulfuric Acid
+  [249430] = { s = 1249631, p = "Alchemy", n = 1, r = { { 249424, 2 }, { 3372, 1 } } }, -- Magenta Dye
+  [249431] = { s = 1249632, p = "Alchemy", n = 1, r = { { 249274, 2 }, { 8925, 1 } } }, -- Viridian Dye
   [249726] = { s = 1249637, p = "Mining", n = 1, r = { { 249426, 2 }, { 3857, 1 } } }, -- Azerothium Bar
+  [249865] = { s = 1249957, p = "Cooking", n = 1, r = { { 159, 1 }, { 2447, 2 } } }, -- Peace Tea
+  [249866] = { s = 1249958, p = "Cooking", n = 1, r = { { 1179, 1 }, { 785, 2 } } }, -- Royal Tea
+  [249867] = { s = 1249959, p = "Cooking", n = 1, r = { { 1205, 1 }, { 3357, 2 } } }, -- Root Tea
+  [249868] = { s = 1249960, p = "Cooking", n = 1, r = { { 1708, 1 }, { 3818, 2 } } }, -- Triage Tea
   [249869] = { s = 1249961, p = "Cooking", n = 1, r = { { 1645, 1 }, { 8838, 2 } } }, -- Sunny Tea
   [249870] = { s = 1249962, p = "Cooking", n = 1, r = { { 8766, 1 }, { 13465, 2 } } }, -- Sage's Tea
+  [249871] = { s = 1249963, p = "Cooking", n = 1, r = { { 159, 1 }, { 2678, 1 }, { 1475, 1 } } }, -- Venomous Smoothie
+  [249872] = { s = 1249964, p = "Cooking", n = 1, r = { { 1179, 1 }, { 2678, 2 }, { 3174, 1 } } }, -- Slimy Smoothie
+  [249873] = { s = 1249965, p = "Cooking", n = 1, r = { { 1205, 1 }, { 2692, 2 }, { 1468, 1 } } }, -- Mrrggl Smrrthle
+  [249874] = { s = 1249966, p = "Cooking", n = 1, r = { { 1708, 1 }, { 2692, 3 }, { 5637, 1 } } }, -- Calcified Smoothie
+  [249875] = { s = 1249967, p = "Cooking", n = 1, r = { { 1645, 1 }, { 3713, 3 }, { 4402, 1 } } }, -- Spicy Smoothie
   [249876] = { s = 1249968, p = "Cooking", n = 1, r = { { 8766, 1 }, { 3713, 4 }, { 8146, 1 } } }, -- Wicked Smoothie
+  [250067] = { s = 1250144, p = "Cooking", n = 1, r = { { 12223, 3 }, { 3713, 2 } } }, -- Bat Hachee
   [250068] = { s = 1250145, p = "Cooking", n = 1, r = { { 3712, 3 }, { 3713, 3 } } }, -- Savory Turtle Stew
   [250069] = { s = 1250146, p = "Cooking", n = 1, r = { { 12203, 3 }, { 3713, 3 } } }, -- Flank au Poivre
   [250070] = { s = 1250147, p = "Cooking", n = 1, r = { { 3730, 3 }, { 3713, 3 } } }, -- Bear Bruscitti
   [250071] = { s = 1250148, p = "Cooking", n = 1, r = { { 5471, 3 }, { 3713, 4 } } }, -- Steaming Stag Steak
   [250072] = { s = 1250149, p = "Cooking", n = 1, r = { { 12202, 3 }, { 3713, 2 } } }, -- Swiftstrike Steak
+  [250073] = { s = 1250150, p = "Cooking", n = 1, r = { { 12184, 2 }, { 2692, 3 } } }, -- Raging Raptor Ribs
+  [250074] = { s = 1250151, p = "Cooking", n = 1, r = { { 3730, 2 }, { 2692, 3 } } }, -- Bear Brisket
   [250075] = { s = 1250152, p = "Cooking", n = 1, r = { { 12184, 3 }, { 3713, 4 } } }, -- Prehistoric Pulled Raptor
+  [250076] = { s = 1250153, p = "Cooking", n = 1, r = { { 12184, 2 }, { 2692, 4 } } }, -- Raptor Rouladen
+  [250077] = { s = 1250154, p = "Cooking", n = 1, r = { { 12184, 1 }, { 2678, 2 } } }, -- Twice-Spiced Raptor Slice
+  [250078] = { s = 1250155, p = "Cooking", n = 1, r = { { 12207, 2 }, { 2692, 4 } } }, -- Giant Scrambled Eggs
+  [250079] = { s = 1250156, p = "Cooking", n = 1, r = { { 3685, 1 }, { 2678, 4 } } }, -- Tasty Raptor Bites
+  [250080] = { s = 1250157, p = "Cooking", n = 1, r = { { 6889, 1 }, { 2678, 4 } } }, -- Breakfast Omelette
+  [250081] = { s = 1250158, p = "Cooking", n = 1, r = { { 7974, 3 }, { 3713, 4 } } }, -- Clam Linguine
   [250328] = { s = 1250777, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 8846, 1 }, { 8925, 1 } } }, -- Elixir of Cunning
   [250329] = { s = 1250778, p = "Alchemy", n = 1, r = { { 13464, 2 }, { 8838, 2 }, { 8925, 1 } } }, -- Elixir of the Phalanx
+  [250330] = { s = 1250779, p = "Alchemy", n = 1, r = { { 785, 2 }, { 2453, 1 }, { 3371, 1 } } }, -- Minor Cleric's Elixir
+  [250331] = { s = 1250780, p = "Alchemy", n = 1, r = { { 3356, 2 }, { 3357, 2 }, { 3372, 1 } } }, -- Lesser Cleric's Elixir
+  [250332] = { s = 1250781, p = "Alchemy", n = 1, r = { { 3819, 2 }, { 4625, 2 }, { 3372, 1 } } }, -- Cleric's Elixir
   [250333] = { s = 1250782, p = "Alchemy", n = 1, r = { { 8836, 2 }, { 8831, 1 }, { 8925, 1 } } }, -- Greater Cleric's Elixir
+  [250334] = { s = 1250783, p = "Alchemy", n = 1, r = { { 3821, 4 }, { 3372, 1 } } }, -- Elixir of Fortitude
   [250335] = { s = 1250784, p = "Alchemy", n = 1, r = { { 8838, 3 }, { 8925, 1 } } }, -- Elixir of Greater Fortitude
   [250336] = { s = 1250785, p = "Alchemy", n = 1, r = { { 13464, 3 }, { 13463, 1 }, { 8925, 1 } } }, -- Elixir of Wicked Regeneration
   [250337] = { s = 1250786, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 13465, 2 }, { 8925, 1 } } }, -- Elixir of the Owl
   [250338] = { s = 1250787, p = "Alchemy", n = 1, r = { { 13463, 3 }, { 13464, 2 }, { 8925, 1 } } }, -- Elixir of Sages
+  [250339] = { s = 1250788, p = "Alchemy", n = 1, r = { { 785, 2 }, { 3371, 1 } } }, -- Minor Mageblood Elixir
+  [250340] = { s = 1250789, p = "Alchemy", n = 1, r = { { 3356, 3 }, { 3371, 1 } } }, -- Lesser Mageblood Elixir
   [250341] = { s = 1250790, p = "Alchemy", n = 1, r = { { 8839, 2 }, { 8836, 1 }, { 8925, 1 } } }, -- Greater Mageblood Elixir
+  [250342] = { s = 1250791, p = "Alchemy", n = 1, r = { { 3356, 4 }, { 3372, 1 } } }, -- Lesser Arcane Elixir
   [250343] = { s = 1250792, p = "Alchemy", n = 1, r = { { 13464, 3 }, { 8838, 1 }, { 8925, 1 } } }, -- Elixir of Nature Power
+  [250344] = { s = 1250793, p = "Alchemy", n = 1, r = { { 2449, 2 }, { 2447, 1 }, { 3371, 1 } } }, -- Elixir of Minor Spirit
+  [250345] = { s = 1250794, p = "Alchemy", n = 1, r = { { 3355, 2 }, { 785, 1 }, { 3371, 1 } } }, -- Elixir of Lesser Spirit
+  [250346] = { s = 1250795, p = "Alchemy", n = 1, r = { { 3358, 3 }, { 3356, 1 }, { 3372, 1 } } }, -- Elixir of Spirit
+  [250347] = { s = 1250796, p = "Alchemy", n = 1, r = { { 8836, 3 }, { 8831, 2 }, { 8925, 1 } } }, -- Elixir of Greater Spirit
   [250348] = { s = 1250797, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 8846, 1 }, { 8925, 1 } } }, -- Elixir of the Whale
+  [250349] = { s = 1250798, p = "Alchemy", n = 1, r = { { 3355, 3 }, { 3821, 1 }, { 3372, 1 } } }, -- Elixir of Strength
   [250350] = { s = 1250799, p = "Alchemy", n = 1, r = { { 8846, 2 }, { 8845, 1 }, { 8925, 1 } } }, -- Elixir of Ferocity
   [250351] = { s = 1250800, p = "Alchemy", n = 1, r = { { 8846, 2 }, { 8839, 1 }, { 8925, 1 } } }, -- Elixir of the Grizzly
+  [250353] = { s = 1250801, p = "Alchemy", n = 1, r = { { 3356, 3 }, { 3372, 1 } } }, -- Elixir of Lesser Intellect
+  [250354] = { s = 1250802, p = "Alchemy", n = 1, r = { { 3358, 3 }, { 3372, 1 } } }, -- Elixir of Intellect
+  [250932] = { s = 1251729, p = "Alchemy", n = 1, r = { { 765, 1 }, { 2447, 1 }, { 3371, 1 } } }, -- Minor Spellblasting Potion
+  [250933] = { s = 1251730, p = "Alchemy", n = 1, r = { { 785, 1 }, { 765, 2 }, { 3371, 1 } } }, -- Lesser Spellblasting Potion
+  [250934] = { s = 1251731, p = "Alchemy", n = 1, r = { { 3355, 1 }, { 3369, 1 }, { 3371, 1 } } }, -- Spellblasting Potion
+  [250935] = { s = 1251732, p = "Alchemy", n = 1, r = { { 3356, 2 }, { 3818, 1 }, { 3372, 1 } } }, -- Greater Spellblasting Potion
   [250936] = { s = 1251733, p = "Alchemy", n = 1, r = { { 3819, 2 }, { 3358, 2 }, { 3372, 1 } } }, -- Superior Spellblasting Potion
   [250937] = { s = 1251734, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 13465, 1 }, { 8925, 1 } } }, -- Major Spellblasting Potion
+  [250938] = { s = 1251735, p = "Alchemy", n = 1, r = { { 2449, 1 }, { 765, 1 }, { 3371, 1 } } }, -- Minor Frenzy Potion
+  [250939] = { s = 1251736, p = "Alchemy", n = 1, r = { { 2450, 1 }, { 2449, 2 }, { 3371, 1 } } }, -- Lesser Frenzy Potion
+  [250940] = { s = 1251737, p = "Alchemy", n = 1, r = { { 3818, 2 }, { 2450, 2 }, { 3372, 1 } } }, -- Frenzy Potion
+  [250941] = { s = 1251738, p = "Alchemy", n = 1, r = { { 4625, 3 }, { 3818, 2 }, { 3372, 1 } } }, -- Greater Frenzy Potion
+  [250942] = { s = 1251739, p = "Alchemy", n = 1, r = { { 8839, 3 }, { 4625, 2 }, { 8925, 1 } } }, -- Superior Frenzy Potion
   [250943] = { s = 1251740, p = "Alchemy", n = 1, r = { { 13466, 2 }, { 8839, 2 }, { 8925, 1 } } }, -- Major Frenzy Potion
+  [250944] = { s = 1251741, p = "Alchemy", n = 1, r = { { 785, 2 }, { 2453, 1 }, { 3371, 1 } } }, -- Minor Mender's Potion
+  [250945] = { s = 1251742, p = "Alchemy", n = 1, r = { { 3356, 2 }, { 3357, 2 }, { 3372, 1 } } }, -- Lesser Mender's Potion
+  [250946] = { s = 1251743, p = "Alchemy", n = 1, r = { { 3819, 2 }, { 4625, 2 }, { 3372, 1 } } }, -- Mender's Potion
+  [250948] = { s = 1251745, p = "Alchemy", n = 1, r = { { 8838, 2 }, { 8836, 1 }, { 8925, 1 } } }, -- Superior Mender's Potion
   [250949] = { s = 1251747, p = "Alchemy", n = 1, r = { { 13463, 2 }, { 8838, 1 }, { 8925, 1 } } }, -- Major Mender's Potion
   [250951] = { s = 1251749, p = "Alchemy", n = 1, r = { { 8845, 2 }, { 3369, 2 }, { 8925, 1 } } }, -- Caustic Smog Potion
   [251291] = { s = 1306126, p = "Mining", n = 1, r = { { 248815, 1 } } }, -- Heavy Thorium Bar
+  [260784] = { s = 1266893, p = "Engineering", n = 1, r = { { 2570, 1 }, { 249409, 1 } } }, -- SAF-T Tabs
+  [260792] = { s = 1266905, p = "Engineering", n = 1, r = { { 4357, 2 }, { 2589, 1 } } }, -- SAF-T Dynamite
+  [260793] = { s = 1266906, p = "Engineering", n = 1, r = { { 2840, 1 }, { 4359, 1 }, { 4357, 2 }, { 2570, 1 }, { 260784, 2 } } }, -- SAF-T Copper Bomb
+  [260794] = { s = 1266907, p = "Engineering", n = 1, r = { { 2592, 1 }, { 249410, 1 } } }, -- EZ-Thro Wrap
+  [260795] = { s = 1266908, p = "Engineering", n = 1, r = { { 2840, 3 }, { 4364, 4 }, { 4404, 1 }, { 260794, 1 } } }, -- EZ-Thro Copper Bomb XL
+  [260796] = { s = 1266909, p = "Engineering", n = 1, r = { { 4234, 1 }, { 249430, 1 } } }, -- No Slip SAF-T Padding
+  [260797] = { s = 1266910, p = "Engineering", n = 1, r = { { 4364, 4 }, { 2841, 2 }, { 4404, 1 }, { 2592, 1 }, { 260796, 1 } } }, -- SAF-T Bronze Bomb
+  [260798] = { s = 1266911, p = "Engineering", n = 1, r = { { 4377, 2 }, { 2592, 1 }, { 260796, 1 } } }, -- SAF-T Jumbo Dynamite
+  [260801] = { s = 1266914, p = "Engineering", n = 1, r = { { 4404, 1 }, { 249428, 1 } } }, -- EZ-Thro Fireproof Fuse
+  [260803] = { s = 1266916, p = "Engineering", n = 1, r = { { 3575, 1 }, { 4377, 1 }, { 4306, 1 }, { 260801, 1 } } }, -- EZ-Thro Grenade
+  [260804] = { s = 1266917, p = "Engineering", n = 1, r = { { 10561, 1 }, { 4234, 1 } } }, -- SAF-T Casing
+  [260805] = { s = 1266918, p = "Engineering", n = 1, r = { { 3575, 3 }, { 4377, 3 }, { 4404, 1 }, { 260804, 1 } } }, -- SAF-T Bomb
+  [260808] = { s = 1266921, p = "Engineering", n = 1, r = { { 6037, 1 }, { 249431, 1 } } }, -- EZ-Thro Tru-Trigger
+  [260809] = { s = 1266922, p = "Engineering", n = 1, r = { { 10561, 1 }, { 10560, 1 }, { 10505, 1 }, { 260808, 1 } } }, -- Tru-Trigger Frag Bomb
   [260813] = { s = 1266926, p = "Engineering", n = 1, r = { { 12359, 1 }, { 249726, 1 } } }, -- SAF-T Tube
   [260814] = { s = 1266927, p = "Engineering", n = 1, r = { { 15992, 2 }, { 14047, 3 }, { 260813, 1 } } }, -- SAF-T Clever Dynamite
   [260815] = { s = 1266928, p = "Engineering", n = 1, r = { { 12359, 2 }, { 249429, 1 } } }, -- EZ-Thro Shell
   [260816] = { s = 1266929, p = "Engineering", n = 1, r = { { 15994, 1 }, { 12359, 3 }, { 15992, 3 }, { 14047, 3 }, { 260815, 1 } } }, -- EZ-Thro Thorium Grenade
   [260817] = { s = 1266930, p = "Engineering", n = 1, r = { { 15994, 2 }, { 11371, 1 }, { 15992, 3 }, { 14047, 3 }, { 260815, 1 } } }, -- EZ-Thro Dark Bomb
+  [260818] = { s = 1266931, p = "Engineering", n = 1, r = { { 16006, 1 }, { 12359, 3 }, { 14047, 1 }, { 260815, 1 } } }, -- EZ-Thro Mana Bomb
+  [263509] = { s = 1270633, p = "Cooking", n = 1, r = { { 6889, 2 }, { 10284, 1 } } }, -- Skywall Souffle
+  [263512] = { s = 1270635, p = "Cooking", n = 1, r = { { 2675, 1 }, { 10284, 1 } } }, -- Pincer Bites
   [274273] = { s = 1293559, p = "Alchemy", n = 1, r = { { 248822, 1 }, { 248821, 12 }, { 13464, 9 }, { 18256, 1 } } }, -- Flask of Natural Accuracy
   [274274] = { s = 1293560, p = "Alchemy", n = 1, r = { { 248822, 1 }, { 248821, 18 }, { 13465, 6 }, { 18256, 1 } } }, -- Flask of Natural Aggression
   [274275] = { s = 1293561, p = "Alchemy", n = 1, r = { { 248822, 1 }, { 248823, 12 }, { 13463, 9 }, { 18256, 1 } } }, -- Flask of Natural Precision
   [274276] = { s = 1293562, p = "Alchemy", n = 1, r = { { 248822, 1 }, { 248823, 18 }, { 13467, 6 }, { 18256, 1 } } }, -- Flask of Natural Swiftness
   [274387] = { s = 1293849, p = "Engineering", n = 200, r = { { 251291, 8 }, { 17056, 5 }, { 7069, 1 } } }, -- Swiftfeather Arrow
   [274388] = { s = 1293850, p = "Engineering", n = 200, r = { { 251291, 8 }, { 12365, 8 }, { 7067, 1 } } }, -- Swiftstrike Shot
+  [274971] = { s = 1295805, p = "Cooking", n = 1, r = { { 730, 2 }, { 12206, 1 }, { 2692, 1 } } }, -- Briny Seafood Stew
+  [274976] = { s = 1295834, p = "Cooking", n = 1, r = { { 769, 2 }, { 2678, 1 } } }, -- Plain Ol' Paletusk
+  [286152] = { s = 1319313, p = "Cooking", n = 1, r = { { 13890, 1 }, { 3713, 1 } } }, -- Plated Armorfish
   [8410] = { q = 2581, npc = "Bloodmage Drazial", n = 1, r = { { 8391, 3 }, { 8392, 2 }, { 8393, 1 } } }, -- R.O.I.D.S.
   [8411] = { q = 2583, npc = "Bloodmage Drazial", n = 1, r = { { 8392, 3 }, { 8393, 2 }, { 8394, 1 } } }, -- Lung Juice Cocktail
   [8412] = { q = 2585, npc = "Bloodmage Drazial", n = 1, r = { { 8393, 3 }, { 8396, 2 }, { 8392, 1 } } }, -- Ground Scorpok Assay
@@ -333,15 +732,28 @@ D.Recipes = {
 }
 D.Vendor = {
   [159] = 5, -- Refreshing Spring Water
+  [1179] = 25, -- Ice Cold Milk
+  [1205] = 100, -- Melon Juice
   [1645] = 400, -- Moonberry Juice
+  [1708] = 200, -- Sweet Nectar
+  [2320] = 10, -- Coarse Thread
+  [2596] = 120, -- Skin of Dwarven Stout
+  [2678] = 2, -- Mild Spices
   [2692] = 40, -- Hot Spices
+  [2894] = 50, -- Rhapsody Malt
   [3371] = 4, -- Empty Vial
   [3372] = 40, -- Leaded Vial
   [3713] = 160, -- Soothing Spices
   [4389] = 3000, -- Gyrochronatom
+  [4536] = 5, -- Shiny Red Apple
   [8343] = 2000, -- Heavy Silken Thread
   [8766] = 800, -- Morning Glory Dew
   [8925] = 500, -- Crystal Vial
+  [10284] = 200, -- Simple Flour
+  [10940] = 800, -- Strange Dust
+  [17034] = 200, -- Maple Seed
+  [17035] = 400, -- Stranglethorn Seed
+  [17196] = 50, -- Holiday Spirits
   [18256] = 6000, -- Imbued Vial
 }
 D.UseSpell = {

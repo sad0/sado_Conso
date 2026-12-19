@@ -184,6 +184,206 @@ CATALOG = [
     dict(id=10724, cat="gadget", en="Gnomish Rocket Boots", roles="all"),
     dict(id=7189, cat="gadget", en="Goblin Rocket Boots", roles="all"),
     dict(id=4984, cat="gadget", en="Skull of Impending Doom", roles="all", src="drop"),
+    # ---- Lower ranks (author, 2026-12-19: "the cheaper versions are missing, like Iron Grenade").
+    # Every recipe below is in the Forever client data (CraftersJournal Data/*.lua, wago.tools DB2)
+    # and learnable on Forever (trainer, or a recipe with a known source in Sources.lua, QuestieDB
+    # Forever); effects and the Engineering requirement read from wowhead.com/forever tooltips
+    # (nether.wowhead.com/forever/tooltip/item/<id>, 2026-12-19). Left out: recipes without a
+    # known source (Greater Mender's Potion, Prowler Steak...), fishing and speed foods, equipment.
+    # Not used by the presets: the player adds them from the catalog.
+    # Explosives
+    dict(id=4358, cat="explosive", en="Rough Dynamite", roles="str agi tank hunter", eng=True),
+    dict(id=4360, cat="explosive", en="Rough Copper Bomb", roles="str agi tank hunter", eng=True),
+    dict(id=4365, cat="explosive", en="Coarse Dynamite", roles="str agi tank hunter", eng=True),
+    dict(id=4370, cat="explosive", en="Large Copper Bomb", roles="str agi tank hunter", eng=True),
+    dict(id=4374, cat="explosive", en="Small Bronze Bomb", roles="str agi tank hunter", eng=True),
+    dict(id=4378, cat="explosive", en="Heavy Dynamite", roles="str agi tank hunter", eng=True),
+    dict(id=4380, cat="explosive", en="Big Bronze Bomb", roles="str agi tank hunter", eng=True),
+    dict(id=4384, cat="explosive", en="Explosive Sheep", roles="str agi tank hunter", eng=True),
+    dict(id=4390, cat="explosive", en="Iron Grenade", roles="str agi tank hunter", eng=True),
+    dict(id=4394, cat="explosive", en="Big Iron Bomb", roles="str agi tank hunter", eng=True),
+    dict(id=4395, cat="explosive", en="Goblin Land Mine", roles="str agi tank hunter", eng=True),
+    dict(id=10507, cat="explosive", en="Solid Dynamite", roles="str agi tank hunter", eng=True),
+    dict(id=10514, cat="explosive", en="Mithril Frag Bomb", roles="str agi tank hunter", eng=True),
+    dict(id=10562, cat="explosive", en="Hi-Explosive Bomb", roles="str agi tank hunter", eng=True),
+    dict(id=16005, cat="explosive", en="Dark Iron Bomb", roles="str agi tank hunter", eng=True),
+    dict(id=16040, cat="explosive", en="Arcane Bomb", roles="caster healer", eng=True),
+    dict(id=6714, cat="explosive", en="Ez-Thro Dynamite", roles="str agi tank hunter"),
+    dict(id=18588, cat="explosive", en="Ez-Thro Dynamite II", roles="str agi tank hunter"),
+    dict(id=260792, cat="explosive", en="SAF-T Dynamite", roles="str agi tank hunter"),
+    dict(id=260793, cat="explosive", en="SAF-T Copper Bomb", roles="str agi tank hunter"),
+    dict(id=260795, cat="explosive", en="EZ-Thro Copper Bomb XL", roles="str agi tank hunter"),
+    dict(id=260797, cat="explosive", en="SAF-T Bronze Bomb", roles="str agi tank hunter"),
+    dict(id=260798, cat="explosive", en="SAF-T Jumbo Dynamite", roles="str agi tank hunter"),
+    dict(id=260803, cat="explosive", en="EZ-Thro Grenade", roles="str agi tank hunter"),
+    dict(id=260805, cat="explosive", en="SAF-T Bomb", roles="str agi tank hunter"),
+    dict(id=260809, cat="explosive", en="Tru-Trigger Frag Bomb", roles="str agi tank hunter"),
+    dict(id=260818, cat="explosive", en="EZ-Thro Mana Bomb", roles="caster healer"),
+    dict(id=4366, cat="explosive", en="Target Dummy", roles="tank str agi"),
+    dict(id=4392, cat="explosive", en="Advanced Target Dummy", roles="tank str agi"),
+    # Potions
+    dict(id=4596, cat="potion", en="Minor Discolored Healing Potion", roles="all"),
+    dict(id=247239, cat="potion", en="Lesser Discolored Healing Potion", roles="all"),
+    dict(id=241650, cat="potion", en="Major Discolored Healing Potion", roles="all"),
+    dict(id=118, cat="potion", en="Minor Healing Potion", roles="all", src="drop"),
+    dict(id=858, cat="potion", en="Lesser Healing Potion", roles="all", src="drop"),
+    dict(id=929, cat="potion", en="Healing Potion", roles="all", src="drop"),
+    dict(id=1710, cat="potion", en="Greater Healing Potion", roles="all", src="drop"),
+    dict(id=3928, cat="potion", en="Superior Healing Potion", roles="all", src="drop"),
+    dict(id=2455, cat="potion", en="Minor Mana Potion", roles="caster healer hunter"),
+    dict(id=3385, cat="potion", en="Lesser Mana Potion", roles="caster healer hunter"),
+    dict(id=3827, cat="potion", en="Mana Potion", roles="caster healer hunter"),
+    dict(id=6149, cat="potion", en="Greater Mana Potion", roles="caster healer hunter"),
+    dict(id=5631, cat="potion", en="Rage Potion", roles="str tank"),
+    dict(id=5633, cat="potion", en="Great Rage Potion", roles="str tank"),
+    dict(id=250932, cat="potion", en="Minor Spellblasting Potion", roles="caster"),
+    dict(id=250933, cat="potion", en="Lesser Spellblasting Potion", roles="caster"),
+    dict(id=250934, cat="potion", en="Spellblasting Potion", roles="caster"),
+    dict(id=250935, cat="potion", en="Greater Spellblasting Potion", roles="caster"),
+    dict(id=250938, cat="potion", en="Minor Frenzy Potion", roles="str agi hunter"),
+    dict(id=250939, cat="potion", en="Lesser Frenzy Potion", roles="str agi hunter"),
+    dict(id=250940, cat="potion", en="Frenzy Potion", roles="str agi hunter"),
+    dict(id=250941, cat="potion", en="Greater Frenzy Potion", roles="str agi hunter"),
+    dict(id=250942, cat="potion", en="Superior Frenzy Potion", roles="str agi hunter"),
+    dict(id=250944, cat="potion", en="Minor Mender's Potion", roles="healer"),
+    dict(id=250945, cat="potion", en="Lesser Mender's Potion", roles="healer"),
+    dict(id=250946, cat="potion", en="Mender's Potion", roles="healer"),
+    dict(id=250948, cat="potion", en="Superior Mender's Potion", roles="healer"),
+    dict(id=2456, cat="potion", en="Minor Rejuvenation Potion", roles="caster healer"),
+    dict(id=3384, cat="potion", en="Minor Magic Resistance Potion", roles="all"),
+    # Protection potions
+    dict(id=6048, cat="prot", en="Shadow Protection Potion", roles="all"),
+    dict(id=6049, cat="prot", en="Fire Protection Potion", roles="all"),
+    dict(id=6050, cat="prot", en="Frost Protection Potion", roles="all"),
+    dict(id=6051, cat="prot", en="Holy Protection Potion", roles="all"),
+    dict(id=6052, cat="prot", en="Nature Protection Potion", roles="all"),
+    # Elixirs
+    dict(id=2454, cat="elixir", en="Elixir of Minor Strength", roles="str"),
+    dict(id=3391, cat="elixir", en="Elixir of Ogre Strength", roles="str"),
+    dict(id=250349, cat="elixir", en="Elixir of Strength", roles="str"),
+    dict(id=2457, cat="elixir", en="Elixir of Minor Agility", roles="agi hunter"),
+    dict(id=3390, cat="elixir", en="Elixir of Lesser Agility", roles="agi hunter"),
+    dict(id=8949, cat="elixir", en="Elixir of Agility", roles="agi hunter"),
+    dict(id=5997, cat="elixir", en="Elixir of Minor Defense", roles="tank"),
+    dict(id=3389, cat="elixir", en="Elixir of Lesser Defense", roles="tank"),
+    dict(id=8951, cat="elixir", en="Elixir of Defense", roles="tank"),
+    dict(id=2458, cat="elixir", en="Elixir of Minor Fortitude", roles="tank"),
+    dict(id=3825, cat="elixir", en="Elixir of Lesser Fortitude", roles="tank"),
+    dict(id=250334, cat="elixir", en="Elixir of Fortitude", roles="tank"),
+    dict(id=3382, cat="elixir", en="Minor Troll's Blood Elixir", roles="tank"),
+    dict(id=3388, cat="elixir", en="Lesser Troll's Blood Elixir", roles="tank"),
+    dict(id=3826, cat="elixir", en="Troll's Blood Elixir", roles="tank"),
+    dict(id=250353, cat="elixir", en="Elixir of Lesser Intellect", roles="caster healer"),
+    dict(id=250354, cat="elixir", en="Elixir of Intellect", roles="caster healer"),
+    dict(id=3383, cat="elixir", en="Elixir of Wisdom", roles="caster healer"),
+    dict(id=247754, cat="elixir", en="Minor Arcane Elixir", roles="caster"),
+    dict(id=250342, cat="elixir", en="Lesser Arcane Elixir", roles="caster"),
+    dict(id=9155, cat="elixir", en="Arcane Elixir", roles="caster"),
+    dict(id=250344, cat="elixir", en="Elixir of Minor Spirit", roles="healer"),
+    dict(id=250345, cat="elixir", en="Elixir of Lesser Spirit", roles="healer"),
+    dict(id=250346, cat="elixir", en="Elixir of Spirit", roles="healer"),
+    dict(id=250347, cat="elixir", en="Elixir of Greater Spirit", roles="healer"),
+    dict(id=250330, cat="elixir", en="Minor Cleric's Elixir", roles="healer"),
+    dict(id=250331, cat="elixir", en="Lesser Cleric's Elixir", roles="healer"),
+    dict(id=250332, cat="elixir", en="Cleric's Elixir", roles="healer"),
+    dict(id=250339, cat="elixir", en="Minor Mageblood Elixir", roles="healer caster"),
+    dict(id=250340, cat="elixir", en="Lesser Mageblood Elixir", roles="healer caster"),
+    dict(id=247755, cat="elixir", en="Elixir of Minor Force", roles="str agi tank"),
+    # Weapon stones and oils
+    dict(id=2862, cat="weapon", en="Rough Sharpening Stone", roles="str agi tank"),
+    dict(id=2863, cat="weapon", en="Coarse Sharpening Stone", roles="str agi tank"),
+    dict(id=2871, cat="weapon", en="Heavy Sharpening Stone", roles="str agi tank"),
+    dict(id=7964, cat="weapon", en="Solid Sharpening Stone", roles="str agi tank"),
+    dict(id=3239, cat="weapon", en="Rough Weightstone", roles="str tank"),
+    dict(id=3240, cat="weapon", en="Coarse Weightstone", roles="str tank"),
+    dict(id=3241, cat="weapon", en="Heavy Weightstone", roles="str tank"),
+    dict(id=7965, cat="weapon", en="Solid Weightstone", roles="str tank"),
+    dict(id=20744, cat="weapon", en="Minor Wizard Oil", roles="caster"),
+    dict(id=20746, cat="weapon", en="Lesser Wizard Oil", roles="caster"),
+    dict(id=20745, cat="weapon", en="Minor Mana Oil", roles="healer"),
+    dict(id=20747, cat="weapon", en="Lesser Mana Oil", roles="healer"),
+    # Food
+    dict(id=2680, cat="food", en="Spiced Wolf Meat", roles="agi hunter"),  # Well Fed: 1 Agility
+    dict(id=724, cat="food", en="Goretusk Liver Pie", roles="str"),  # Well Fed: 3 Strength
+    dict(id=2683, cat="food", en="Crab Cake", roles="caster healer"),  # Well Fed: 3 Intellect
+    dict(id=2682, cat="food", en="Cooked Crab Claw", roles="caster healer"),  # Well Fed: 1 Intellect
+    dict(id=2687, cat="food", en="Dry Pork Ribs", roles="str"),  # Well Fed: 3 Strength
+    dict(id=1082, cat="food", en="Redridge Goulash", roles="caster healer"),  # Well Fed: 3 Intellect
+    dict(id=2685, cat="food", en="Succulent Pork Ribs", roles="str"),  # Well Fed: 5 Strength
+    dict(id=1017, cat="food", en="Seasoned Wolf Kabob", roles="agi hunter"),  # Well Fed: 5 Agility
+    dict(id=2888, cat="food", en="Beer Basted Boar Ribs", roles="str"),  # Well Fed: 1 Strength
+    dict(id=3662, cat="food", en="Crocolisk Steak", roles="agi hunter"),  # Well Fed: 3 Agility
+    dict(id=3220, cat="food", en="Blood Sausage", roles="str"),  # Well Fed: 3 Strength
+    dict(id=3663, cat="food", en="Murloc Fin Soup", roles="tank"),  # Well Fed: 3 Stamina
+    dict(id=3664, cat="food", en="Crocolisk Gumbo", roles="agi hunter"),  # Well Fed: 5 Agility
+    dict(id=3665, cat="food", en="Curiously Tasty Omelet", roles="tank"),  # Well Fed: 5 Stamina
+    dict(id=3666, cat="food", en="Gooey Spider Cake", roles="tank"),  # Well Fed: 5 Stamina
+    dict(id=3726, cat="food", en="Big Bear Steak", roles="str"),  # Well Fed: 3 Strength
+    dict(id=3727, cat="food", en="Hot Lion Chops", roles="agi hunter"),  # Well Fed: 5 Agility
+    dict(id=3728, cat="food", en="Tasty Lion Steak", roles="agi hunter"),  # Well Fed: 10 Agility
+    dict(id=3729, cat="food", en="Soothing Turtle Bisque", roles="tank"),  # Well Fed: 5 Stamina
+    dict(id=4457, cat="food", en="Barbecued Buzzard Wing", roles="caster healer"),  # Well Fed: 10 Intellect
+    dict(id=5472, cat="food", en="Kaldorei Spider Kabob", roles="tank"),  # Well Fed: 1 Stamina
+    dict(id=5474, cat="food", en="Roasted Kodo Meat", roles="tank"),  # Well Fed: 1 Stamina
+    dict(id=5477, cat="food", en="Strider Stew", roles="caster healer"),  # Well Fed: 1 Intellect
+    dict(id=5479, cat="food", en="Crispy Lizard Tail", roles="tank"),  # Well Fed: 3 Stamina
+    dict(id=5480, cat="food", en="Lean Venison", roles="str"),  # Well Fed: 5 Strength
+    dict(id=5525, cat="food", en="Boiled Clams", roles="tank"),  # Well Fed: 1 Stamina
+    dict(id=5527, cat="food", en="Goblin Deviled Clams", roles="tank"),  # Well Fed: 5 Stamina
+    dict(id=5526, cat="food", en="Clam Chowder", roles="tank"),  # Well Fed: 3 Stamina
+    dict(id=6038, cat="food", en="Giant Clam Scorcho", roles="tank"),  # Well Fed: 10 Stamina
+    dict(id=6290, cat="food", en="Brilliant Smallfish", roles="str agi hunter"),  # Well Fed: 2 Attack Power
+    dict(id=787, cat="food", en="Slitherskin Mackerel", roles="str agi hunter"),  # Well Fed: 6 Attack Power
+    dict(id=4592, cat="food", en="Longjaw Mud Snapper", roles="str agi hunter"),  # Well Fed: 10 Attack Power
+    dict(id=5095, cat="food", en="Rainbow Fin Albacore", roles="caster"),  # Well Fed: 1 Spell Damage
+    dict(id=6888, cat="food", en="Herb Baked Egg", roles="tank"),  # Well Fed: 1 Stamina
+    dict(id=6890, cat="food", en="Smoked Bear Meat", roles="str"),  # Well Fed: 1 Strength
+    dict(id=12209, cat="food", en="Lean Wolf Steak", roles="agi hunter"),  # Well Fed: 5 Agility
+    dict(id=12210, cat="food", en="Roast Raptor", roles="caster healer"),  # Well Fed: 5 Intellect
+    dict(id=13851, cat="food", en="Hot Wolf Ribs", roles="agi hunter"),  # Well Fed: 10 Agility
+    dict(id=12212, cat="food", en="Jungle Stew", roles="agi hunter"),  # Well Fed: 15 Agility
+    dict(id=12213, cat="food", en="Carrion Surprise", roles="tank"),  # Well Fed: 3 Stamina
+    dict(id=12214, cat="food", en="Mystery Stew", roles="tank"),  # Well Fed: 5 Stamina
+    dict(id=12215, cat="food", en="Heavy Kodo Stew", roles="tank"),  # Well Fed: 10 Stamina
+    dict(id=12216, cat="food", en="Spiced Chili Crab", roles="caster healer"),  # Well Fed: 10 Intellect
+    dict(id=12218, cat="food", en="Monster Omelet", roles="tank"),  # Well Fed: 15 Stamina
+    dict(id=12224, cat="food", en="Crispy Bat Wing", roles="caster healer"),  # Well Fed: 1 Intellect
+    dict(id=6887, cat="food", en="Spotted Yellowtail", roles="caster"),  # Well Fed: 22 Spell Damage
+    dict(id=13927, cat="food", en="Cooked Glossy Mightfish", roles="str agi hunter"),  # Well Fed: 30 Attack Power
+    dict(id=16766, cat="food", en="Undermine Clam Chowder", roles="tank"),  # Well Fed: 15 Stamina
+    dict(id=8364, cat="food", en="Mithril Head Trout", roles="str agi hunter"),  # Well Fed: 20 Attack Power
+    dict(id=17197, cat="food", en="Gingerbread Cookie", roles="tank healer"),  # Well Fed: 2 Stamina and Spirit
+    dict(id=17198, cat="food", en="Egg Nog", roles="tank healer"),  # Well Fed: 2 Stamina and Spirit
+    dict(id=17222, cat="food", en="Spider Sausage", roles="tank"),  # Well Fed: 15 Stamina
+    dict(id=18045, cat="food", en="Tender Wolf Steak", roles="agi hunter"),  # Well Fed: 15 Agility
+    dict(id=20074, cat="food", en="Heavy Crocolisk Stew", roles="agi hunter"),  # Well Fed: 10 Agility
+    dict(id=21072, cat="food", en="Smoked Sagefish", roles="caster"),  # Well Fed: 4 Spell Damage
+    dict(id=21217, cat="food", en="Sagefish Delight", roles="caster"),  # Well Fed: 7 Spell Damage
+    dict(id=249865, cat="food", en="Peace Tea", roles="healer"),  # Well Fed: 2 Healing Power
+    dict(id=249866, cat="food", en="Royal Tea", roles="healer"),  # Well Fed: 7 Healing Power
+    dict(id=249867, cat="food", en="Root Tea", roles="healer"),  # Well Fed: 11 Healing Power
+    dict(id=249868, cat="food", en="Triage Tea", roles="healer"),  # Well Fed: 22 Healing Power
+    dict(id=249871, cat="food", en="Venomous Smoothie", roles="healer"),  # Well Fed: 1 Spirit
+    dict(id=249872, cat="food", en="Slimy Smoothie", roles="healer"),  # Well Fed: 3 Spirit
+    dict(id=249873, cat="food", en="Mrrggl Smrrthle", roles="healer"),  # Well Fed: 5 Spirit
+    dict(id=249874, cat="food", en="Calcified Smoothie", roles="healer"),  # Well Fed: 10 Spirit
+    dict(id=249875, cat="food", en="Spicy Smoothie", roles="healer"),  # Well Fed: 15 Spirit
+    dict(id=250067, cat="food", en="Bat Hachee", roles="caster healer"),  # Well Fed: 20 Intellect
+    dict(id=250073, cat="food", en="Raging Raptor Ribs", roles="caster healer"),  # Well Fed: 10 Intellect
+    dict(id=250074, cat="food", en="Bear Brisket", roles="str"),  # Well Fed: 10 Strength
+    dict(id=250076, cat="food", en="Raptor Rouladen", roles="caster healer"),  # Well Fed: 15 Intellect
+    dict(id=250077, cat="food", en="Twice-Spiced Raptor Slice", roles="caster healer"),  # Well Fed: 3 Intellect
+    dict(id=250078, cat="food", en="Giant Scrambled Eggs", roles="tank"),  # Well Fed: 10 Stamina
+    dict(id=250079, cat="food", en="Tasty Raptor Bites", roles="caster healer"),  # Well Fed: 1 Intellect
+    dict(id=250080, cat="food", en="Breakfast Omelette", roles="tank"),  # Well Fed: 3 Stamina
+    dict(id=250081, cat="food", en="Clam Linguine", roles="tank"),  # Well Fed: 20 Stamina
+    dict(id=263509, cat="food", en="Skywall Souffle", roles="tank"),  # Well Fed: 1 Stamina
+    dict(id=263512, cat="food", en="Pincer Bites", roles="caster healer"),  # Well Fed: 1 Intellect
+    dict(id=274971, cat="food", en="Briny Seafood Stew", roles="caster"),  # Well Fed: 14 Spell Damage
+    dict(id=274976, cat="food", en="Plain Ol' Paletusk", roles="str"),  # Well Fed: 10 Strength
+    dict(id=286152, cat="food", en="Plated Armorfish", roles="tank"),  # Well Fed: 150 Armor
+    dict(id=2681, cat="food", en="Roasted Boar Meat", roles="str"),  # Well Fed: 1 Strength
+    dict(id=2684, cat="food", en="Coyote Steak", roles="agi hunter"),  # Well Fed: 3 Agility
 ]
 
 # ---- Stacking slots (author, 2026-12-07): the catalog is shown one "slot" at a time. Items of
@@ -239,6 +439,18 @@ SLOT_BY_ID = {
     8928: "poison", 20844: "poison", 10922: "poison", 3776: "poison", 9186: "poison",
     # Warlock imbues (on top of a weapon oil, like rogue poisons: both simmed together)
     13603: "poison", 13701: "poison",
+    # Lower ranks (2026-12-19)
+    2454: "str", 3391: "str", 250349: "str",
+    2457: "agi", 3390: "agi", 8949: "agi",
+    5997: "armor", 3389: "armor", 8951: "armor",
+    2458: "health", 3825: "health", 250334: "health",
+    3382: "hp5", 3388: "hp5", 3826: "hp5",
+    250353: "int", 250354: "int", 3383: "int",
+    247754: "spell", 250342: "spell", 9155: "spell",
+    250344: "spirit", 250345: "spirit", 250346: "spirit", 250347: "spirit",
+    250330: "healing", 250331: "healing", 250332: "healing",
+    250339: "mp5", 250340: "mp5",
+    247755: "ap",
 }
 # Blasted Lands buffs (author, 2026-12-08): bind on pickup, made by a quest turn-in. The AH panel
 # shows them and searches the quest items (all sold at the AH). The first quest and its
